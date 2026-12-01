@@ -260,7 +260,9 @@ end
 fprintf('============================================================\n\n');
 
 % ---- figures ---------------------------------------------------------------
-col = [0.10 0.30 0.70; 0.85 0.40 0.10; 0.20 0.60 0.30; 0.55 0.25 0.65];
+try set(groot, 'defaultFigureTheme', 'light'); catch; end
+col = [0.10 0.30 0.70; 0.85 0.40 0.10; 0.20 0.60 0.30; 0.55 0.25 0.65; 0.08 0.08 0.08];
+ctrlsDisp = strrep(ctrls, '_', '-');
 vis = 'on'; if ~showFigures, vis = 'off'; end
 ids = {scn.id};
 
@@ -272,7 +274,7 @@ for k = 1:4
     hold off; grid on;
     title(sprintf('%s %s (total demand %.2f veh/s)', scn(k).id, scn(k).name, scn(k).totalDemand));
     xlabel('Time [s]'); ylabel('Queue B1+B2+B3 [veh]');
-    if k == 1, legend(ctrls, 'Location','northwest'); end
+    if k == 1, legend(ctrlsDisp, 'Location','northwest'); end
 end
 saveFig(h, fullfile(outDir,'fig1_queue_vs_time.png'));
 
@@ -297,7 +299,7 @@ set(gca, 'YScale', 'log');
 xlabel('Total entering demand [veh/s]   (B4 capacity = 0.45)');
 ylabel('Average delay [s/veh] (log scale)');
 title('Average delay vs demand, T1-T4 (mean \pm 1 sd over seeds)');
-legend(ctrls, 'Location','northwest');
+legend(ctrlsDisp, 'Location','northwest');
 saveFig(h, fullfile(outDir,'fig2_delay_vs_demand.png'));
 
 % Fig 3: throughput bars
@@ -307,7 +309,7 @@ for c = 1:nC, set(bh(c), 'FaceColor', col(c,:)); end
 set(gca, 'XTick', 1:nS, 'XTickLabel', ids); grid on;
 ylabel('Throughput to Goldwins [veh/h]');
 title('Throughput by scenario');
-legend(ctrls, 'Location','northwest');
+legend(ctrlsDisp, 'Location','northwest');
 saveFig(h, fullfile(outDir,'fig3_throughput.png'));
 
 % Fig 4: max queue bars
@@ -317,7 +319,7 @@ for c = 1:nC, set(bh(c), 'FaceColor', col(c,:)); end
 set(gca, 'XTick', 1:nS, 'XTickLabel', ids); grid on;
 ylabel('Max single-approach queue [veh]');
 title('Maximum queue by scenario (B1-B3)');
-legend(ctrls, 'Location','northwest');
+legend(ctrlsDisp, 'Location','northwest');
 saveFig(h, fullfile(outDir,'fig4_max_queue.png'));
 
 % Fig 5: step response T5
@@ -333,7 +335,7 @@ yl = ylim;
 plot([300 300], yl, 'k--'); plot([600 600], yl, 'k--');
 hold off; grid on;
 xlabel('Time [s]'); ylabel('Queue B1+B2+B3 [veh]');
-legend(ctrls, 'Location','northwest');
+legend(ctrlsDisp, 'Location','northwest');
 saveFig(h, fullfile(outDir,'fig5_step_response.png'));
 
 % Fig 6: Part 8 surge scenario
@@ -347,7 +349,7 @@ for k = 1:2
     hold off; grid on;
     title(sprintf('%s %s', scn(ii).id, scn(ii).name));
     xlabel('Time [s]'); ylabel('Queue B1+B2+B3 [veh]');
-    if k == 1, legend(ctrls, 'Location','northwest'); end
+    if k == 1, legend(ctrlsDisp, 'Location','northwest'); end
 end
 saveFig(h, fullfile(outDir,'fig6_part8_surge.png'));
 
@@ -405,7 +407,7 @@ hold off; grid on;
 set(gca, 'XTick', 1:nScClr, 'XTickLabel', clrIds);
 xlabel('Scenario'); ylabel('Clearance Time [s] (mean \pm std)');
 title('Congestion Clearance Time Comparison Across Controllers (T5 - T8)');
-legend(ctrls, 'Location', 'northwest');
+legend(ctrlsDisp, 'Location', 'northwest');
 ymax = max(Y_bar(~isnan(Y_bar)));
 if isempty(ymax) || ymax <= 0, ymax = 200; end
 ylim([0, ymax * 1.25 + 20]);
@@ -463,7 +465,7 @@ if ~isempty(scClr8)
     set(gca, 'XTick', 1:nScClr8, 'XTickLabel', clrIds8);
     xlabel('Scenario'); ylabel('Clearance Time [s] (mean \pm std)');
     title('Congestion Clearance Time Comparison Across Controllers (T9 - T14 Faults & Events)');
-    legend(ctrls, 'Location', 'northwest');
+    legend(ctrlsDisp, 'Location', 'northwest');
     ymax8 = max(Y_bar8(~isnan(Y_bar8)));
     if isempty(ymax8) || ymax8 <= 0, ymax8 = 200; end
     ylim([0, ymax8 * 1.25 + 20]);

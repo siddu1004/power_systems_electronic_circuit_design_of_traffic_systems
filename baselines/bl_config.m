@@ -50,7 +50,7 @@ p.mp.queueOn  = 0.5;        % [veh] below this every approach counts as empty
 p.seeds = 101:105;
 
 % --- Controllers in the comparison (order = table/plot order) -----------
-p.controllers = {'SITRA','Webster','Actuated','MaxPressure'};
+p.controllers = {'SITRA','Webster','Actuated','MaxPressure','ICTM_Tetris'};
 
 % --- Output ---------------------------------------------------------------
 p.showFigures = true;       % false = render off-screen (batch runs)

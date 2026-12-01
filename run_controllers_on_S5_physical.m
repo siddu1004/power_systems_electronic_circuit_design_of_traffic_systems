@@ -61,11 +61,12 @@ evalRuns = {
     struct('scnIdx', 14, 'seed', 101, 'name', 'T14 (signal stuck off B3)')
 };
 
-controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure'};
+controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM_Tetris'};
 ctrlColors  = struct('SITRA', [0 0.4470 0.7410], ...
                      'Webster', [0.8500 0.3250 0.0980], ...
                      'Actuated', [0.9290 0.6940 0.1250], ...
-                     'MaxPressure', [0.4940 0.1840 0.5560]);
+                     'MaxPressure', [0.4940 0.1840 0.5560], ...
+                     'ICTM_Tetris', [0.0800 0.0800 0.0800]);
 
 numRuns = numel(evalRuns) * numel(controllers);
 recScenario      = cell(numRuns, 1);
@@ -255,6 +256,7 @@ writetable(T, csvFile);
 fprintf('\nSaved results CSV to: %s\n', csvFile);
 
 % Plot 4x2 grid (8 scenarios)
+try set(groot, 'defaultFigureTheme', 'light'); catch; end
 fig = figure('Name', 'Circuit Congestion Clearance Comparison', ...
              'Position', [100 100 1200 1100], 'Visible', 'off');
 
@@ -269,7 +271,7 @@ for r = 1:numel(evalRuns)
         clrLabel = sprintf('%.0fs', cdat.tClear);
         if isnan(cdat.tClear), clrLabel = 'NC'; end
         plot(cdat.t, cdat.Q, 'LineWidth', 1.4, 'Color', ctrlColors.(ctrlName), ...
-             'DisplayName', sprintf('%s (t_{clear}=%s)', ctrlName, clrLabel));
+             'DisplayName', sprintf('%s (t_{clear}=%s)', strrep(ctrlName, '_', '-'), clrLabel));
     end
     
     if ~isnan(d.tEvent)
