@@ -58,7 +58,7 @@ p.ictmCore.rateScore    = true;   % score x learned discharge (c-mu priority)
 p.ictmCore.rolling      = false;  % first variant: rolling re-placement
 p.ictmCore.plannedEnd   = false;  % first variant: planned green end
 
-% --- ICTM-Tetris FULL v13 final algorithm = THE STANDARD (bl_ctrl_ictm_tetris.m, 'ICTMTetris')
+% --- ICTM-Tetris FULL v14 (= v13 + learned arrivals + clearance-aware max green) = THE STANDARD (bl_ctrl_ictm_tetris.m, 'ICTMTetris')
 % Values = the final SUMO version (blocktetris/sumo_experiments.py BT_V13F).
 % Bench-specific values are marked ASSUMED (B4 storage is not in createNetwork).
 p.ictm.wCar        = 0.4;     % [W/veh] block weight of a car
@@ -75,6 +75,18 @@ p.ictm.rolling     = false;   % v7 rolling re-placement (city setting)
 p.ictm.estimator   = 'v3';    % 'v3' observer (bench-proven) or 'kalman' (v11, city)
 p.ictm.score       = 'v3';    % 'v3' (q + aAge*age*q) or 'city' (q + 0.01 (q/0.55) age)
 p.ictm.aAge        = 0.02;    % [1/s] v3 age weight
+% --- v14 learning + time awareness (see bl_ctrl_ictm_tetris.m, forecast())
+p.ictm.learnTime   = true;    % v14 arrival learners (Holt trend + periodic rhythm)
+p.ictm.hAlpha      = 0.05;    % Holt level gain
+p.ictm.hGamma      = 0.01;    % Holt trend gain
+p.ictm.periods     = [30 45 60 90 120];   % [s] candidate rhythms (platoons, upstream cycles)
+p.ictm.binW        = 5;       % [s] profile bin
+p.ictm.pEta        = 0.1;     % profile learning gain
+p.ictm.pContrast   = 3;       % peak/mean needed to trust a rhythm
+p.ictm.predPlace   = false;   % place on the queue expected at green start (tested: no gain)
+p.ictm.lookHold    = false;   % hold green when a vehicle is forecast within 3 s (tested: no gain)
+p.ictm.clearExt    = true;    % clearance-aware extension of g_max (<= 1.5 g_max): ADOPTED
+% chosen on seeds 101-105 (27.89 -> 27.68 s), confirmed on unseen seeds 201-210 (27.10 -> 27.00 s)
 p.ictm.low         = 0.2;     % [W] low mark: stack counted as empty (= 0.5 veh, v3 value;
                               %     the city 0.5 W is 1.25 cars on this single-lane bench)
 p.ictm.roll        = 2.0;     % rolling re-placement factor (+0.05 W/s)

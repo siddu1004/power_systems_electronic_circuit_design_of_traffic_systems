@@ -74,6 +74,16 @@ pred(4) = pred(4) + sum(depModel(1:3));     % what B1..B3 discharge enters B4 (K
 pred(4) = pred(4) - min(pred(4), st.s4 * DT);
 pred = min(max(pred, 0), o.storage);
 st.lam = st.lam + 0.02 * (arr - st.lam);
+% ---- v14 learning: arrival trend (Holt) + rhythm (periodic platoon profile) ----
+if o.learnTime
+    levOld = st.lev;
+    st.lev = o.hAlpha * arr + (1 - o.hAlpha) * (st.lev + st.tr);
+    st.tr  = o.hGamma * (st.lev - levOld) + (1 - o.hGamma) * st.tr;
+    for kP = 1:numel(o.periods)
+        bin = floor(mod(t, o.periods(kP)) / o.binW) + 1;
+        st.prof{kP}(:, bin) = (1 - o.pEta) * st.prof{kP}(:, bin) + o.pEta * arr(:);
+    end
+end
 if strcmp(o.estimator, 'v3')
     % v3 observer (bench-proven): KCL prediction + camera fusion with sanity gain,
     % frozen reading (8 s identical while moving) -> trust the model
@@ -187,6 +197,10 @@ age = (V > 0.05) .* (t - st.lastServ);
 mp  = o.mp; if st.specialOn, mp = o.spMp; end
 Vn  = V;
 if mp > 0, Vn = max(V - mp * W * st.x(4), 0); end
+if o.learnTime && o.predPlace
+    % time awareness: place on the queue expected when this green would START
+    Vn = Vn + W * forecast(st, t, p.yellow, o);
+end
 if strcmp(o.score, 'v3')
     score = (Vn + o.aAge * (t - st.lastServ) .* Vn) * (1 - st.pex) * max(1 - f^2, 0);
 else
@@ -270,8 +284,22 @@ if st.em                                      % emergency rotation (gridlock gua
     [active, st] = finish(st, DT); return
 end
 forced = el >= o.gmax;
+if forced && o.learnTime && o.clearExt && el < 1.5 * o.gmax
+    % clearance-aware max green: extend only if this stack will clear in time and
+    % nobody else has waited > 90 s
+    lamC = max(st.lev(cur), 0);
+    Tc = st.x(cur) / max(st.s(cur) - lamC, 0.05);
+    others = setdiff(1:3, cur);
+    if Tc <= 1.5 * o.gmax - el && all(t - st.waitSince(others) <= 90)
+        forced = false;
+    end
+end
 endG = forced;
 platoon = o.platoonHold && arr(cur) > 0;
+if o.learnTime && o.lookHold && ~platoon
+    Af = forecast(st, t, 3, o);
+    platoon = Af(cur) >= 1.0;                 % a vehicle expected within 3 s: hold
+end
 if ~endG
     waited = t - st.waitSince;
     if any((1:3) ~= cur & waited > 120), endG = true; end
@@ -332,6 +360,11 @@ st.fPrev = 0; st.rise = 0; st.latched = false; st.pex = 0; st.em = false;
 st.lim = o.limBase; st.spilled = false; st.lastInc = -1e9;
 st.specialOn = false; st.specialUntil = -1; st.specialS = 0;
 st.lastServ = zeros(1,3); st.waitSince = zeros(1,3);
+st.lev = 0.05 * ones(1,3); st.tr = zeros(1,3);
+st.prof = cell(1, numel(o.periods));
+for kP = 1:numel(o.periods)
+    st.prof{kP} = 0.05 * ones(3, ceil(o.periods(kP) / o.binW));
+end
 st.planned = o.gmin; st.gminJ = NaN; st.blockedRun = 0;
 st.noFlow = 0; st.prevQb = []; st.lastMove = 0; st.dark = false;
 st.alerted = false; st.lastAlert = -1e9;
@@ -399,4 +432,27 @@ end
 
 function v = nz(x, d)
 if isnan(x), v = d; else, v = x; end
+end
+
+function A = forecast(st, t, h, o)
+% expected arrivals per approach in (t, t+h]: periodic profile where a clear rhythm
+% was learned (peak / mean > o.pContrast after two periods), else Holt level + trend
+A = max(st.lev * h + st.tr * h * (h + 1) / 2, 0);
+best = 0; kBest = 0;
+for kP = 1:numel(o.periods)
+    if t < 2 * o.periods(kP), continue; end
+    pr = st.prof{kP};
+    c = max(max(pr, [], 2) ./ max(mean(pr, 2), 1e-6));
+    if c > o.pContrast && c > best, best = c; kBest = kP; end
+end
+if kBest > 0
+    pr = st.prof{kBest};
+    for b = 1:3
+        if max(pr(b,:)) / max(mean(pr(b,:)), 1e-6) > o.pContrast
+            tau = t + (1:h);
+            bins = floor(mod(tau, o.periods(kBest)) / o.binW) + 1;
+            A(b) = sum(pr(b, bins));
+        end
+    end
+end
 end
