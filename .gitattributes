@@ -160,3 +160,6 @@ Report/ICTM_Tetris/*.pdf -filter -diff -merge binary
 Report/ICTM_Tetris/*.docx -filter -diff -merge binary
 Report/ICTM_Tetris/figures/*.png -filter -diff -merge binary
 Report/SITRA_without_Tetris.docx -filter -diff -merge binary
+Results/baselines/*.png -filter -diff -merge binary
+Results/baselines/*.mat -filter -diff -merge binary
+Results/dual_domain/ICTMTetris_*.png -filter -diff -merge binary

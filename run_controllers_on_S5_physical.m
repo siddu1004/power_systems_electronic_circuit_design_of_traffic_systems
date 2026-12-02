@@ -1,5 +1,5 @@
 %% run_controllers_on_S5_physical.m
-% Runs all 4 controllers (SITRA MPC, Webster, Actuated, MaxPressure)
+% Runs all 5 controllers (SITRA MPC, Webster, Actuated, MaxPressure, ICTM-Tetris v13)
 % through the real Simscape physical circuit (SITRA_S5_Physical.slx) on
 % benchmark scenarios (T5, T6, T7, T8, T9, T10, T11, T14).
 %
@@ -61,8 +61,9 @@ evalRuns = {
     struct('scnIdx', 14, 'seed', 101, 'name', 'T14 (signal stuck off B3)')
 };
 
-controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM_Tetris'};
+controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
 ctrlColors  = struct('SITRA', [0 0.4470 0.7410], ...
+                     'ICTMTetris', [0.93 0.63 0.00], ...
                      'Webster', [0.8500 0.3250 0.0980], ...
                      'Actuated', [0.9290 0.6940 0.1250], ...
                      'MaxPressure', [0.4940 0.1840 0.5560], ...

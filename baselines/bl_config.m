@@ -44,13 +44,71 @@ p.act.queueOn   = 0.5;      % [veh] queue that still occupies the stop-line dete
 p.mp.slot     = 10;         % [s] decision interval = minimum green
 p.mp.queueOn  = 0.5;        % [veh] below this every approach counts as empty
 
+% --- ICTM-Tetris v3 junction core (bl_ctrl_ictm_core.m, controller 'ICTMCore')
+% Same values as blocktetris/sitra_bench.py BT_DEFAULT (do not tune here).
+p.ictmCore.gMin         = 10;     % [s] minimum green
+p.ictmCore.gMax         = 40;     % [s] maximum green
+p.ictmCore.aAge         = 0.02;   % [1/s] age weight in the placement score
+p.ictmCore.low          = 0.5;    % [veh] low mark: stack counted as empty
+p.ictmCore.switchMargin = 2.0;    % rolling re-placement margin (only if rolling)
+p.ictmCore.observer     = true;   % robust queue observer (detector counts + camera)
+p.ictmCore.faultDetect  = true;   % end green when the tap passes no current
+p.ictmCore.platoonHold  = true;   % hold green while a platoon is arriving
+p.ictmCore.rateScore    = true;   % score x learned discharge (c-mu priority)
+p.ictmCore.rolling      = false;  % first variant: rolling re-placement
+p.ictmCore.plannedEnd   = false;  % first variant: planned green end
+
+% --- ICTM-Tetris FULL v13 final algorithm = THE STANDARD (bl_ctrl_ictm_tetris.m, 'ICTMTetris')
+% Values = the final SUMO version (blocktetris/sumo_experiments.py BT_V13F).
+% Bench-specific values are marked ASSUMED (B4 storage is not in createNetwork).
+p.ictm.wCar        = 0.4;     % [W/veh] block weight of a car
+% Junction decision = v3 core (the bench-proven part, owner: "V3 was a major hit,
+% integrate that"): greens 10..40 s, c-mu score, stack-empty / tap-current end.
+% The city/SUMO timing (15/70 s, planned end, rolling re-placement) is kept
+% selectable: set gmin=15, gmax=70, plannedEnd=true, rolling=true, rateScore=false.
+p.ictm.gmin        = 10;      % [s] fixed (minimum) green
+p.ictm.gsat        = 35;      % [s] minimum green when saturated
+p.ictm.gmax        = 40;      % [s] maximum green
+p.ictm.rateScore   = true;    % v3 c-mu score (stack x learned discharge)
+p.ictm.plannedEnd  = false;   % v7 planned green end (city setting)
+p.ictm.rolling     = false;   % v7 rolling re-placement (city setting)
+p.ictm.estimator   = 'v3';    % 'v3' observer (bench-proven) or 'kalman' (v11, city)
+p.ictm.score       = 'v3';    % 'v3' (q + aAge*age*q) or 'city' (q + 0.01 (q/0.55) age)
+p.ictm.aAge        = 0.02;    % [1/s] v3 age weight
+p.ictm.low         = 0.2;     % [W] low mark: stack counted as empty (= 0.5 veh, v3 value;
+                              %     the city 0.5 W is 1.25 cars on this single-lane bench)
+p.ictm.roll        = 2.0;     % rolling re-placement factor (+0.05 W/s)
+p.ictm.mp          = 0.0;     % back-pressure in normal mode
+p.ictm.spMp        = 0.25;    % back-pressure in special mode
+p.ictm.special     = true;    % v13 special mode
+p.ictm.spTau       = 1.12;    % degraded discharge trigger (tau +12 %)
+p.ictm.spAcc       = 0.25;    % accumulation trigger
+p.ictm.predRelay   = true;    % v4 predictive relay
+p.ictm.area        = true;    % v10 block area with incident history
+p.ictm.limBase     = 0.85;    % base block area of the exit road (2 lanes)
+p.ictm.adaptGmin   = true;    % v10 adaptive fixed time
+p.ictm.alert       = true;    % v12b smart police alerts
+p.ictm.police      = true;    % v13 police failsafe
+p.ictm.policeJam   = true;    % officer also on a 120 s jam
+p.ictm.officers    = 3;
+p.ictm.policeDelay = 300;     % [s] officer travel time
+p.ictm.faultDetect = true;    % v3 tap-current test
+p.ictm.platoonHold = true;    % v3 platoon hold
+p.ictm.q4Cap       = 20;      % [veh] ASSUMED storage of exit road B4 (~150 m, 2 lanes)
+p.ictm.storage     = 60;      % [veh] ASSUMED estimator upper bound per branch
+p.ictm.s0          = 0.5;     % [veh/s] start guess of learned discharge
+p.ictm.s40         = 0.45;    % [veh/s] start guess of B4 discharge
+p.ictm.sensorVar   = 0.25;    % [veh^2] camera noise floor in R
+p.ictm.frozenS     = 8;       % [s] identical readings while moving = frozen camera
+p.ictm.maxReject   = 5;       % consecutive gate rejections before re-anchoring
+
 % --- Random arrivals -------------------------------------------------------
 % Seeds are fixed, and arrivals are generated ONCE per (scenario, seed)
 % and then fed to every controller.
 p.seeds = 101:105;
 
 % --- Controllers in the comparison (order = table/plot order) -----------
-p.controllers = {'SITRA','Webster','Actuated','MaxPressure','ICTM_Tetris'};
+p.controllers = {'SITRA','Webster','Actuated','MaxPressure','ICTMTetris'};
 
 % --- Output ---------------------------------------------------------------
 p.showFigures = true;       % false = render off-screen (batch runs)

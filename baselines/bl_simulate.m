@@ -17,7 +17,8 @@ switch lower(ctrlName)
     case 'webster',     f = @bl_ctrl_webster;
     case 'actuated',    f = @bl_ctrl_actuated;
     case 'maxpressure', f = @bl_ctrl_maxpressure;
-    case {'ictm_tetris','ictm-tetris','blocktetris'}, f = @bl_ctrl_ictm_tetris;
+    case {'ictmtetris','ictm-tetris','ictm_tetris'}, f = @bl_ctrl_ictm_tetris;
+    case {'ictmcore'}, f = @bl_ctrl_ictm_core;
     otherwise, error('bl_simulate: unknown controller "%s"', ctrlName);
 end
 

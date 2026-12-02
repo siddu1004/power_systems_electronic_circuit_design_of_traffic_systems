@@ -297,24 +297,75 @@ class Runner:
         self.rng = np.random.default_rng(1000 + seed)
 
     # measurements -----------------------------------------------------------
+    def build_ext_view(self, view=60.0):
+        """RESCO maps: a signal's approach lane can be ~1 m long (the queue then stands upstream, inside a
+        priority junction). A stop-line camera sees `view` m back regardless of how the road is split into
+        SUMO edges, so the view continues through upstream lanes (internal lanes included) until `view` m
+        or another signal's approach. ext[ln] = [(upstream lane, distance from its end to ln's stop line)]"""
+        tc = self.tc
+        pred = defaultdict(set)
+        for L in tc.lane.getIDList():
+            for lk in tc.lane.getLinks(L):
+                to, via = lk[0], (lk[4] if len(lk) > 4 else "")
+                if via:
+                    pred[via].add(L)
+                    pred[to].add(via)
+                else:
+                    pred[to].add(L)
+        stop = set(self.in_lanes)
+        self.ext = {}
+        for ln in self.in_lanes:
+            Lh = tc.lane.getLength(ln)
+            if Lh >= view:
+                continue
+            out, front, seen = [], [(u, Lh) for u in pred[ln]], {ln}
+            while front:
+                u, dist = front.pop()
+                if u in seen or u in stop or dist >= view:
+                    continue
+                seen.add(u)
+                out.append((u, dist))
+                front += [(x, dist + tc.lane.getLength(u)) for x in pred[u]]
+            if out:
+                self.ext[ln] = out
+
+    def view_ids(self, ln):
+        """[(vehicle, distance to stop line, next edge after ln's edge)] for the (extended) view of ln"""
+        tc = self.tc
+        Lh = self.lane_len[ln]
+        res = []
+        for v in tc.lane.getLastStepVehicleIDs(ln):
+            if v in self.route:
+                r = self.route[v]
+                i = tc.vehicle.getRouteIndex(v)
+                res.append((v, Lh - tc.vehicle.getLanePosition(v), r[i + 1] if 0 <= i < len(r) - 1 else None))
+        e_ln = ln.rsplit("_", 1)[0]
+        for u, dist in self.ext.get(ln, ()):
+            Lu = tc.lane.getLength(u)
+            for v in tc.lane.getLastStepVehicleIDs(u):
+                if v not in self.route:
+                    continue
+                r = self.route[v]
+                try:
+                    k = r.index(e_ln, max(0, tc.vehicle.getRouteIndex(v)))
+                except ValueError:
+                    continue                    # turns away before this signal
+                res.append((v, dist + Lu - tc.vehicle.getLanePosition(v), r[k + 1] if k + 1 < len(r) else None))
+        return res
+
     def measure(self, t):
         tc = self.tc
         q, cnt, hal = defaultdict(float), defaultdict(float), defaultdict(int)
         lead = {}
         for ln in self.in_lanes:
-            for v in tc.lane.getLastStepVehicleIDs(ln):
-                if v not in self.route:
-                    continue
+            for v, dist, nxt in self.view_ids(ln):
                 w = WEIGHT.get(self.vtype[v], 0.4)
                 cnt[ln] += w
                 if tc.vehicle.getSpeed(v) < 1.0:
-                    r = self.route[v]
-                    i = tc.vehicle.getRouteIndex(v)
-                    nxt = r[i + 1] if 0 <= i < len(r) - 1 else None
                     q[(ln, nxt)] += w
                     hal[(ln, nxt)] += 1
                     if self.bo["hol"]:
-                        pos = tc.vehicle.getLanePosition(v)
+                        pos = -dist
                         if ln not in lead or pos > lead[ln][0]:
                             lead[ln] = (pos, nxt)
         self.q, self.cnt, self.hal = q, cnt, hal
@@ -324,16 +375,12 @@ class Runner:
             for ln in self.in_lanes:
                 Lh = self.lane_len[ln]
                 vq, nh, full, comp = 0.0, 0, False, defaultdict(float)
-                for v in tc.lane.getLastStepVehicleIDs(ln):
-                    if v not in self.route:
-                        continue
-                    pos = tc.vehicle.getLanePosition(v)
+                for v, dist, nxt in self.view_ids(ln):
+                    pos = Lh - dist
                     if pos < Lh - 60.0:
                         continue
                     w = WEIGHT.get(self.vtype[v], 0.4)
-                    r = self.route[v]
-                    i = tc.vehicle.getRouteIndex(v)
-                    comp[r[i + 1] if 0 <= i < len(r) - 1 else None] += w
+                    comp[nxt] += w
                     if self.vtype[v] == "heavy":
                         nh += 1
                     if tc.vehicle.getSpeed(v) < 1.0:
@@ -841,15 +888,27 @@ class Runner:
         import libsumo as tc
         self.tc = tc
         d = self.d
-        net_file = os.path.join(d, "net_act.net.xml" if self.ctrl == "Actuated" else "net.net.xml")
+        rc = getattr(self, "resco", None)          # RESCO benchmark scenario (resco_benchmark.py)
         trip_out = os.path.join(d, f"_trip_{os.getpid()}.xml")
-        tc.start([sumo_bin("sumo"), "-n", net_file, "-r", self.routes,
-                  "--additional-files", os.path.join(d, "vtypes.add.xml"),
-                  "--tripinfo-output", trip_out, "--tripinfo-output.write-unfinished", "true",
-                  "--time-to-teleport", "300", "--seed", str(self.seed), "--no-warnings", "true",
-                  "--no-step-log", "true", "--end", str(HORIZON)])
+        if rc:
+            net_file = rc["net_act"] if self.ctrl == "Actuated" else rc["net"]
+            t_begin, t_end = rc["begin"], rc["end"]
+            # exactly RESCO's SUMO flags (multi_signal.py): no teleports, unfinished + undeparted written
+            tc.start([sumo_bin("sumo"), "-n", net_file, "-r", self.routes, "--tripinfo-output", trip_out,
+                      "--seed", str(self.seed), "--no-warnings", "true", "--no-step-log", "true",
+                      "--time-to-teleport", "-1", "--extrapolate-departpos", "true",
+                      "--tripinfo-output.write-unfinished", "true", "--tripinfo-output.write-undeparted", "true",
+                      "--eager-insert", "true", "--begin", str(t_begin), "--end", str(t_end)])
+        else:
+            net_file = os.path.join(d, "net_act.net.xml" if self.ctrl == "Actuated" else "net.net.xml")
+            t_begin, t_end = 0, HORIZON
+            tc.start([sumo_bin("sumo"), "-n", net_file, "-r", self.routes,
+                      "--additional-files", os.path.join(d, "vtypes.add.xml"),
+                      "--tripinfo-output", trip_out, "--tripinfo-output.write-unfinished", "true",
+                      "--time-to-teleport", "300", "--seed", str(self.seed), "--no-warnings", "true",
+                      "--no-step-log", "true", "--end", str(HORIZON)])
         import sumolib
-        net = sumolib.net.readNet(os.path.join(d, "net.net.xml"))
+        net = sumolib.net.readNet(rc["net"] if rc else os.path.join(d, "net.net.xml"))
         src, _ = fringe(net)
         self.src_ids = {e.getID() for e in src}
         self.edges = [e.getID() for e in net.getEdges()]
@@ -879,7 +938,7 @@ class Runner:
         tg = self.targets
         ev = self.event
         juncs = {}
-        if self.ctrl != "Actuated":
+        if self.ctrl not in ("Actuated", "SUMO-static"):
             for tid in tc.trafficlight.getIDList():
                 juncs[tid] = TLS(tc, tid, self.ctrl, self.rng)
         self.in_lanes = sorted({l for j in juncs.values() for l in j.inl if l})
@@ -887,6 +946,9 @@ class Runner:
         self.vtype, self.route = {}, {}
         prev_ids = {ln: set() for ln in self.in_lanes}
         self.lane_len = {ln: tc.lane.getLength(ln) for ln in self.in_lanes}
+        self.ext = {}
+        if rc and rc.get("ext_view", True):
+            self.build_ext_view()
         self.est, self.Qhat, self.zcam, self.vis = None, {}, {}, {}
         if self.ctrl.startswith("Block") and (self.bo["cam"] or self.bo["est"]):
             from .sumo_estimator import RobustQueueEstimator
@@ -901,10 +963,12 @@ class Runner:
         teleports = 0
         closed = set()
         rain_on = False
-        base_tau = {k: tc.vehicletype.getTau(k) for k in VTYPES}
-        base_sf = {k: tc.vehicletype.getSpeedFactor(k) for k in VTYPES}
+        vt_ids = set(tc.vehicletype.getIDList())
+        base_tau = {k: tc.vehicletype.getTau(k) for k in VTYPES if k in vt_ids}
+        base_sf = {k: tc.vehicletype.getSpeedFactor(k) for k in VTYPES if k in vt_ids}
         allowed = {}
-        for t in range(HORIZON):
+        # controller clock is relative to the scenario start (SUMO itself runs from t_begin)
+        for t in range(t_end - t_begin):
             # ── events ──
             if ev == "accident" and t in (T0, T1):
                 # crash: stopped vehicles block all lanes but one; traffic squeezes past at low speed
@@ -1056,7 +1120,7 @@ class Runner:
                     self.cyclic(j, t, new == "new")
         loaded = tc.simulation.getLoadedNumber() if hasattr(tc.simulation, "getLoadedNumber") else None
         tc.close()
-        m = self.metrics(trip_out, teleports)
+        m = self.metrics_resco(trip_out) if rc else self.metrics(trip_out, teleports)
         m.update(police_dispatches=int(getattr(self, "dispatches", 0)), special_s=int(getattr(self, "special_s", 0)))
         if juncs:
             m["tau_mean"] = float(np.mean([j.tau for j in juncs.values()]))
@@ -1068,6 +1132,25 @@ class Runner:
             e, c = self.est.rmse()
             m.update(est_rmse=e, cam_rmse=c, rejected=int(self.est.n_rej))
         return m
+
+    @staticmethod
+    def metrics_resco(trip_out):
+        """RESCO's own delay (utils/logs.py parse_xml_log): mean(timeLoss + departDelay) over every
+        tripinfo written, unfinished and undeparted included, 'ghost' vehicles skipped."""
+        tl, dur, wait, arrived = [], [], [], 0
+        for _, el in ET.iterparse(trip_out):
+            if el.tag != "tripinfo" or el.get("id", "").startswith("ghost"):
+                continue
+            tl.append(float(el.get("timeLoss")) + float(el.get("departDelay")))
+            dur.append(float(el.get("duration")))
+            wait.append(float(el.get("waitingTime")))
+            arrived += el.get("arrival", "-1") not in ("-1", "-1.00")
+            el.clear()
+        os.remove(trip_out)
+        tl = np.array(tl)
+        return dict(delay=float(tl.mean()), duration=float(np.mean(dur)), waiting=float(np.mean(wait)),
+                    p95_wait=float(np.percentile(wait, 95)), vehicles=int(len(tl)), arrived=int(arrived),
+                    served=float(arrived / max(1, len(tl))), teleports=0)
 
     def metrics(self, trip_out, teleports):
         tl, waits, arrived, n = [], [], 0, 0
