@@ -2,46 +2,139 @@
 
 # Project SITRA & ICTM-Tetris
 
-**Power-Electronic Circuit Modeling, Native MATLAB/Simscape Verification, and Multi-Scale Congestion Control of Urban Traffic Networks**
+### *Power-Electronic Circuit Modeling, Pure Simscape Verification, and Multi-Scale Urban Traffic Signal Control*
 
-[![Branch: ccr-27f50ecb-k5rs69](https://img.shields.io/badge/Branch-ccr--27f50ecb--k5rs69-2d6a4f?style=flat-square)](https://github.com/siddu1004/power_systems_electronic_circuit_design_of_traffic_systems/tree/ccr-27f50ecb-k5rs69)
-[![MATLAB R2026a & Simscape](https://img.shields.io/badge/MATLAB_R2026a-Simulink_%26_Simscape_Electrical-0076a8?style=flat-square)](https://www.mathworks.com/products/simscape-electrical.html)
-[![ICTM-Tetris v14](https://img.shields.io/badge/ICTM--Tetris_v14-27.66s_Mean_(14%2F14_Wins)-e09f00?style=flat-square)](baselines/bl_ctrl_ictm_tetris.m)
-[![SUMO & RESCO](https://img.shields.io/badge/SUMO_1.28-333_Signals_%2B_RESCO_8_Maps-d97706?style=flat-square)](blocktetris/sumo_experiments.py)
-[![Web UI](https://img.shields.io/badge/Web_UI-React_19_%2B_Vite_8_%2B_Tailwind_v4-38bdf8?style=flat-square)](src/App.tsx)
-[![Complete Report](https://img.shields.io/badge/Report-207_Pages_(PDF_%26_DOCX)-1e3a8a?style=flat-square)](Report/SITRA_ICTM_Tetris_Complete_Report.pdf)
+[![Branch](https://img.shields.io/badge/Branch-ccr--27f50ecb--k5rs69-10b981?style=for-the-badge&logo=git&logoColor=white)](https://github.com/siddu1004/power_systems_electronic_circuit_design_of_traffic_systems/tree/ccr-27f50ecb-k5rs69)
+[![MATLAB R2026a](https://img.shields.io/badge/MATLAB_R2026a-Simulink_%26_Simscape-0076a8?style=for-the-badge&logo=mathworks&logoColor=white)](https://www.mathworks.com/products/simscape-electrical.html)
+[![ICTM-Tetris v14](https://img.shields.io/badge/ICTM--Tetris_v14-27.66s_(14%2F14_Wins)-f59e0b?style=for-the-badge)](baselines/bl_ctrl_ictm_tetris.m)
+[![SUMO City](https://img.shields.io/badge/SUMO_333_Signals--32.1%25_vs_Actuated-ef4444?style=for-the-badge)](blocktetris/sumo_experiments.py)
+[![RESCO](https://img.shields.io/badge/RESCO_8_Maps-4_Wins_%2B_1_Tie-8b5cf6?style=for-the-badge)](blocktetris/resco_benchmark.py)
+[![Web UI](https://img.shields.io/badge/React_19-Vite_8_%2B_Tailwind_v4-0ea5e9?style=for-the-badge&logo=react&logoColor=white)](src/App.tsx)
+[![207p Report](https://img.shields.io/badge/Master_Report-207_Pages_PDF-1e3a8a?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](Report/SITRA_ICTM_Tetris_Complete_Report.pdf)
 
 <br/>
 
-<img src="Results/ICTM_MATLAB/fig_0_graphical_abstract.png" alt="Graphical Abstract: Dual-Domain Power-Electronic Circuit Modeling and ICTM-Tetris Control" width="880"/>
+<a href="#algorithm-explainer-video--storyboard">
+  <img src="Results/BlockTetris/BUNDLE/video/ICTM_Tetris_preview.gif" alt="ICTM-Tetris Animated Explainer Preview" width="880"/>
+</a>
 
-<p>
-  <a href="#overview">Overview</a> •
-  <a href="#key-visual-results">Visual Results</a> •
-  <a href="#verified-benchmark-summary">Benchmarks</a> •
-  <a href="#interactive-web-research-platform-src">Web UI</a> •
-  <a href="#quick-reproduction-commands">Reproduce</a> •
-  <a href="#publications--repository-structure">Reports & Map</a>
-</p>
+<br/>
+
+**[Watch Narrated Explainer Video (MP4, 2m 38s)](Results/BlockTetris/BUNDLE/video/ICTM_Tetris_explainer.mp4)** •
+**[Read 207-Page Complete Report (PDF)](Report/SITRA_ICTM_Tetris_Complete_Report.pdf)** •
+**[Explore Visual Gallery](#visual-results-gallery)** •
+**[Benchmarks](#verified-benchmark-summary)** •
+**[Web UI (`src/`)](#interactive-web-research-platform-src)** •
+**[Reproduce](#quick-reproduction-commands)**
 
 </div>
 
 ---
 
+## Headline Impact at a Glance
+
+| ⚡ Pure Simscape Fidelity | 🏆 Native MATLAB v14 | 🌆 333-Signal Coimbatore City | 🔋 Electrostatic Energy |
+| :---: | :---: | :---: | :---: |
+| **1.30–8.20 µV** | **27.66 s Mean Delay** | **283.3 s (7/7 Events)** | **24.62 J Peak Stored** |
+| 40 physical circuit runs, **0** code blocks, **0.0 s** clearance discrepancy, **0** 5 µs dead-time overlaps | **14 / 14** scenario wins ($p_w \le 7.99 \times 10^{-12}$ vs. all 4 baselines); **0.0000%** Python parity | **−32.1%** vs. Actuated (`417.3 s`), **−50.1%** vs. Max-Pressure (`567.4 s`), **−55.3%** vs. Fixed-40 | **10.3×** lower peak energy than Webster (`253.10 J`), **3.1×** lower than SITRA MPC (`77.28 J`) |
+
+---
+
 ## Overview
 
-**Project SITRA & ICTM-Tetris** models urban traffic intersections as charge-conserving switched-capacitor power-electronic circuits and validates **ICTM-Tetris v14** across four coupled verification layers:
+**Project SITRA & ICTM-Tetris** bridges power-electronics engineering and urban traffic control across four verified layers:
 
-1. **Pure Simscape Electrical Physical Circuit (`SITRA_S5_Physical.slx`):** 40 physical runs (5 controllers $\times$ 8 dynamic scenarios) with zero behavioral code blocks inside physical subsystems, tracking discrete queue references within **1.30–8.20 µV** (`0.0 s` clearance discrepancy) and regulating a 230 V AC $\to$ 47.07 V DC-link $\to$ **23.99 V** buck power bus with **0** shoot-through overlaps under 5 µs dead-time (`SITRA_Deadtime_Testbench.slx`).
-2. **Native MATLAB R2026a & Simulink Part D (`bl_ctrl_ictm_tetris.m`):** `ICTMTetris` v14 achieves the lowest average delay in **14 of 14 scenarios** (**27.66 s** mean vs. 32.31 s Actuated, 43.11 s SITRA MPC, 43.96 s Max-Pressure, 46.75 s Webster; $p_w \le 7.99 \times 10^{-12}$ across 65 stochastic pairs), cuts T6 peak capacitive energy $E = \frac{1}{2}\sum C v_C^2$ to **24.62 J** (10.3$\times$ below Webster), and passes all 5-controller Simulink Part D checks (`SITRA_S2_test_ControllerCompare.slx`).
-3. **Microscopic SUMO Coimbatore Networks (`blocktetris/`):** On OpenStreetMap geometry with 7 stress events, ICTM-Tetris reduces delay by **−13.1%** vs. Max-Pressure and **−15.7%** vs. Actuated on the 31-signal Peelamedu corridor (`x0.07`: **423.2 s**), **−10.8%** / **−10.6%** at high demand (`x0.10`: **784.7 s**, 21/21 wins), and **−32.1%** vs. Actuated (**−50.1%** vs. Max-Pressure) across the **333-signal full city** (**283.3 s**, 7/7 events).
-4. **Out-of-Sample RESCO Benchmark (`resco_benchmark.py`):** Run with zero per-map tuning across 8 public RESCO v2.0 maps, ranking **1st on 4 maps** (Cologne Corridor 25.9 s, Ingolstadt Single 15.2 s, 4x4 Grid 24.8 s, 4x4 Avenues 706.9 s) and tying 1st on Cologne Region (25.8 s).
+1. **Pure Simscape Electrical Physical Circuit (`SITRA_S5_Physical.slx`):** Models SITRA Junction (Avinashi Road, Coimbatore) using only physical capacitors, MOSFETs, diodes, inductors, and an ideal transformer (**0** behavioral code blocks). All 40 runs track discrete references within **1.30–8.20 µV**, regulate a 230 V AC $\to$ 47.07 V DC-link $\to$ **23.99 V** buck bus, and pass **5 µs** break-before-make dead-time checks (`SITRA_Deadtime_Testbench.slx`).
+2. **Native MATLAB R2026a & Simulink Part D (`bl_ctrl_ictm_tetris.m`):** `ICTMTetris` v14 combines a KCL queue observer, 8 s frozen-sensor isolation, online arrival/saturation learning, $c\mu$ discharge scoring, and 3-step no-flow fault switching—winning **14 of 14** scenarios (**27.66 s** mean) and passing 5-controller Simulink Part D (`SITRA_S2_test_ControllerCompare.slx`).
+3. **Microscopic SUMO Coimbatore Networks (`blocktetris/`):** Across 7 stress events on OpenStreetMap Coimbatore geometry, ICTM-Tetris cuts delay by **−13.1%** vs. Max-Pressure and **−15.7%** vs. Actuated on the 31-signal Peelamedu corridor (`x0.07`: **423.2 s**), **−10.8%** / **−10.6%** at high demand (`x0.10`: **784.7 s**, 21/21 wins), and **−32.1%** vs. Actuated across the **333-signal full city** (`x0.03`: **283.3 s**).
+4. **Out-of-Sample RESCO Benchmark (`resco_benchmark.py`):** Evaluated as-is with zero per-map tuning across 8 public RESCO v2.0 scenarios, ranking **1st on 4 maps** and **tying 1st on Cologne Region**.
+
+---
+
+## Algorithm Explainer Video & Storyboard
+
+> 🎬 **Full Narrated Video (2 min 38 s):** [`Results/BlockTetris/BUNDLE/video/ICTM_Tetris_explainer.mp4`](Results/BlockTetris/BUNDLE/video/ICTM_Tetris_explainer.mp4) (generated via `blocktetris/explainer_video.py` with Piper neural TTS).
+
+| 1. Tetris Block Packing | 2. Single-Junction $c\mu$ Core | 3. Network Exit-Road Relay | 4. Robust CCTV/KCL Sensing |
+| :---: | :---: | :---: | :---: |
+| <img src="Results/BlockTetris/BUNDLE/video/frame_blocks.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_junction.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_network.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_sensing.png" width="210"/> |
+
+| 5. Smart Police & Rerouting | 6. Fault & Fail-Safe Guards | 7. Multi-Scale Results | 8. Architecture Credits |
+| :---: | :---: | :---: | :---: |
+| <img src="Results/BlockTetris/BUNDLE/video/frame_reroute.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_failsafe.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_results.png" width="210"/> | <img src="Results/BlockTetris/BUNDLE/video/frame_credits.png" width="210"/> |
+
+---
+
+## Architecture & System Schematics
+
+<p align="center">
+  <img src="Results/ICTM_MATLAB/fig_0_graphical_abstract.png" alt="Graphical Abstract" width="49%"/>
+  <img src="Results/ICTM_MATLAB/fig_4_1_project_workflow.png" alt="Overall A-to-Z Project Workflow" width="49%"/>
+</p>
+<p align="center">
+  <img src="Results/ICTM_MATLAB/fig_4_2_power_flow.png" alt="Cabinet Power Flow" width="49%"/>
+  <img src="Results/S5_physical/schematic_top.png" alt="Simscape Top-Level Physical Schematic" width="49%"/>
+</p>
+<p align="center">
+  <em>Top: Graphical Abstract & A-to-Z engineering workflow. Bottom: 230 V AC → 24 V DC cabinet power flow & pure Simscape Electrical top-level schematic (<code>SITRA_S5_Physical.slx</code>).</em>
+</p>
+
+---
+
+## Visual Results Gallery
+
+### Native MATLAB R2026a, Dual-Domain & Simscape Physical Circuit
+
+<p align="center">
+  <img src="Results/baselines/fig2_delay_vs_demand.png" alt="Average Control Delay vs Demand T1-T4" width="49%"/>
+  <img src="Results/dual_domain/ICTMTetris_T6.png" alt="Dual-Domain Waveforms: ICTM-Tetris v14 on T6" width="49%"/>
+</p>
+<p align="center">
+  <em>Left: Log-scale control delay vs. demand across T1–T4 with HCM LOS bands. Right: Synchronized 4-panel dual-domain waveforms for ICTM-Tetris v14 on Scenario T6.</em>
+</p>
+
+<p align="center">
+  <img src="Results/power_electronics/PE7_controller_electrical_comparison.png" alt="Power-Electronics 5-Controller Comparison PE7" width="49%"/>
+  <img src="Results/S5_physical/fig_clearance_physical.png" alt="40-Run Physical Simscape Clearance Comparison" width="49%"/>
+</p>
+<p align="center">
+  <em>Left: Power-electronics stored electrostatic energy & conduction loss dashboard (PE7). Right: 40-run pure Simscape physical circuit clearance across 8 dynamic scenarios.</em>
+</p>
+
+<p align="center">
+  <img src="Results/ICTM_MATLAB/fig_10_5b_deadtime_5us.png" alt="5 us Hardware Dead-Time Interlock" width="49%"/>
+  <img src="Results/ICTM_MATLAB/fig_10_11_power_path_transient.png" alt="24 V Buck Power Path Transient" width="49%"/>
+</p>
+<p align="center">
+  <img src="Results/S6_S7/S6_ICTM_Tetris_parasitics.png" alt="Stage S6 Capacitor ESR Compensation" width="49%"/>
+  <img src="Results/S6_S7/S7_ICTM_Tetris_thermal.png" alt="Stage S7 MOSFET Thermal Equilibrium" width="49%"/>
+</p>
+<p align="center">
+  <em>Hardware verification: 5 µs dead-time interlock (0 overlaps), 23.99 V buck bus + dual-green blocking, Stage S6 ESR compensation (4.44×10⁻¹³ mV), and Stage S7 MOSFET thermal equilibrium (40.90 °C).</em>
+</p>
+
+### SUMO Coimbatore Corridor (31 Signals) & Full City (333 Signals)
+
+<p align="center">
+  <img src="Results/BlockTetris/sumo_peelamedu/sumo1_delay_by_event_x0.07.png" alt="SUMO Corridor x0.07" width="49%"/>
+  <img src="Results/BlockTetris/sumo_peelamedu/sumo1_delay_by_event_x0.1.png" alt="SUMO Corridor x0.10" width="49%"/>
+</p>
+<p align="center">
+  <img src="Results/BlockTetris/sumo_city/sumo1_delay_by_event_x0.03.png" alt="SUMO 333-Signal Full Coimbatore City Results" width="76%"/>
+</p>
+<p align="center">
+  <img src="Results/BlockTetris/city/city_map_block-tetris.png" alt="Coimbatore City Map under ICTM-Tetris" width="49%"/>
+  <img src="Results/BlockTetris/city/city_map_fixed-40.png" alt="Coimbatore City Map under Fixed-40" width="49%"/>
+</p>
+<p align="center">
+  <em>Bottom: 333-signal Coimbatore spatial queue maps — ICTM-Tetris (left, 283.3 s mean) vs. Fixed-40 (right, 633.6 s widespread gridlock).</em>
+</p>
 
 ---
 
 ## Dual-Domain Isomorphism
 
-Every branch at SITRA Junction (Avinashi Road, Coimbatore — Hope College `B1`, Kalapatti `B2`, Airport `B3` merging into Goldwins exit `B4`) maps onto an exact electrical analog:
+Every branch at SITRA Junction (Hope College `B1`, Kalapatti `B2`, Airport `B3` $\to$ Goldwins exit `B4`) maps onto an exact electrical analog:
 
 $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarrow \quad v_{C,b}(t) = \frac{1}{C_{eq}}\int_0^t \big(i_{\text{in},b}(\tau) - i_{\text{out},b}(\tau)\big)\,d\tau$$
 
@@ -52,44 +145,6 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
 | Signal green phase $u(k)$ | MOSFET gate $g_b(k) \in \{0,1\}$ | $\sum_{b=1}^3 g_b \le 1$, $5\ \mu\text{s}$ dead-time | `SITRA_Deadtime_Testbench.slx` |
 | Vehicle conservation | Kirchhoff's Current Law (KCL) | Residual $\le 2.22 \times 10^{-15}\ \text{A}$ | `bl_plant_step.m` |
 | Downstream spill-back | Zener / buffer clamp | $q_{4,\max} = 15.0\ \text{V}$ ($\equiv 15\ \text{veh}$) | `bl_scenarios.m` |
-
----
-
-## Key Visual Results
-
-<p align="center">
-  <img src="Results/baselines/fig2_delay_vs_demand.png" alt="Average Control Delay vs Demand T1-T4" width="48%"/>
-  <img src="Results/dual_domain/ICTMTetris_T6.png" alt="Dual-Domain Waveforms: ICTM-Tetris v14 on T6" width="48%"/>
-</p>
-<p align="center">
-  <em>Left: Average delay vs. demand across T1–T4 with HCM LOS bands (MATLAB R2026a). Right: Synchronized 4-panel dual-domain waveforms for ICTM-Tetris v14 on Scenario T6.</em>
-</p>
-
-<p align="center">
-  <img src="Results/power_electronics/PE7_controller_electrical_comparison.png" alt="Power-Electronics 5-Controller Comparison PE7" width="48%"/>
-  <img src="Results/S5_physical/fig_clearance_physical.png" alt="40-Run Physical Simscape Clearance Comparison" width="48%"/>
-</p>
-<p align="center">
-  <em>Left: Power-electronics energy & conduction loss dashboard (PE7, T6). Right: 40-run pure Simscape physical circuit clearance across 8 scenarios.</em>
-</p>
-
-<p align="center">
-  <img src="Results/BlockTetris/sumo_city/sumo1_delay_by_event_x0.03.png" alt="SUMO 333-Signal Full Coimbatore City Results" width="76%"/>
-</p>
-<p align="center">
-  <em>SUMO 333-signal full Coimbatore city benchmark across 7 stress events (ICTM-Tetris wins 7/7 events, −32.1% vs. Actuated, −50.1% vs. Max-Pressure).</em>
-</p>
-
-<details>
-<summary><strong>Hardware Switching, 5 µs Dead-Time, Stage S6 ESR & Stage S7 Thermal Gallery</strong></summary>
-
-| Verification Stage | Key Finding | Figure |
-| :--- | :--- | :---: |
-| **5 µs Dead-Time Interlock** | 0 overlap violations in `SITRA_Deadtime_Testbench.slx` | <img src="Results/ICTM_MATLAB/fig_10_5b_deadtime_5us.png" width="340"/> |
-| **Stage S6 Capacitor Parasitics** | 3.25 / 6.50 mV ESR drop compensated to $4.44\times 10^{-13}$ mV | <img src="Results/S6_S7/S6_ICTM_Tetris_parasitics.png" width="340"/> |
-| **Stage S7 MOSFET Thermal** | Junction equilibrium at $40.90\ ^\circ\text{C}$ ($109.1\ ^\circ\text{C}$ below $150\ ^\circ\text{C}$) | <img src="Results/S6_S7/S7_ICTM_Tetris_thermal.png" width="340"/> |
-
-</details>
 
 ---
 
@@ -115,7 +170,7 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
 | **Peelamedu Corridor (`x0.07`)** | 31 signals | **423.2 s** | 501.8 s (**−15.7%**) | 486.9 s (**−13.1%**) | 866.1 s (**−51.1%**) |
 | **Peelamedu Corridor (`x0.10`)** | 31 signals | **784.7 s** | 877.5 s (**−10.6%**) | 880.1 s (**−10.8%**) | 1,164.6 s (**−32.6%**) |
 | **Full Coimbatore City (`x0.03`)** | 333 signals | **283.3 s** | 417.3 s (**−32.1%**) | 567.4 s (**−50.1%**) | 633.6 s (**−55.3%**) |
-| **RESCO Out-of-Sample** | 8 maps | **1st on 4/8, tied 1/8** | 1st on 2/8 | 1st on 1/8, tied 1/8 | 0/8 |
+| **RESCO Out-of-Sample** | 8 maps | **1st on 4/8, tied 1/8** | 1st on 3/8 | Tied 1/8 | 0/8 |
 
 > **Honest Limitations:** All results are simulations (MATLAB/Simscape fluid models and OpenStreetMap SUMO with synthetic demand, 50% rerouting compliance, and 3 police officers / 5 min latency). On the `0.07` corridor, ICTM-Tetris's weakest event is *festival surge* (**+2.7%** vs. Max-Pressure). The supplementary `Results/BlockTetris/realtime/` twin used split-phase baselines and is excluded from headline claims.
 
@@ -196,7 +251,7 @@ python -m blocktetris.build_complete_report
 │   ├── PartC_Deadtime_Validation/   # 5 us dead-time testbench outputs
 │   ├── PartD_Integrated_Validation/ # 5-controller Simulink Part D outputs
 │   ├── ICTM_MATLAB/                 # Architecture diagrams & ICTM-Tetris MATLAB suite figures
-│   └── BlockTetris/                 # Python circuit, SUMO corridor/city, & RESCO benchmark outputs
+│   └── BlockTetris/                 # Python circuit, SUMO corridor/city, & RESCO benchmark outputs (incl. explainer MP4/GIF)
 ├── SITRA_S5_Physical.slx            # Pure Simscape Electrical physical circuit (0 code blocks)
 ├── SITRA_S2_test_ControllerCompare.slx # 5-controller Simulink integrated comparison model
 ├── SITRA_Deadtime_Testbench.slx     # 5 us semiconductor dead-time interlock testbench
