@@ -1,7 +1,7 @@
 function plot_dual_domain(outDir)
 %PLOT_DUAL_DOMAIN  Generate synchronized 4-panel figures for dual-domain dynamics.
 %
-%   Generates 8 figures (4 controllers x 2 scenarios: T6 surge, T9 incident):
+%   Generates 8 figures (5 controllers x 2 scenarios: T6 surge, T9 incident):
 %     (a) Gates g1-g3 (0/1) / MOSFET gate drive
 %     (b) Queues q1-q4 [veh] / Capacitor voltages v_C1-v_C4 [V]
 %     (c) Discharge currents i_b [A] / Departures [veh/s]
@@ -26,7 +26,7 @@ net = createNetwork();
 allScn = bl_scenarios(p);
 
 targetScns = {'T6', 'T9'};
-controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure'};
+controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
 
 for sIdx = 1:numel(targetScns)
     sId = targetScns{sIdx};

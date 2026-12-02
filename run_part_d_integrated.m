@@ -30,7 +30,7 @@ assignin('base','T6_arrivals',Sref.arrivals);
 assignin('base','activeTS',Sref.active);
 
 % Baseline exports
-cNames = {'Webster','Actuated','MaxPressure'};
+cNames = {'Webster','Actuated','MaxPressure','ICTMTetris'};   % ICTMTetris_T6.mat: bl_export_for_simulink
 for i = 1:numel(cNames)
     n = cNames{i};
     matFile = fullfile(exportDir,[n '_T6.mat']);
