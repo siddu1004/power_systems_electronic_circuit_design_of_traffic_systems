@@ -428,7 +428,7 @@ Table 10.13a: Clearance time / excess queue (veh·s) after the event, mean of se
 
 {table(["ID", "Scenario", "SITRA MPC", "Webster", "Actuated", "Max-Pressure", "ICTM-Tetris v14"], crows)}
 
-{fig('Results/baselines/fig7_clearance_time.png', 'Fig. 10.15a. Clearance time after the event for scenarios T5–T14 (mean ± sd over seeds).')}
+{fig('Results/baselines/fig7_clearance_time.png', 'Fig. 10.15a. Clearance time after the event, scenarios T5–T8 (mean ± sd over seeds; red cross = not cleared within the run). Rendered in MATLAB.')}
 
 ## {{{{12.18}}}} 10.17 Result R17: Electrical-Twin Network Results
 
