@@ -15,6 +15,15 @@
 
 <img src="Results/ICTM_MATLAB/fig_0_graphical_abstract.png" alt="Graphical Abstract: Dual-Domain Power-Electronic Circuit Modeling and ICTM-Tetris Control" width="880"/>
 
+<p>
+  <a href="#overview">Overview</a> •
+  <a href="#key-visual-results">Visual Results</a> •
+  <a href="#verified-benchmark-summary">Benchmarks</a> •
+  <a href="#interactive-web-research-platform-src">Web UI</a> •
+  <a href="#quick-reproduction-commands">Reproduce</a> •
+  <a href="#publications--repository-structure">Reports & Map</a>
+</p>
+
 </div>
 
 ---
@@ -71,6 +80,17 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
   <em>SUMO 333-signal full Coimbatore city benchmark across 7 stress events (ICTM-Tetris wins 7/7 events, −32.1% vs. Actuated, −50.1% vs. Max-Pressure).</em>
 </p>
 
+<details>
+<summary><strong>Hardware Switching, 5 µs Dead-Time, Stage S6 ESR & Stage S7 Thermal Gallery</strong></summary>
+
+| Verification Stage | Key Finding | Figure |
+| :--- | :--- | :---: |
+| **5 µs Dead-Time Interlock** | 0 overlap violations in `SITRA_Deadtime_Testbench.slx` | <img src="Results/ICTM_MATLAB/fig_10_5b_deadtime_5us.png" width="340"/> |
+| **Stage S6 Capacitor Parasitics** | 3.25 / 6.50 mV ESR drop compensated to $4.44\times 10^{-13}$ mV | <img src="Results/S6_S7/S6_ICTM_Tetris_parasitics.png" width="340"/> |
+| **Stage S7 MOSFET Thermal** | Junction equilibrium at $40.90\ ^\circ\text{C}$ ($109.1\ ^\circ\text{C}$ below $150\ ^\circ\text{C}$) | <img src="Results/S6_S7/S7_ICTM_Tetris_thermal.png" width="340"/> |
+
+</details>
+
 ---
 
 ## Verified Benchmark Summary
@@ -103,16 +123,21 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
 
 ## Interactive Web Research Platform (`src/`)
 
-The repository includes a **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** interactive companion dashboard (`src/App.tsx`, `src/data.ts`) featuring four navigable views:
-- **Research Brief:** Dual-domain mathematical models, candidate mappings, and engineering roadmap.
-- **Implementation Blueprint:** Step-by-step execution plan, codebase structure, and verification checklists.
-- **Circuit Lab:** Interactive parameter exploration, Coimbatore Avinashi Road node specs, and hardware BOM.
-- **Literature:** Prior-art comparison matrix and novelty positioning.
+Explore the dual-domain architecture, bench tests, and hardware BOM in the **React 19 + TypeScript 5.7 + Vite 8 + Tailwind CSS v4** companion web app (`src/App.tsx`, `src/data.ts`, `src/index.css`).
+
+| View | What You Can Inspect | Source |
+| :--- | :--- | :--- |
+| **Research Brief** | Mathematical models, 5-layer ontology, Avinashi Road testbed specs, and roadmap | `src/App.tsx`, `src/data.ts` |
+| **Implementation Blueprint** | 21-day schedule, execution steps, and repository verification checklist | `src/App.tsx`, `src/data.ts` |
+| **Circuit & Hardware Lab** | Live oscilloscope view, 6 bench test scenarios, hardware BOM, and budget | `src/App.tsx`, `src/data.ts` |
+| **Literature & Patents** | Candidate decision matrix and 70-year prior-art dossier | `src/App.tsx`, `src/data.ts` |
 
 ```bash
-pnpm install
-pnpm dev      # Starts Vite dev server
-pnpm build    # Production bundle
+pnpm install   # Install React 19, Vite 8, Tailwind v4, and oxfmt
+pnpm dev       # Start local Vite dev server (--host 0.0.0.0)
+pnpm build     # Build production bundle
+pnpm preview   # Preview production build
+pnpm format    # Format TypeScript/TSX with oxfmt
 ```
 
 ---
