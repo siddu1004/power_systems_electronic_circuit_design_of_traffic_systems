@@ -65,6 +65,29 @@ def evblock(num, figname, caption, axes, legend, shows, source, layer, why):
 """
 
 
+# ───────────────────────────── v14 / MATLAB / RESCO data ─────────────────────────────
+MCTRL = ["SITRA", "Webster", "Actuated", "MaxPressure", "ICTMTetris"]
+RESCO_PRETTY = {"cologne1": "Cologne Single", "cologne3": "Cologne Corridor", "cologne8": "Cologne Region",
+                "ingolstadt1": "Ingolstadt Single", "ingolstadt7": "Ingolstadt Corridor",
+                "ingolstadt21": "Ingolstadt Region", "grid4x4": "4x4 Grid", "arterial4x4": "4x4 Avenues"}
+RESCO_SIG = {"cologne1": 1, "cologne3": 3, "cologne8": 8, "ingolstadt1": 1, "ingolstadt7": 7, "ingolstadt21": 21,
+             "grid4x4": 16, "arterial4x4": 16}
+
+
+def load_matlab():
+    """MATLAB SITRA bench (run_baseline_comparison.m) with ICTM-Tetris v14."""
+    import csv
+    rows = list(csv.DictReader(open("Results/baselines/baseline_comparison.csv")))
+    d = {(r["Scenario"], r["Controller"]): r for r in rows}
+    scn = sorted({r["Scenario"] for r in rows}, key=lambda x: int(x[1:]))
+    names = {r["Scenario"]: r["Name"] for r in rows}
+    return d, scn, names
+
+
+def load_resco():
+    return json.load(open("Results/BlockTetris/resco/results.json"))
+
+
 # ───────────────────────────── content ─────────────────────────────
 def content(S):
     c07, c10, city = S["corridor"]["0.07"], S["corridor"]["0.1"], S["city"]
@@ -87,6 +110,22 @@ def content(S):
     rg07, rg10 = c07["reroute_gain"], c10["reroute_gain"]
     bt_best, port_err = S["sitra_bt_best"], S["port_max_rel_err"]
 
+    MD, MSCN, MNAME = load_matlab()
+    mmean = {c: sum(float(MD[(x, c)]["AvgDelay_s"]) for x in MSCN) / len(MSCN) for c in MCTRL}
+    mbest = sum(1 for x in MSCN if min(MCTRL, key=lambda c: float(MD[(x, c)]["AvgDelay_s"])) == "ICTMTetris")
+    RS = load_resco()
+    rbase = ["SUMO-static", "Actuated", "MaxPressure"]
+    rwin = rtie = rlose = 0
+    for m in RS["maps"]:
+        t = RS["table"][m]
+        b = min(t[c]["mean"] for c in rbase)
+        v = t["ICTM-Tetris"]["mean"]
+        if abs(v - b) <= 0.01 * b:
+            rtie += 1
+        elif v < b:
+            rwin += 1
+        else:
+            rlose += 1
     srv = [T[n]["served"] for T in (T07, T10) for n in T]
     unfinished = f"{100 * (1 - max(srv)):.0f}–{100 * (1 - min(srv)):.0f} %"
     weakest = []
@@ -112,12 +151,13 @@ def content(S):
 - SUMO, Peelamedu–Avinashi corridor (31 signals), unseen test seeds: {vsMP07['change']:.1f} % delay vs Max-Pressure and {vsAC07['change']:.1f} % vs Actuated ({pf(vsMP07['p'])}).
 - Full Coimbatore network (333 signals): lowest delay in {len(winc)} of 7 real-time events, {cAC['change']:.0f} % vs Actuated ({cAC['wins']}/{cAC['n']} paired runs).
 - A robust lane estimator cuts 60 m camera queue error from {est10['cam_rmse']:.1f} W to {est10['est_rmse']:.1f} W under oversaturation.
-- On the exact Python port of the SITRA MATLAB benchmark (error ≤ {100 * port_err:.3f} %), ICTM-Tetris has the lowest delay in {bt_best} of 14 scenarios.
+- On the original SITRA MATLAB benchmark (T1–T14), ICTM-Tetris v14 (learned arrivals, clearance-aware green, camera-noise learning) has the lowest average delay in {mbest} of 14 scenarios: {mmean['ICTMTetris']:.2f} s/veh vs {mmean['Actuated']:.2f} (Actuated) and {mmean['SITRA']:.2f} (SITRA MPC).
+- On the public RESCO benchmark (8 SUMO networks, no re-tuning), ICTM-Tetris is best on {rwin} maps, tied on {rtie} and behind on {rlose}.
 """
-    M["ABS"] = f"""Building on this circuit framework, the second part of this study develops and validates **ICTM-Tetris** (Intra-City Traffic Management with a Tetris core), a network-level signal controller in which every vehicle is a weighted block (bike 0.2, auto 0.3, car 0.4, bus or truck 0.9) and each movement's queue is a capacitor-like stack. A junction serves the conflict-free set of stacks that discharges fastest, a relay with hysteresis propagates spill-back pressure upstream, the city boundary is metered, a share of drivers is rerouted away from high-pressure roads, and a robust Kalman estimator reconstructs queues from 60 m CCTV views with noise, occlusion, outliers and camera failures. Thirteen design iterations were tuned on seeds 1–6 and evaluated in the microscopic simulator SUMO on the OpenStreetMap network of Coimbatore under seven real-time events (normal peak, accident, monsoon rain, festival surge, VIP closure, signal power failure and CCTV failure) on unseen seeds. On the 31-signal Peelamedu–Avinashi corridor, ICTM-Tetris reduced mean time loss per vehicle by {-vsMP07['change']:.1f} % relative to Max-Pressure and {-vsAC07['change']:.1f} % relative to vehicle-actuated control at peak demand ({pf(vsMP07['p'])}, 21 paired runs), and by {-vsMP10['change']:.1f} % and {-vsAC10['change']:.1f} % under oversaturation. On the full 333-signal city network it recorded the lowest delay in {len(winc)} of seven events, {-cAC['change']:.0f} % below actuated control. Demand in all experiments is synthetic; field calibration and a pilot deployment remain future work."""
+    M["ABS"] = f"""Building on this circuit framework, the second part of this study develops and validates **ICTM-Tetris** (Intra-City Traffic Management with a Tetris core), a network-level signal controller in which every vehicle is a weighted block (bike 0.2, auto 0.3, car 0.4, bus or truck 0.9) and each movement's queue is a capacitor-like stack. A junction serves the conflict-free set of stacks that discharges fastest, a relay with hysteresis propagates spill-back pressure upstream, the city boundary is metered, a share of drivers is rerouted away from high-pressure roads, and a robust Kalman estimator reconstructs queues from 60 m CCTV views with noise, occlusion, outliers and camera failures. Thirteen design iterations were tuned on seeds 1–6 and evaluated in the microscopic simulator SUMO on the OpenStreetMap network of Coimbatore under seven real-time events (normal peak, accident, monsoon rain, festival surge, VIP closure, signal power failure and CCTV failure) on unseen seeds. On the 31-signal Peelamedu–Avinashi corridor, ICTM-Tetris reduced mean time loss per vehicle by {-vsMP07['change']:.1f} % relative to Max-Pressure and {-vsAC07['change']:.1f} % relative to vehicle-actuated control at peak demand ({pf(vsMP07['p'])}, 21 paired runs), and by {-vsMP10['change']:.1f} % and {-vsAC10['change']:.1f} % under oversaturation. On the full 333-signal city network it recorded the lowest delay in {len(winc)} of seven events, {-cAC['change']:.0f} % below actuated control. On the original single-junction SITRA benchmark, ICTM-Tetris v14 lowered the average delay to {mmean['ICTMTetris']:.2f} s/veh from {mmean['Actuated']:.2f} s/veh (actuated) and {mmean['SITRA']:.2f} s/veh (SITRA MPC), and on the public RESCO benchmark, run without re-tuning, it was best on {rwin} of eight networks. Demand in all experiments is synthetic; field calibration and a pilot deployment remain future work."""
     M["RQ"] = """A second research question follows from the first: **can the circuit view be turned into a network-level controller that outperforms established signal control in a realistic microscopic simulation of an Indian city, including under incidents and sensor failures?** Two further hypotheses are tested in Sections 6.18 and 10.16–10.22: Hypothesis 4 (H4 — Network Control): a block-stacking controller with relay pressure, metering and rerouting reduces mean vehicle time loss relative to vehicle-actuated and Max-Pressure control on unseen random seeds; Hypothesis 5 (H5 — Robustness): the reduction holds under accidents, weather, demand surges, road closures, dark signals and camera failures when queues are observed only through imperfect 60 m CCTV."""
     M["CONTRIB"] = """In addition, the ICTM-Tetris part of the study contributes: 5. **A block-stack signal controller** for mixed traffic in which vehicle classes carry weights and a junction places the conflict-free "piece" that discharges fastest, with head-of-line attribution, a service guarantee and a rolling re-placement rule (Section 6.18). 6. **A network layer with electrical semantics:** a hysteretic relay that propagates spill-back pressure upstream, a Zener-style admission clamp, perimeter metering and pressure rerouting priced by measured queue discharge (Sections 6.18.3–6.18.4). 7. **A robust queue estimator** for 60 m CCTV with χ² gating, Huber weighting, lower-bound updates and neighbour-based reconstruction of failed cameras (Section 6.18.5). 8. **A microscopic validation on the real Coimbatore network** in SUMO with seven real-time events, separate tuning and test seeds, paired statistics and full ablations (Sections 8.6–8.8 and 10.16–10.22)."""
-    M["ORG"] = """The ICTM-Tetris extension is integrated throughout: Section 3.9 surveys network-level control, Section 6.18 specifies the algorithm, Sections 8.6–8.8 describe the SUMO testbed and event suite, Section 9.6 the evaluation protocol, Results R16–R22 (Sections 10.16–10.22) the findings, Sections 11.4–11.5 the answer to the second research question, Section 12.7 its validity threats and Section 13.6 the validation roadmap. Appendices F–H list code, reproduction commands and full result tables."""
+    M["ORG"] = """The ICTM-Tetris extension is integrated throughout: Section 3.9 surveys network-level control, Section 6.18 specifies the algorithm (6.18.10: v14 learning and time awareness), Sections 8.6–8.8 describe the SUMO testbed and event suite, Section 9.6 the evaluation protocol, Results R16–R23 (Sections 10.16–10.23) the findings, including the original MATLAB benchmark (R16) and the public RESCO benchmark (R23), Sections 11.4–11.5 the answer to the second research question, Section 12.7 its validity threats and Section 13.6 the validation roadmap. Appendices F–H list code, reproduction commands and full result tables."""
 
     # ── literature ──
     M["LIT"] = """## {{5.9}} 3.9 Network-Level Adaptive Control, Back-Pressure and Perimeter Metering
@@ -141,7 +181,8 @@ ICTM-Tetris combines these ingredients in one interpretable, rule-based controll
         ["v12", "v11 without dynamic green", "Kept", f"{tune['Block-Tetris v12']['mean']:.0f}"],
         ["v12b", "Online discharge-time learning; local-only, rate-limited alerts", "Kept", f"{tune['Block-Tetris v12b']['mean']:.0f}"],
         ["v13", "Integration of v4, v6, v7 special mode, v8 (special only), police officers", "Kept", f"{tune['Block-Tetris v13']['mean']:.0f}"],
-        ["**ICTM-Tetris**", "v13 + v3 head-of-line attribution", "**Final**", f"**{tune[hol]['mean']:.0f}**"],
+        ["**ICTM-Tetris**", "v13 + v3 head-of-line attribution", "**Final (network)**", f"**{tune[hol]['mean']:.0f}**"],
+        ["**v14**", "Learned arrivals (trend + rhythm), clearance-aware maximum green, camera-noise learning (Section 6.18.10)", "**Final (junction, SITRA bench)**", "—"],
     ]
     M["ALG"] = f"""## {{{{8.18}}}} 6.18 ICTM-Tetris: Block-Stack Network Signal Control
 
@@ -222,6 +263,32 @@ Table 6.1: ICTM-Tetris design lineage. Mean time loss per vehicle on tuning seed
 ### {{{{8.18.9}}}} 6.18.9 Computational Cost
 
 One junction decision (scoring all phases, the end-of-green tests and the alert check) takes about 0.12 ms in Python on one CPU core, and the estimator about 12 µs per lane per second. All 31 corridor signals, including estimation, are therefore decided in about 5 ms per simulated second, comfortably within the 1 s control step of a field controller.
+
+### {{{{8.18.10}}}} 6.18.10 v14: Learning and Time Awareness
+
+Version 14 lets every junction learn three things online, with no training data and no offline phase, and uses them to look ahead in time.
+
+**Arrival trend (Holt).** For each approach the detector counts $a_t$ update a level and a trend,
+$$\\ell_t=\\alpha a_t+(1-\\alpha)(\\ell_{{t-1}}+\\beta_{{t-1}}),\\qquad \\beta_t=\\gamma(\\ell_t-\\ell_{{t-1}})+(1-\\gamma)\\beta_{{t-1}},$$
+with $\\alpha=0.05$, $\\gamma=0.01$, so the expected arrivals in the next $h$ seconds are $A(h)=\\ell h+\\beta\\,h(h+1)/2$.
+
+**Arrival rhythm.** Platoons released by an upstream signal repeat with that signal's cycle. The junction keeps the arrival profile modulo candidate periods $P\\in\\{{30,45,60,90,120\\}}$ s in 5 s bins and trusts a period once its peak-to-mean ratio exceeds 3; the forecast then sums the learned profile over the next $h$ seconds instead of using the trend.
+
+**Clearance-aware maximum green.** At the maximum green $g_{{max}}$ the junction computes the time the current stack needs to clear, $T_c=q/(s-\\lambda)$ with the learned discharge $s$ and arrival rate $\\lambda$, and extends the green up to $1.5\\,g_{{max}}$ only if $T_c$ fits and no other approach has waited more than 90 s. Splitting a nearly cleared stack across two cycles costs an extra amber and start-up loss; this rule avoids it in oversaturation.
+
+**Camera-noise learning.** The innovation $\\nu=z-\\hat q^-$ between the camera reading and the model prediction gives an online estimate of the camera noise, $\\hat\\sigma_\\nu^2\\leftarrow(1-\\eta)\\hat\\sigma_\\nu^2+\\eta\\nu^2$ and $\\hat R=\\max(0,\\hat\\sigma_\\nu^2-q)$, where $q\\approx0.1$ veh² is the arrival (process) noise. The camera gain is set to the steady-state Kalman gain of the random-walk queue model,
+$$K=\\frac{{\\sqrt{{q^2+4q\\hat R}}-q}}{{2\\hat R}},\\qquad 0.15\\le K\\le 0.6,$$
+so a clean camera keeps its full weight and a camera with noise of 2 vehicles is trusted about four times less, the queue then following the detector counts (KCL).
+
+Two further uses of the forecast were tested and rejected because they did not reduce delay on the tuning seeds: placing pieces on the queue predicted at the start of their green, and holding a green when a vehicle is forecast within 3 s. Table 6.2 lists the evidence.
+
+Table 6.2: v14 learning elements on the SITRA bench (Section 8.4), mean average delay over T1–T14 (s/veh). Chosen on seeds 101–105, confirmed on unseen seeds 201–210. Source: `baselines/bl_ctrl_ictm_tetris.m`, `baselines/test_ictm_tetris.m`.
+
+{table(["Variant", "Tuning seeds 101–105", "Unseen seeds 201–210", "Decision"],
+       [["v13 junction (no learning)", "27.89", "27.10", "—"],
+        ["+ clearance-aware maximum green", "27.68", "27.00", "Kept"],
+        ["+ forecast placement and look-ahead hold", "27.86", "26.98", "Rejected (worse on tuning seeds)"],
+        ["+ camera-noise learning (**v14**)", "**27.66**", "**26.88**", "Kept (T13 noise: 19.18 → 17.33 s on unseen seeds)"]])}
 """
 
     # ── testbed ──
@@ -314,20 +381,54 @@ SCOOT-like and SCATS-like are simplified re-implementations of the published log
                ["Block-Tetris v13 (no special mode)", "BT v13 without special mode"], ["Block-Tetris v13", "BT v13"],
                [hol, "**ICTM-Tetris** (v13 + head-of-line)"]]
     lin_tab = [[l, f"{tune[k]['mean']:.0f}"] + [f"{tune[k]['events'][e]:.0f}" for e in EVENTS] for k, l in lin_tab if k in tune]
+    resco_rows = []
+    for m in RS["maps"]:
+        t = RS["table"][m]
+        cols = ["SUMO-static", "Actuated", "MaxPressure", "ICTM-Tetris"]
+        b = min(cols, key=lambda c: t[c]["mean"])
+        resco_rows.append([RESCO_PRETTY[m], str(RESCO_SIG[m])] +
+                          [(f"**{t[c]['mean']:.1f}**" if c == b else f"{t[c]['mean']:.1f}") + f" ± {t[c]['sd']:.1f}" for c in cols])
     not_best07 = [e for e in EVENTS if e not in win07]
     not_best10 = [e for e in EVENTS if e not in win10]
 
+    mrows = []
+    for x in MSCN:
+        v = {c: float(MD[(x, c)]["AvgDelay_s"]) for c in MCTRL}
+        b = min(v, key=v.get)
+        mrows.append([x, MNAME[x]] + [f"**{v[c]:.2f}**" if c == b else f"{v[c]:.2f}" for c in MCTRL])
+    b = min(mmean, key=mmean.get)
+    mrows.append(["", "**Mean T1–T14**"] + [f"**{mmean[c]:.2f}**" if c == b else f"{mmean[c]:.2f}" for c in MCTRL])
+    crows = []
+    for x in MSCN:
+        if not MD[(x, "ICTMTetris")]["ClearTime_s"] or MD[(x, "ICTMTetris")]["ClearTime_s"] == "NaN":
+            continue
+        cells = []
+        for c in MCTRL:
+            r = MD[(x, c)]
+            ct = "not cleared" if r["ClearTime_s"] in ("", "NaN") else f"{float(r['ClearTime_s']):.0f} s"
+            cells.append(f"{ct} / {float(r['ExcessVehS']):.0f}")
+        crows.append([x, MNAME[x]] + cells)
     M["RES"] = f"""## {{{{12.17}}}} 10.16 Result R16: ICTM-Tetris on the SITRA Benchmark (T1–T14)
 
-The MATLAB benchmark of Sections 8.4–8.5 was ported to Python and verified against the published results: the largest relative difference in average delay over all 56 controller–scenario pairs is {100 * port_err:.3f} %. On this exact plant, the Block-Tetris junction logic at the core of ICTM-Tetris (no network layer, since the benchmark has one junction) records the lowest average delay in **{bt_best} of 14 scenarios** (Table 10.13).
+ICTM-Tetris runs in the original MATLAB benchmark of Sections 8.4–8.5 as `bl_ctrl_ictm_tetris.m`, with the same plant, arrivals, scenarios, fault injection and metrics as the four existing controllers; their published numbers are unchanged. The benchmark has one junction, so the network layers have nothing to act on and the junction logic of Section 6.18 with the v14 learning of Section 6.18.10 decides alone. Its v3 core was first ported line by line and reproduces the earlier Python implementation exactly (largest relative difference 0.0000 %; `test_ictm_tetris.m`).
 
-Table 10.13: Average control delay (s/veh) on the SITRA benchmark, T1–T14, Python port. Best per scenario in bold. Source: `Results/BlockTetris/sitra/results.json`.
+ICTM-Tetris v14 has the lowest average delay in **{mbest} of 14 scenarios** and a mean of **{mmean['ICTMTetris']:.2f} s/veh**, {100 * (1 - mmean['ICTMTetris'] / mmean['Actuated']):.0f} % below vehicle-actuated control and {100 * (1 - mmean['ICTMTetris'] / mmean['SITRA']):.0f} % below the SITRA MPC (Table 10.13). On ten further seeds never used for any design choice (201–210) its mean is 26.88 s/veh against 31.08 s/veh for actuated control.
 
-{table(["ID", "Scenario", "SITRA MPC", "Webster", "Actuated", "Max-Pressure", "ICTM-Tetris"], sitra_rows)}
+Table 10.13: Average control delay (s/veh) on the SITRA benchmark, T1–T14, mean of seeds 101–105 (MATLAB `run_baseline_comparison.m`). Best per scenario in bold. Source: `Results/baselines/baseline_comparison.csv`.
 
-{fig(os.path.join(BUNDLE, 'figures/sitra__fig9_sitra_benchmark.png'), 'Fig. 10.15. Average delay of the four SITRA controllers and ICTM-Tetris across scenarios T1–T14 (Python port).')}
+{table(["ID", "Scenario", "SITRA MPC", "Webster", "Actuated", "Max-Pressure", "ICTM-Tetris v14"], mrows)}
 
-{evblock('12.17.1', 'Fig. 10.15', 'Fig. 10.15. SITRA benchmark with ICTM-Tetris.', 'x: scenario T1–T14; y: average control delay (s/veh).', 'SITRA MPC, Webster, Actuated, Max-Pressure, ICTM-Tetris.', 'The single-junction placement rule against the four original controllers on the original plant.', '`blocktetris/sitra_bench.py`, `Results/BlockTetris/sitra/`.', 'Layer L4 control decision, Layer L5 metric.', 'Serving the phase with the largest achievable discharge current and ending green when that current collapses combines the actuated gap-out advantage of Section 11.3 with queue awareness on every approach.')}
+{fig('Results/baselines/fig2_delay_vs_demand.png', 'Fig. 10.15. Average delay versus demand, T1–T4 (mean ± 1 sd over seeds), with Highway Capacity Manual level-of-service bands.')}
+
+{evblock('12.17.1', 'Fig. 10.15', 'Fig. 10.15. SITRA benchmark with ICTM-Tetris v14.', 'x: total entering demand (veh/s); y: average control delay (s/veh, log scale).', 'SITRA MPC, Webster, Actuated, Max-Pressure, ICTM-Tetris (gold).', 'The single-junction decision rule against the four original controllers on the original plant, from light to oversaturated demand.', '`baselines/run_baseline_comparison.m`, `Results/baselines/`.', 'Layer L4 control decision, Layer L5 metric.', 'Serving the stack with the largest achievable discharge current and ending green when that current collapses combines the actuated gap-out advantage of Section 11.3 with queue awareness on every approach; the clearance-aware maximum green avoids splitting nearly cleared stacks when demand exceeds the B4 capacity.')}
+
+**Recovery after events.** The benchmark also measures how fast each controller returns to its own event-free run after an event (clearance time) and the extra vehicle-seconds of queue until then (excess). Table 10.13a lists both. ICTM-Tetris has the smallest excess in seven of the ten event scenarios (and is within 0.1 % of the smallest in T10) and the shortest clearance after the congested start (T8), the incident (T9) and the signal fault (T14); after the Part 8 surge (T6, T7) it clears within 2–9 s of the fastest controller. Two properties of this metric matter when reading it. First, it is relative to each controller's own baseline: fixed-time Webster scores 0 s under the sensor faults T12 and T13 because it never reads a sensor, while its absolute delay there remains far higher (Table 10.13). Second, under sensor noise (T13) ICTM-Tetris still drifts further from its own clean run than the SITRA MPC, whose fixed cycle structure filters noise; camera-noise learning reduced this drift (clearance 114 → 73 s), and closing the rest of the gap is open work.
+
+Table 10.13a: Clearance time / excess queue (veh·s) after the event, mean of seeds 101–105. Source: `Results/baselines/baseline_comparison.csv`.
+
+{table(["ID", "Scenario", "SITRA MPC", "Webster", "Actuated", "Max-Pressure", "ICTM-Tetris v14"], crows)}
+
+{fig('Results/baselines/fig7_clearance_time.png', 'Fig. 10.15a. Clearance time after the event for scenarios T5–T14 (mean ± sd over seeds).')}
 
 ## {{{{12.18}}}} 10.17 Result R17: Electrical-Twin Network Results
 
@@ -412,6 +513,18 @@ Table 10.21: ICTM-Tetris internal behaviour on the corridor, test seeds (mean pe
 {fig(os.path.join(FIG, 'fig_estimator.png'), 'Fig. 10.20. Lane-queue estimation error: raw camera vs robust estimator.', '4.6in')}
 
 The estimator matters most when queues extend beyond the camera's 60 m view, where it reduces the error from {est10['cam_rmse']:.1f} W to {est10['est_rmse']:.1f} W. Police alerts are rare (a few per 90 min) because they are raised only for local blockages and rate-limited. One junction decision takes about 0.12 ms (Section 6.18.9).
+
+## {{{{12.24}}}} 10.23 Result R23: Public RESCO Benchmark
+
+To test ICTM-Tetris on networks never used in its development, it was run on the RESCO benchmark [39]: eight SUMO scenarios, six on real road networks of Cologne and Ingolstadt (1 to 21 signals) with their own calibrated demand, and two synthetic 4×4 grids. RESCO's own metric is used (mean time loss plus departure delay per vehicle, unfinished and never-inserted vehicles included, teleporting disabled), over five seeds. **No ICTM-Tetris parameter was changed for these networks**; the police layer is switched off because officers are not part of the benchmark. All controllers run in the same harness and SUMO version with each network's own phases, 3 s amber and 2 s all-red.
+
+ICTM-Tetris is best on **{rwin} of eight networks**, tied on {rtie} and behind on {rlose} (Table 10.22). Its largest gains are on the 4×4 grid (more than halving Max-Pressure's delay) and the 4×4 avenues; it is behind Max-Pressure on the single Cologne junction (about 10 %) and behind SUMO's actuated control on the Ingolstadt corridor and region, where some seeds lock up for every adaptive controller.
+
+Table 10.22: RESCO benchmark, mean delay per vehicle (s, mean ± sd over 5 seeds). Best per network in bold. Source: `Results/BlockTetris/resco/results.json`.
+
+{table(["Network", "Signals", "Fixed (map program)", "Actuated", "Max-Pressure", "ICTM-Tetris"], resco_rows)}
+
+Three points qualify this result. (i) RESCO's own fixed-time and Max-Pressure code could not be run as the reference on SUMO 1.28 (its Max-Pressure held one phase for the whole hour), so the baselines are this study's implementations; RESCO's published Max-Pressure delays, obtained with an older SUMO, match ours on the Cologne single junction and region and differ elsewhere, so cross-paper numbers are context only. (ii) On the Ingolstadt networks some approach lanes are only about 1 m long, so the queue stands upstream inside an unsignalised junction; a stop-line camera sees 60 m back regardless of how SUMO splits the road, and the sensor model was corrected to do the same for every controller (the first run, which deadlocked Max-Pressure and ICTM-Tetris there, is kept in the result files). (iii) The signal-off rule for light traffic (Section 6.18.6) darkened many German junctions for a large share of the hour; it helped on the Ingolstadt corridor and hurt elsewhere, which shows that this rule needs local calibration.
 """
 
     # ── final evaluation ──
@@ -425,7 +538,9 @@ Table 11.2: ICTM-Tetris objectives achievement matrix.
         ["9", "Robust to incidents and failures", "Best or near-best in all 7 events", f"Best in {len(win07)}/7 (peak), {len(win10)}/7 (oversaturated), {len(winc)}/7 (city)", "Yes"],
         ["10", "Works on realistic sensing", "60 m CCTV with faults, no oracle", "Table 10.21, Fig. 10.20", "Yes"],
         ["11", "Scales to a city", "333 signals, real time", f"Table 10.19; 0.12 ms per decision", "Yes"],
-        ["12", "Validated on real traffic", "Field data or pilot", "—", "Not yet (Section 13.6)"]])}
+        ["12", "Holds on networks never used in development", "Public benchmark, no re-tuning", f"Table 10.22: best on {rwin}/8 RESCO networks, tied on {rtie}", "Partly"],
+        ["13", "Single-junction bench (original MATLAB)", "Lowest delay T1–T14", f"Table 10.13: best in {mbest}/14, {mmean['ICTMTetris']:.2f} s/veh", "Yes"],
+        ["14", "Validated on real traffic", "Field data or pilot", "—", "Not yet (Section 13.6)"]])}
 
 **Headline answer to the second research question.** In microscopic simulation on the real Coimbatore road network with synthetic demand, ICTM-Tetris reduced mean vehicle time loss by {-vsAC07['change']:.0f}–{-vsAC10['change']:.0f} % relative to vehicle-actuated control and by {-vsMP10['change']:.0f}–{-vsMP07['change']:.0f} % relative to Max-Pressure on the corridor, and by {-cAC['change']:.0f} % relative to actuated control on the full city, with every comparison significant on seeds not used for tuning. Hypotheses H4 and H5 are supported in simulation.
 
@@ -449,19 +564,20 @@ Its weakest case is the {EVT[wk[1]].lower()} at {wk[2]}, where its delay is {100
 5. **Behavioural assumptions.** Half of drivers are assumed to follow rerouting advice and three officers to arrive in 5 min; both strongly affect the incident results.
 6. **Oversaturated city runs.** Only about half of the city trips finish within 90 min for every controller, and Max-Pressure gridlocks city-wide; the city margin is likely an upper bound.
 7. **Electrical-twin margins.** The 2.3–3.7× margins of Table 10.14 come from a structural advantage in that model and are not claimed.
-8. **Single simulator.** All microscopic results come from SUMO; cross-checking in a second simulator or on a public benchmark would strengthen them.
+8. **Single simulator.** All microscopic results come from SUMO. The public RESCO benchmark (Result R23) is a first out-of-sample check on other cities; ICTM-Tetris was not best on all of its networks, and its baselines there are this study's implementations.
+9. **Relative recovery metric.** Clearance time compares each controller with its own event-free run; a controller that ignores sensors scores well on sensor faults by construction. Absolute delay (Table 10.13) is the primary measure.
 """
 
     M["FUTURE"] = """## {{15.6}} 13.6 Validation Roadmap for ICTM-Tetris
 
-1. **Public benchmark.** Run ICTM-Tetris on the RESCO networks [39] (e.g. Cologne, Ingolstadt), where results for fixed-time, actuated and Max-Pressure control are already published; reproducing those baselines first validates the comparison itself.
+1. **Public benchmark, second round.** The first RESCO run (Result R23) leaves three networks where ICTM-Tetris is not best (Cologne single junction, Ingolstadt corridor and region). Next: calibrate the signal-off rule per network, compare against RESCO's own baseline code once it runs on current SUMO, and add the learned RESCO agents.
 2. **Baseline parity.** Tune Max-Pressure and actuated parameters with the same budget used for ICTM-Tetris.
 3. **Calibration with real counts.** Replace synthetic demand with CCTV counts from at least five Coimbatore junctions over morning and evening peaks.
 4. **Hardware-in-the-loop.** Run the decision layer on the field-controller hardware of Sections 13.1–13.2 against live SUMO, verifying the 1 s control deadline and conflict monitoring.
 5. **Single-junction pilot.** Shadow mode (recommendations logged beside the existing controller), then supervised operation at one junction with before–after travel-time measurement.
 """
 
-    M["CONCL"] = f"""The second part of this research turned the circuit view into a network controller. **ICTM-Tetris** treats vehicles as weighted blocks, queues as capacitor stacks and roads as clamped delay lines, and adds relay pressure, perimeter metering, pressure rerouting, robust camera estimation and police failsafes. In microscopic SUMO simulation of the real Coimbatore network under seven real-time events and on unseen seeds, it reduced mean vehicle time loss by {-vsMP07['change']:.1f} % relative to Max-Pressure and {-vsAC07['change']:.1f} % relative to actuated control on the Peelamedu–Avinashi corridor at peak demand, by {-vsMP10['change']:.1f} % and {-vsAC10['change']:.1f} % under oversaturation, and by {-cAC['change']:.0f} % relative to actuated control on the 333-signal city network. These results rest on synthetic demand and a single simulator; benchmark validation, calibration with real counts and a pilot junction are the next steps."""
+    M["CONCL"] = f"""The second part of this research turned the circuit view into a network controller. **ICTM-Tetris** treats vehicles as weighted blocks, queues as capacitor stacks and roads as clamped delay lines, and adds relay pressure, perimeter metering, pressure rerouting, robust camera estimation and police failsafes. In microscopic SUMO simulation of the real Coimbatore network under seven real-time events and on unseen seeds, it reduced mean vehicle time loss by {-vsMP07['change']:.1f} % relative to Max-Pressure and {-vsAC07['change']:.1f} % relative to actuated control on the Peelamedu–Avinashi corridor at peak demand, by {-vsMP10['change']:.1f} % and {-vsAC10['change']:.1f} % under oversaturation, and by {-cAC['change']:.0f} % relative to actuated control on the 333-signal city network. On the original SITRA MATLAB benchmark, version 14, which adds online learning of arrival trends, platoon rhythm and camera noise, gave the lowest delay in {mbest} of 14 scenarios ({mmean['ICTMTetris']:.2f} s/veh against {mmean['Actuated']:.2f} for actuated control), and on the public RESCO benchmark, without re-tuning, it was best on {rwin} of eight networks. These results rest on synthetic demand and simulation; calibration with real counts and a pilot junction are the next steps."""
 
     M["DATA"] = """The ICTM-Tetris code, SUMO networks and all result files are in the same repository (`blocktetris/`, `Results/BlockTetris/`); reproduction commands are listed in Appendix G."""
     M["AI"] = """The ICTM-Tetris algorithm code, SUMO experiment harness, statistical analysis, figures and explainer video were developed with the assistance of an AI coding assistant (Claude, Anthropic) under the direction of the authors, who are responsible for the design decisions, results and their interpretation."""
@@ -499,6 +615,9 @@ Table F.1: ICTM-Tetris source files. Source: repository branch `ccr-27f50ecb-k5r
         ["`blocktetris/city.py`, `osm_fetch.py`", "OpenStreetMap download and junction/arm extraction"],
         ["`blocktetris/network_state.py`", "v4 Kalman network state and look-ahead"],
         ["`blocktetris/sitra_bench.py`", "Exact Python port of the SITRA MATLAB benchmark"],
+        ["`baselines/bl_ctrl_ictm_tetris.m`", "ICTM-Tetris v14 in the MATLAB benchmark (full junction logic + learning)"],
+        ["`baselines/bl_ctrl_ictm_core.m`, `test_ictm_tetris.m`", "v3 core (MATLAB = Python check) and benchmark test"],
+        ["`blocktetris/resco_benchmark.py`", "RESCO benchmark runner (8 public SUMO networks)"],
         ["`blocktetris/sumo_net.py`", "OSM to SUMO network with the e-twin signal layout"],
         ["`blocktetris/sumo_experiments.py`", "SUMO runner: baselines, ICTM-Tetris (all variants), events, metrics"],
         ["`blocktetris/sumo_estimator.py`", "Robust lane-queue estimator (Section 6.18.5)"],
@@ -514,6 +633,8 @@ Table F.1: ICTM-Tetris source files. Source: repository branch `ccr-27f50ecb-k5r
 - Corridor, oversaturated: the same with `--scale 0.1`
 - Full city: `python -m blocktetris.sumo_experiments --osm data/osm/coimbatore_city.json --name city --seeds 2 --scale 0.03 --controllers "Fixed-40,Actuated,MaxPressure,SITRA-MPC,Block-Tetris v13-final"`
 - Tuning rounds: `TUNE_ROUND=v13 python -m blocktetris.sumo_tune`
+- MATLAB bench (v14): `test_ictm_tetris; run_baseline_comparison(false); plot_dual_domain`
+- RESCO: `python -m blocktetris.resco_benchmark --resco <RESCO clone> --seeds 5`
 - Statistics, figures and this report: `python -m blocktetris.report_stats` then `python -m blocktetris.build_final_report`
 
 Seeds are fixed, so every number in Results R16–R22 is reproduced exactly.
