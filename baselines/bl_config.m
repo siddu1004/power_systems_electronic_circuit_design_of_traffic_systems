@@ -75,6 +75,17 @@ p.ictm.rolling     = false;   % v7 rolling re-placement (city setting)
 p.ictm.estimator   = 'v3';    % 'v3' observer (bench-proven) or 'kalman' (v11, city)
 p.ictm.score       = 'v3';    % 'v3' (q + aAge*age*q) or 'city' (q + 0.01 (q/0.55) age)
 p.ictm.aAge        = 0.02;    % [1/s] v3 age weight
+% --- v14 learning + time awareness (see bl_ctrl_ictm_tetris.m, forecast())
+p.ictm.learnTime   = false;   % (v14 candidate, under test) arrival learners (Holt trend + periodic rhythm)
+p.ictm.hAlpha      = 0.05;    % Holt level gain
+p.ictm.hGamma      = 0.01;    % Holt trend gain
+p.ictm.periods     = [30 45 60 90 120];   % [s] candidate rhythms (platoons, upstream cycles)
+p.ictm.binW        = 5;       % [s] profile bin
+p.ictm.pEta        = 0.1;     % profile learning gain
+p.ictm.pContrast   = 3;       % peak/mean needed to trust a rhythm
+p.ictm.predPlace   = true;    % place on the queue expected at green start
+p.ictm.lookHold    = true;    % hold green when a vehicle is forecast within 3 s
+p.ictm.clearExt    = true;    % clearance-aware extension of g_max (<= 1.5 g_max)
 p.ictm.low         = 0.2;     % [W] low mark: stack counted as empty (= 0.5 veh, v3 value;
                               %     the city 0.5 W is 1.25 cars on this single-lane bench)
 p.ictm.roll        = 2.0;     % rolling re-placement factor (+0.05 W/s)
