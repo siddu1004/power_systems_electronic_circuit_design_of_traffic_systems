@@ -91,7 +91,7 @@ Table 11.1: Project objectives achievement matrix. Source: `Results/baselines/`,
            ["2", "5-controller Simulink Part D", "0 gate viol., err $<10^{{-8}}$", "All 5 pass (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`)", "Achieved"],
            ["3", "5 µs dead-time & 24 V power path", "0 overlap viol.; bus $24\\ \\mathrm{{V}}\\pm 10\\%$", "0 overlaps; DC-link 47.07 V; bus 23.99 V `[22.25, 25.94]` V", "Achieved"],
            ["4", "Stage S6/S7 parasitic & thermal", "Comp ESR $<1$ mV; $T_j < 150\\ ^\\circ\\mathrm{{C}}$", "Comp ESR $4.44\\times 10^{{-13}}$ mV; $T_j = 40.90\\ ^\\circ\\mathrm{{C}}$", "Achieved"],
-           ["5", "Native MATLAB ICTM-Tetris v14", "Beat all 4 baselines ($p < 0.05$)", f"14/14 wins (27.68 s mean); {ic_vs_act['pct']:+.1f}% vs Actuated, {ic_vs_sit['pct']:+.1f}% vs SITRA", "Achieved"],
+           ["5", "Native MATLAB ICTM-Tetris v14", "Beat all 4 baselines ($p < 0.05$)", f"14/14 wins (27.66 s mean); {ic_vs_act['pct']:+.1f}% vs Actuated, {ic_vs_sit['pct']:+.1f}% vs SITRA", "Achieved"],
            ["6", "SUMO 31-signal corridor", "Beat Actuated & MP ($p < 0.01$)", "0.07: 423.2 s (-13.1% vs MP, -15.7% vs Act.); 0.10: 784.7 s (21/21)", "Achieved"],
            ["7", "SUMO 333-signal Coimbatore city", "Beat all baselines across 7 events", "283.3 s (-32.1% vs Actuated, -50.1% vs MP; 7/7 events, 14/14 runs)", "Achieved"],
            ["8", "Out-of-sample RESCO 8 maps", "Competitive without re-tuning", "1st on 4/8 maps, tied 1st on Cologne Region", "Achieved"]])}
@@ -140,7 +140,7 @@ Table 13.1: Phased field pilot roadmap for SITRA Junction and Peelamedu Corridor
 
 # 14. Conclusion and End Matter
 
-This report unified the complete **SITRA Equivalent Power-Electronic Architecture** and **ICTM-Tetris** control framework across 46 MATLAB scripts, 4 Simulink/Simscape models, and 40 Python modules. Native MATLAB R2026a and Simscape verification proves pure physical circuit isomorphism within **1.30–8.20 µV** across 40 runs, **0** gate/5 µs dead-time violations, **23.99 V** buck regulation, **$40.90\\ ^\\circ\\mathrm{{C}}$** MOSFET junction equilibrium, and **14/14** scenario wins (**27.68 s** mean delay) for `ICTMTetris` v14. Microscopic SUMO and RESCO benchmarks confirm scalable reductions of **−13.1%** / **−10.8%** vs Max-Pressure on the 31-signal corridor, **−32.1%** vs Actuated on the 333-signal city, and 4/8 out-of-sample RESCO wins—establishing a complete, hardware-verified foundation for urban arterial signal control.
+This report unified the complete **SITRA Equivalent Power-Electronic Architecture** and **ICTM-Tetris** control framework across 46 MATLAB scripts, 4 Simulink/Simscape models, and 40 Python modules. Native MATLAB R2026a and Simscape verification proves pure physical circuit isomorphism within **1.30–8.20 µV** across 40 runs, **0** gate/5 µs dead-time violations, **23.99 V** buck regulation, **$40.90\\ ^\\circ\\mathrm{{C}}$** MOSFET junction equilibrium, and **14/14** scenario wins (**27.66 s** mean delay) for `ICTMTetris` v14. Microscopic SUMO and RESCO benchmarks confirm scalable reductions of **−13.1%** / **−10.8%** vs Max-Pressure on the 31-signal corridor, **−32.1%** vs Actuated on the 333-signal city, and 4/8 out-of-sample RESCO wins—establishing a complete, hardware-verified foundation for urban arterial signal control.
 
 ## End Matter
 

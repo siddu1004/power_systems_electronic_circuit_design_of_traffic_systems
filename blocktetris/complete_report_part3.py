@@ -458,7 +458,7 @@ Table 10.6: Electrical conservation, Simscape S5 tracking, and Stage S6/S7 paras
 
 ## 10.11 Result R11: Disturbance & Fault Injection Suite (T9–T14), Paired Stats & MATLAB Runtime
 
-Table 10.7 and Fig. 10.30 evaluate all five controllers across faults T9–T14. **`ICTMTetris` v14 wins 6 of 6 fault scenarios** (T9: 16.96 s, T10: 20.01 s, T11: 32.45 s, T12: 18.06 s, T13: 19.50 s, T14: 17.59 s), beating both Actuated and SITRA MPC on every fault. Across all 65 stochastic pairs (Table 10.8), `ICTMTetris` v14 wins 63–65 of 65 runs ($p_w \\le 7.99\\times 10^{{-12}}$), executing in **{float(rt['ICTMTetris']['T6_Runtime_ms']):.2f} ms** per 600-step T6 run (Table 10.9).
+Table 10.7 and Fig. 10.30 evaluate all five controllers across faults T9–T14. **`ICTMTetris` v14 wins 6 of 6 fault scenarios** (T9: 16.96 s, T10: 20.01 s, T11: 32.45 s, T12: 18.13 s, T13: 19.10 s, T14: 17.59 s), beating both Actuated and SITRA MPC on every fault. Across all 65 stochastic pairs (Table 10.8), `ICTMTetris` v14 wins 63–65 of 65 runs ($p_w \\le 7.99\\times 10^{{-12}}$), executing in **{float(rt['ICTMTetris']['T6_Runtime_ms']):.2f} ms** per 600-step T6 run (Table 10.9).
 
 Table 10.7: Native MATLAB disturbance and fault injection benchmark across T9–T14 (AvgDelay [s/veh] and LOS; best in bold). Source: `Results/baselines/baseline_comparison.csv`.
 
@@ -470,7 +470,7 @@ Table 10.7: Native MATLAB disturbance and fault injection benchmark across T9–
          "Fig. 10.30. Fault injection clearance times across Scenarios T9–T14.",
          "x: scenario ID (T9–T14); y: mean twin-run clearance time (s) with +/- 1 SD bars.",
          "SITRA MPC, Webster, Actuated, Max-Pressure, and ICTM-Tetris v14 (gold).",
-         "ICTM-Tetris v14 eliminates Actuated's T13 noise collapse (114.0 s vs 424.3 s) and leads T9 and T14 clearance.",
+         "ICTM-Tetris v14 eliminates Actuated's T13 noise collapse (73.0 s vs 424.3 s) and leads T9 and T14 clearance.",
          "`baselines/run_baseline_comparison.m`.",
          "Layer L4 KCL observer and fault-isolation guards; Layer L5 clearance metric.",
          "8 s frozen-sensor isolation, Huber innovation damping, and 3-step no-flow detection protect against T12–T14 faults.")}
@@ -608,7 +608,7 @@ Table 10.14: Out-of-sample RESCO 8-map benchmark (mean delay $\\pm$ SD [s] over 
 
 ## 10.16 Result R16: Version Lineage (v1–v14) and Ablation Analysis
 
-Table 10.15 traces the evolutionary lineage from `v1` through `v14` (including failed `v8` and `v9` experiments that were reverted or refined). In MATLAB (`test_ictm_tetris.m`), upgrading from `v3` core (`ICTMCore`, 29.12 s) to `v13` (27.89 s) and `v14` (27.68 s) yields **14/14** scenario wins on seeds 101–105 and improves unseen seeds 201–210 from **27.10 s** (`v13`) to **27.00 s** (`v14`) vs **31.08 s** Actuated.
+Table 10.15 traces the evolutionary lineage from `v1` through `v14` (including failed `v8` and `v9` experiments that were reverted or refined). In MATLAB (`test_ictm_tetris.m`), upgrading from `v3` core (`ICTMCore`, 29.12 s) to `v13` (27.89 s) and `v14` (27.66 s) yields **14/14** scenario wins on seeds 101–105 and improves unseen seeds 201–210 from **27.10 s** (`v13`) to **27.00 s** (`v14`) vs **31.08 s** Actuated.
 
 Table 10.15: ICTM-Tetris evolutionary lineage (v1–v14) across MATLAB and SUMO testbeds. Source: `Results/BlockTetris/BUNDLE/README.md`, `sumo_tune/tune_results_v13.json`, and `baselines/bl_ctrl_ictm_tetris.m`.
 
@@ -619,5 +619,5 @@ Table 10.15: ICTM-Tetris evolutionary lineage (v1–v14) across MATLAB and SUMO 
            ["v9–v11", "Unified estimator & phase-switching refinements", "Intermediate stabilization (487.9 s at `0.07`)"],
            ["v12", "Refined Huber/KCL observer (vs oracle camera)", "Drops `0.07` delay to 461.9 s (`0.10`: 836.5 s)"],
            ["v13 (`v13-final`)", "Smart police alerts (3 officers, 5 min) + special incident mode", "SUMO `0.07`: 423.2 s; `0.10`: 784.7 s; City: 283.3 s; MATLAB: 27.89 s"],
-           ["**v14 (Current Standard)**", "Holt-trend learned arrivals $\\hat{{a}}_b$ + clearance-aware $g_{{\\max}}$", "MATLAB T1–T14: **27.68 s (14/14 wins)**; unseen seeds 201–210: **27.00 s**"]])}
+           ["**v14 (Current Standard)**", "Holt-trend learned arrivals $\\hat{{a}}_b$ + clearance-aware $g_{{\\max}}$", "MATLAB T1–T14: **27.66 s (14/14 wins)**; unseen seeds 201–210: **27.00 s**"]])}
 """

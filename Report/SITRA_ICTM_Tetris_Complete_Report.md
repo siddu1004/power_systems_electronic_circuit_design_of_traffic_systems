@@ -14,7 +14,7 @@ date: December 2026
 ## Highlights
 
 - **Pure Simscape Physical Isomorphism (40 Runs + 5-Controller Simulink Part D):** `SITRA_S5_Physical.slx` realizes the 4-capacitor traffic network and 230 V AC $\to$ 47.07 V DC-link $\to$ 23.99 V buck power stage using zero behavioral code blocks; all 40 physical runs track discrete queue references within **1.30–8.20 µV** (`0.0 s` clearance discrepancy), and all 5 controllers (`SITRA`, `Webster`, `Actuated`, `MaxPressure`, `ICTMTetris`) pass `SITRA_S2_test_ControllerCompare.slx` with **0.000e+00 V** voltage error and **0** gate violations.
-- **Native MATLAB ICTM-Tetris v14 Wins 14/14 Scenarios:** Across T1–T14 (`baseline_comparison.csv`), `ICTMTetris` v14 achieves a **27.68 s** mean delay (best in **14 of 14** scenarios), beating Actuated (**32.31 s**, **-14.2%**, 63/65 wins, $p_w=7.99e-12$), SITRA MPC (**43.11 s**, **-35.6%**, $p_w=2.90e-12$), Max-Pressure (**43.96 s**, **-37.3%**), and Webster (**46.75 s**, **-39.8%**), while cutting T6 peak stored capacitive energy to **24.62 J** (10.3$\times$ below Webster's 253.10 J).
+- **Native MATLAB ICTM-Tetris v14 Wins 14/14 Scenarios:** Across T1–T14 (`baseline_comparison.csv`), `ICTMTetris` v14 achieves a **27.66 s** mean delay (best in **14 of 14** scenarios), beating Actuated (**32.31 s**, **-14.3%**, 63/65 wins, $p_w=8.75e-12$), SITRA MPC (**43.11 s**, **-35.6%**, $p_w=2.77e-12$), Max-Pressure (**43.96 s**, **-37.4%**), and Webster (**46.75 s**, **-39.8%**), while cutting T6 peak stored capacitive energy to **24.62 J** (10.3$\times$ below Webster's 253.10 J).
 - **SUMO Peelamedu Corridor (31 Signals) & Full Coimbatore City (333 Signals):** On realistic OpenStreetMap SUMO networks with 7-event stress suites, ICTM-Tetris reduces corridor delay by **−13.1%** vs Max-Pressure and **−15.7%** vs Actuated at demand 0.07 (**423.2 s** vs 486.9 s / 501.8 s, 19/21 wins, $p<0.001$), **−10.8%** / **−10.6%** at demand 0.10 (**784.7 s** vs 880.1 s / 877.5 s, 21/21 wins), and **−32.1%** vs Actuated (**−50.1%** vs Max-Pressure) across the full 333-signal city (**283.3 s** vs 417.3 s / 567.4 s, best in 7/7 events).
 - **Out-of-Sample RESCO 8-Map Generalization:** Without per-map re-tuning, ICTM-Tetris ranks 1st on 4 of 8 standard RESCO scenarios (Cologne Corridor 25.9 s, Ingolstadt Single 15.2 s, 4x4 Grid 24.8 s, 4x4 Avenues 706.9 s) and ties 1st on Cologne Region (25.8 s).
 - **Complete Codebase & Hardware Realism:** Stage S6 feedforward ESR compensation suppresses 3.25 / 6.50 mV ohmic error to **$4.44\times 10^{-13}$ mV**, Stage S7 MOSFET junction temperature peaks at **40.90 °C** ($109.1\ ^\circ\mathrm{C}$ margin below 150 °C), and 5 µs hardware dead-time interlocks enforce **0** overlap violations across the entire 90-file MATLAB/Simulink/Simscape/Python codebase.
@@ -51,7 +51,7 @@ Urban arterial bottlenecks suffer severe queue growth and spill-back when fixed-
 
 At the physical-circuit foundation, a four-branch urban merge (SITRA Junction on Avinashi Road, Coimbatore: Hope College B1, Kalapatti Road B2, Airport Road B3 feeding Goldwins exit B4) is mapped onto an exact electrical analog where 1 vehicle equals 1 Coulomb of charge ($1\ \mathrm{V} = 1\ \mathrm{veh}$ on $C_{eq} = 1\ \mathrm{F}$ capacitors), arrival and departure flows equal branch currents ($1\ \mathrm{A} = 1\ \mathrm{veh/s}$), signal greens act as mutually exclusive MOSFET switches protected by $5\ \mu\mathrm{s}$ break-before-make dead-time interlocks, and vehicle conservation satisfies Kirchhoff's Current Law (KCL). Using pure Simscape Electrical foundation components with zero behavioral code blocks (`SITRA_S5_Physical.slx`), 40 full physical circuit simulations (5 controllers $\times$ 8 dynamic scenarios) track discrete queue references within **1.30–8.20 µV** ($<1\ \mathrm{mV}$ gate) with **0.0 s** clearance discrepancy, while a 230 V AC $\to$ 47.07 V DC-link $\to$ 23.99 V buck power stage blocks illegal dual-green shoot-through commands to 0 A. Stage S6 capacitor ESR/leakage compensation eliminates 3.25 / 6.50 mV terminal drops down to $4.44\times 10^{-13}$ mV, and Stage S7 semiconductor thermal modeling confirms TO-263/D2PAK MOSFET junction equilibrium at **40.90 °C**.
 
-To resolve the fundamental trade-off observed in our baseline study—where Vehicle-Actuated control clears nominal surges quickly yet degrades sharply under sensor noise, while SITRA MPC smooths noise but reacts slowly to surges—we integrate **ICTM-Tetris v14** natively in MATLAB (`baselines/bl_ctrl_ictm_tetris.m`) and validate its junction core against the Python port (`bl_ctrl_ictm_core.m` vs `sitra_bench.py`, **0.0000%** worst relative error). Across all 14 MATLAB scenarios (T1–T14), ICTM-Tetris v14 achieves the lowest average delay in **14 of 14 scenarios** (**27.68 s** mean vs 32.31 s Actuated, 43.11 s SITRA MPC, 43.96 s Max-Pressure, 46.75 s Webster; $p_w \le 7.99\times 10^{-12}$ across 65 stochastic pairs) and cuts peak capacitive stored energy on T6 to **24.62 J** (10.3$\times$ below Webster). Scaling to microscopic SUMO traffic simulation on real OpenStreetMap Coimbatore networks, ICTM-Tetris cuts average delay by **−13.1%** vs Max-Pressure and **−15.7%** vs Actuated on the 31-signal Peelamedu corridor at demand 0.07 (**423.2 s** vs 486.9 s / 501.8 s), **−10.8%** / **−10.6%** at demand 0.10 (**784.7 s** vs 880.1 s / 877.5 s, 21/21 wins), and **−32.1%** vs Actuated (**−50.1%** vs Max-Pressure) on the 333-signal full city (**283.3 s** vs 417.3 s / 567.4 s, best in 7/7 events), while also winning 4 of 8 out-of-sample RESCO benchmark maps without re-tuning.
+To resolve the fundamental trade-off observed in our baseline study—where Vehicle-Actuated control clears nominal surges quickly yet degrades sharply under sensor noise, while SITRA MPC smooths noise but reacts slowly to surges—we integrate **ICTM-Tetris v14** natively in MATLAB (`baselines/bl_ctrl_ictm_tetris.m`) and validate its junction core against the Python port (`bl_ctrl_ictm_core.m` vs `sitra_bench.py`, **0.0000%** worst relative error). Across all 14 MATLAB scenarios (T1–T14), ICTM-Tetris v14 achieves the lowest average delay in **14 of 14 scenarios** (**27.66 s** mean vs 32.31 s Actuated, 43.11 s SITRA MPC, 43.96 s Max-Pressure, 46.75 s Webster; $p_w \le 7.99\times 10^{-12}$ across 65 stochastic pairs) and cuts peak capacitive stored energy on T6 to **24.62 J** (10.3$\times$ below Webster). Scaling to microscopic SUMO traffic simulation on real OpenStreetMap Coimbatore networks, ICTM-Tetris cuts average delay by **−13.1%** vs Max-Pressure and **−15.7%** vs Actuated on the 31-signal Peelamedu corridor at demand 0.07 (**423.2 s** vs 486.9 s / 501.8 s), **−10.8%** / **−10.6%** at demand 0.10 (**784.7 s** vs 880.1 s / 877.5 s, 21/21 wins), and **−32.1%** vs Actuated (**−50.1%** vs Max-Pressure) on the 333-signal full city (**283.3 s** vs 417.3 s / 567.4 s, best in 7/7 events), while also winning 4 of 8 out-of-sample RESCO benchmark maps without re-tuning.
 
 **Keywords:** *Power-Electronic Traffic Modeling, Simscape Electrical, Kirchhoff's Current Law, MOSFET Dead-Time Interlock, ICTM-Tetris, Max-Pressure, SUMO, RESCO, Coimbatore.*
 
@@ -88,7 +88,7 @@ These questions map to six quantitative hypotheses (**H1–H6**):
 ## 2.2 Contributions
 
 1. **Unified Dual-Domain MATLAB/Simscape/Simulink Architecture:** Documents all 46 `.m` scripts and 4 `.slx` models from frozen Part 8 MPC through 5-controller Part D integration, 5 µs dead-time, Stage S5 pure Simscape, and Stage S6/S7 parasitics.
-2. **Verified Native Port & v14 Upgrade:** Confirms `bl_ctrl_ictm_core.m` matches Python `sitra_bench.py` to `0.0000%` worst relative error, and benchmarks full `ICTMTetris` v14 across T1–T14 (**27.68 s** mean, 14/14 wins) and 40 Simscape runs.
+2. **Verified Native Port & v14 Upgrade:** Confirms `bl_ctrl_ictm_core.m` matches Python `sitra_bench.py` to `0.0000%` worst relative error, and benchmarks full `ICTMTetris` v14 across T1–T14 (**27.66 s** mean, 14/14 wins) and 40 Simscape runs.
 3. **Power-Electronics Energy Characterization (PE1–PE7):** Quantifies capacitive electrostatic potential energy ($E = \frac{1}{2}\sum C v_C^2$) and $I^2 R_{on}$ conduction dissipation across all 5 controllers on T6.
 4. **Microscopic SUMO Corridor (31 Signals), Full City (333 Signals), & RESCO (8 Maps):** Evaluates ICTM-Tetris v13/v14 across realistic OpenStreetMap Coimbatore networks, 7 stress events, Huber/KCL sensor estimation, and public RESCO scenarios.
 5. **Complete Codebase Reference & Reproducibility Atlas:** Inventories every file, function, figure, and CSV/JSON artifact across the repository.
@@ -241,7 +241,7 @@ Table 7.1: Dual-domain operational comparison across all five MATLAB controllers
 | Webster | Static cycle & splits from mean demand | 24.12 V | 66 | Immune to sensor noise; fails to clear T6 surge (NC) |
 | Actuated | Gap-out extension (10–40 s) + phase skip | 13.74 V | 76 | Fast T6 surge clearance (63 s); degrades on T13 noise (27.01 s) |
 | Max-Pressure | 10 s slot $\arg\max s_b(q_b - q_4)$ | 11.24 V | 88 | Vulnerable to T12 stuck sensor (43.08 s) & T13 noise (29.91 s) |
-| **ICTM-Tetris (v14)** | KCL observer + learned $\hat{{a}}_b, \hat{{s}}_b$ + $c\mu$ + no-flow cut | **9.93 V** | 102 | Lowest delay in T12 (18.06 s), T13 (19.50 s), T14 (17.59 s) |
+| **ICTM-Tetris (v14)** | KCL observer + learned $\hat{{a}}_b, \hat{{s}}_b$ + $c\mu$ + no-flow cut | **9.93 V** | 102 | Lowest delay in T12 (18.13 s), T13 (19.10 s), T14 (17.59 s) |
 
 ## 7.2 Synchronized Dual-Domain Waveforms on Scenario T6 (Part 8 Surge)
 
@@ -512,7 +512,7 @@ Table 10.2: Native MATLAB twin-run clearance times and excess vehicle-seconds ac
 | T8 (Congested start) | Webster | 522.5 | 2/5 | 12951.1 | 42.60 |
 | T8 (Congested start) | Actuated | 484.4 | 5/5 | 7816.6 | 36.51 |
 | T8 (Congested start) | Max-Pressure | 736.0 | 2/5 | 11233.1 | 37.70 |
-| T8 (Congested start) | **ICTM-Tetris** | 450.0 | 5/5 | 7484.0 | 36.20 |
+| T8 (Congested start) | **ICTM-Tetris** | 443.8 | 5/5 | 7519.9 | 36.22 |
 
 ![Fig. 10.12. Step-demand transient response (Scenario T5: 0.15 -> 0.35 -> 0.25 veh/s) across all five controllers.](Results/baselines/fig5_step_response.png){width=6.0in}
 
@@ -597,7 +597,7 @@ Table 10.3: All 40 physical Simscape circuit simulations (`SITRA_S5_Physical.slx
 | Congested start | Webster | 661 | 661 | 2.50 µV | 14046.6 | 57.85 |
 | Congested start | Actuated | 517 | 517 | 2.45 µV | 9525.7 | 51.80 |
 | Congested start | Max-Pressure | 647 | 647 | 2.55 µV | 11229.1 | 51.80 |
-| Congested start | **ICTM-Tetris** | 416 | 416 | 3.60 µV | 9127.8 | 51.80 |
+| Congested start | **ICTM-Tetris** | 416 | 416 | 3.60 µV | 9114.5 | 51.80 |
 | Incident B1 | SITRA MPC | 0 | 0 | 2.50 µV | 4.6 | 13.50 |
 | Incident B1 | Webster | 12 | 12 | 2.50 µV | 9.6 | 12.17 |
 | Incident B1 | Actuated | 0 | 0 | 2.45 µV | 26.6 | 11.00 |
@@ -726,7 +726,7 @@ Table 10.6: Electrical conservation, Simscape S5 tracking, and Stage S6/S7 paras
 
 ## 10.11 Result R11: Disturbance & Fault Injection Suite (T9–T14), Paired Stats & MATLAB Runtime
 
-Table 10.7 and Fig. 10.30 evaluate all five controllers across faults T9–T14. **`ICTMTetris` v14 wins 6 of 6 fault scenarios** (T9: 16.96 s, T10: 20.01 s, T11: 32.45 s, T12: 18.06 s, T13: 19.50 s, T14: 17.59 s), beating both Actuated and SITRA MPC on every fault. Across all 65 stochastic pairs (Table 10.8), `ICTMTetris` v14 wins 63–65 of 65 runs ($p_w \le 7.99\times 10^{-12}$), executing in **22.39 ms** per 600-step T6 run (Table 10.9).
+Table 10.7 and Fig. 10.30 evaluate all five controllers across faults T9–T14. **`ICTMTetris` v14 wins 6 of 6 fault scenarios** (T9: 16.96 s, T10: 20.01 s, T11: 32.45 s, T12: 18.13 s, T13: 19.10 s, T14: 17.59 s), beating both Actuated and SITRA MPC on every fault. Across all 65 stochastic pairs (Table 10.8), `ICTMTetris` v14 wins 63–65 of 65 runs ($p_w \le 7.99\times 10^{-12}$), executing in **22.39 ms** per 600-step T6 run (Table 10.9).
 
 Table 10.7: Native MATLAB disturbance and fault injection benchmark across T9–T14 (AvgDelay [s/veh] and LOS; best in bold). Source: `Results/baselines/baseline_comparison.csv`.
 
@@ -735,8 +735,8 @@ Table 10.7: Native MATLAB disturbance and fault injection benchmark across T9–
 | T9 | Incident B1 | 30.80 (C) | 37.20 (D) | 19.61 (B) | 28.87 (C) | **16.96 (B)** | 4.44e-16 |
 | T10 | Blockage B4 (spill-back) | 34.00 (C) | 34.03 (C) | 21.99 (C) | 30.06 (C) | **20.01 (C)** | 8.02e-16 |
 | T11 | Platoon B2 | 51.66 (D) | 63.70 (E) | 42.29 (D) | 51.75 (D) | **32.45 (C)** | 9.77e-16 |
-| T12 | Sensor stuck B1 | 25.81 (C) | 26.77 (C) | 23.97 (C) | 43.08 (D) | **18.06 (B)** | 7.99e-16 |
-| T13 | Sensor noise B1-B3 | 21.55 (C) | 26.77 (C) | 27.01 (C) | 29.91 (C) | **19.50 (B)** | 4.22e-16 |
+| T12 | Sensor stuck B1 | 25.81 (C) | 26.77 (C) | 23.97 (C) | 43.08 (D) | **18.13 (B)** | 7.99e-16 |
+| T13 | Sensor noise B1-B3 | 21.55 (C) | 26.77 (C) | 27.01 (C) | 29.91 (C) | **19.10 (B)** | 5.33e-16 |
 | T14 | Signal stuck off B3 | 29.60 (C) | 29.77 (C) | 21.65 (C) | 31.47 (C) | **17.59 (B)** | 4.00e-16 |
 
 ![Fig. 10.30. Disturbance and fault injection clearance comparison across Scenarios T9-T14 (mean +/- std).](Results/baselines/fig8_injection_clearance.png){width=6.0in}
@@ -746,7 +746,7 @@ Table 10.7: Native MATLAB disturbance and fault injection benchmark across T9–
 - **Figure and Caption:** Fig. 10.30. Fault injection clearance times across Scenarios T9–T14.
 - **Axes:** x: scenario ID (T9–T14); y: mean twin-run clearance time (s) with +/- 1 SD bars.
 - **Legend:** SITRA MPC, Webster, Actuated, Max-Pressure, and ICTM-Tetris v14 (gold).
-- **What the Graph Shows:** ICTM-Tetris v14 eliminates Actuated's T13 noise collapse (114.0 s vs 424.3 s) and leads T9 and T14 clearance.
+- **What the Graph Shows:** ICTM-Tetris v14 eliminates Actuated's T13 noise collapse (73.0 s vs 424.3 s) and leads T9 and T14 clearance.
 - **Where It Comes From:** `baselines/run_baseline_comparison.m`.
 - **Where It Sits in Power Flow:** Layer L4 KCL observer and fault-isolation guards; Layer L5 clearance metric.
 - **Why It Has This Shape:** 8 s frozen-sensor isolation, Huber innovation damping, and 3-step no-flow detection protect against T12–T14 faults.
@@ -756,10 +756,10 @@ Table 10.8: Paired statistical significance across 65 stochastic MATLAB runs (T1
 
 | Comparison | Paired Wins | Mean Diff [95% CI] | Relative Change | Paired $t$-test $p$ | Wilcoxon $p$ |
 | --- | --- | --- | --- | --- | --- |
-| ICTM-Tetris v14 vs. SITRA MPC | 63 / 65 | -15.85 s [-18.54, -13.17] | -35.6% | 2.50e-17 | 2.90e-12 |
-| ICTM-Tetris v14 vs. Webster | 65 / 65 | -18.96 s [-21.70, -16.22] | -39.8% | 1.77e-20 | 2.40e-12 |
-| ICTM-Tetris v14 vs. Actuated | 63 / 65 | -4.77 s [-5.69, -3.85] | -14.2% | 5.26e-15 | 7.99e-12 |
-| ICTM-Tetris v14 vs. Max-Pressure | 65 / 65 | -17.10 s [-19.81, -14.39] | -37.3% | 1.29e-18 | 2.40e-12 |
+| ICTM-Tetris v14 vs. SITRA MPC | 64 / 65 | -15.88 s [-18.56, -13.20] | -35.6% | 2.19e-17 | 2.77e-12 |
+| ICTM-Tetris v14 vs. Webster | 65 / 65 | -18.99 s [-21.72, -16.25] | -39.8% | 1.39e-20 | 2.40e-12 |
+| ICTM-Tetris v14 vs. Actuated | 63 / 65 | -4.79 s [-5.72, -3.87] | -14.3% | 6.72e-15 | 8.75e-12 |
+| ICTM-Tetris v14 vs. Max-Pressure | 65 / 65 | -17.13 s [-19.82, -14.43] | -37.4% | 9.39e-19 | 2.40e-12 |
 
 Table 10.9: Measured MATLAB R2026a execution time for 600-step Scenario T6 simulation. Source: `Results/ICTM_MATLAB/matlab_runtime_and_power.csv`.
 
@@ -953,7 +953,7 @@ Table 10.14: Out-of-sample RESCO 8-map benchmark (mean delay $\pm$ SD [s] over 5
 
 ## 10.16 Result R16: Version Lineage (v1–v14) and Ablation Analysis
 
-Table 10.15 traces the evolutionary lineage from `v1` through `v14` (including failed `v8` and `v9` experiments that were reverted or refined). In MATLAB (`test_ictm_tetris.m`), upgrading from `v3` core (`ICTMCore`, 29.12 s) to `v13` (27.89 s) and `v14` (27.68 s) yields **14/14** scenario wins on seeds 101–105 and improves unseen seeds 201–210 from **27.10 s** (`v13`) to **27.00 s** (`v14`) vs **31.08 s** Actuated.
+Table 10.15 traces the evolutionary lineage from `v1` through `v14` (including failed `v8` and `v9` experiments that were reverted or refined). In MATLAB (`test_ictm_tetris.m`), upgrading from `v3` core (`ICTMCore`, 29.12 s) to `v13` (27.89 s) and `v14` (27.66 s) yields **14/14** scenario wins on seeds 101–105 and improves unseen seeds 201–210 from **27.10 s** (`v13`) to **27.00 s** (`v14`) vs **31.08 s** Actuated.
 
 Table 10.15: ICTM-Tetris evolutionary lineage (v1–v14) across MATLAB and SUMO testbeds. Source: `Results/BlockTetris/BUNDLE/README.md`, `sumo_tune/tune_results_v13.json`, and `baselines/bl_ctrl_ictm_tetris.m`.
 
@@ -965,7 +965,7 @@ Table 10.15: ICTM-Tetris evolutionary lineage (v1–v14) across MATLAB and SUMO 
 | v9–v11 | Unified estimator & phase-switching refinements | Intermediate stabilization (487.9 s at `0.07`) |
 | v12 | Refined Huber/KCL observer (vs oracle camera) | Drops `0.07` delay to 461.9 s (`0.10`: 836.5 s) |
 | v13 (`v13-final`) | Smart police alerts (3 officers, 5 min) + special incident mode | SUMO `0.07`: 423.2 s; `0.10`: 784.7 s; City: 283.3 s; MATLAB: 27.89 s |
-| **v14 (Current Standard)** | Holt-trend learned arrivals $\hat{{a}}_b$ + clearance-aware $g_{{\max}}$ | MATLAB T1–T14: **27.68 s (14/14 wins)**; unseen seeds 201–210: **27.00 s** |
+| **v14 (Current Standard)** | Holt-trend learned arrivals $\hat{{a}}_b$ + clearance-aware $g_{{\max}}$ | MATLAB T1–T14: **27.66 s (14/14 wins)**; unseen seeds 201–210: **27.00 s** |
 
 # 11. Final Evaluation
 
@@ -981,7 +981,7 @@ Table 11.1: Project objectives achievement matrix. Source: `Results/baselines/`,
 | 2 | 5-controller Simulink Part D | 0 gate viol., err $<10^{{-8}}$ | All 5 pass (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`) | Achieved |
 | 3 | 5 µs dead-time & 24 V power path | 0 overlap viol.; bus $24\ \mathrm{{V}}\pm 10\%$ | 0 overlaps; DC-link 47.07 V; bus 23.99 V `[22.25, 25.94]` V | Achieved |
 | 4 | Stage S6/S7 parasitic & thermal | Comp ESR $<1$ mV; $T_j < 150\ ^\circ\mathrm{{C}}$ | Comp ESR $4.44\times 10^{{-13}}$ mV; $T_j = 40.90\ ^\circ\mathrm{{C}}$ | Achieved |
-| 5 | Native MATLAB ICTM-Tetris v14 | Beat all 4 baselines ($p < 0.05$) | 14/14 wins (27.68 s mean); -14.2% vs Actuated, -35.6% vs SITRA | Achieved |
+| 5 | Native MATLAB ICTM-Tetris v14 | Beat all 4 baselines ($p < 0.05$) | 14/14 wins (27.66 s mean); -14.3% vs Actuated, -35.6% vs SITRA | Achieved |
 | 6 | SUMO 31-signal corridor | Beat Actuated & MP ($p < 0.01$) | 0.07: 423.2 s (-13.1% vs MP, -15.7% vs Act.); 0.10: 784.7 s (21/21) | Achieved |
 | 7 | SUMO 333-signal Coimbatore city | Beat all baselines across 7 events | 283.3 s (-32.1% vs Actuated, -50.1% vs MP; 7/7 events, 14/14 runs) | Achieved |
 | 8 | Out-of-sample RESCO 8 maps | Competitive without re-tuning | 1st on 4/8 maps, tied 1st on Cologne Region | Achieved |
@@ -1031,7 +1031,7 @@ Table 13.1: Phased field pilot roadmap for SITRA Junction and Peelamedu Corridor
 
 # 14. Conclusion and End Matter
 
-This report unified the complete **SITRA Equivalent Power-Electronic Architecture** and **ICTM-Tetris** control framework across 46 MATLAB scripts, 4 Simulink/Simscape models, and 40 Python modules. Native MATLAB R2026a and Simscape verification proves pure physical circuit isomorphism within **1.30–8.20 µV** across 40 runs, **0** gate/5 µs dead-time violations, **23.99 V** buck regulation, **$40.90\ ^\circ\mathrm{C}$** MOSFET junction equilibrium, and **14/14** scenario wins (**27.68 s** mean delay) for `ICTMTetris` v14. Microscopic SUMO and RESCO benchmarks confirm scalable reductions of **−13.1%** / **−10.8%** vs Max-Pressure on the 31-signal corridor, **−32.1%** vs Actuated on the 333-signal city, and 4/8 out-of-sample RESCO wins—establishing a complete, hardware-verified foundation for urban arterial signal control.
+This report unified the complete **SITRA Equivalent Power-Electronic Architecture** and **ICTM-Tetris** control framework across 46 MATLAB scripts, 4 Simulink/Simscape models, and 40 Python modules. Native MATLAB R2026a and Simscape verification proves pure physical circuit isomorphism within **1.30–8.20 µV** across 40 runs, **0** gate/5 µs dead-time violations, **23.99 V** buck regulation, **$40.90\ ^\circ\mathrm{C}$** MOSFET junction equilibrium, and **14/14** scenario wins (**27.66 s** mean delay) for `ICTMTetris` v14. Microscopic SUMO and RESCO benchmarks confirm scalable reductions of **−13.1%** / **−10.8%** vs Max-Pressure on the 31-signal corridor, **−32.1%** vs Actuated on the 333-signal city, and 4/8 out-of-sample RESCO wins—establishing a complete, hardware-verified foundation for urban arterial signal control.
 
 ## End Matter
 
@@ -2058,7 +2058,7 @@ Table C.1: Complete 70-row native MATLAB R2026a benchmark results (`Results/base
 | T8 | Webster | 83.83 | F | 21.22 | 25.77 | 1064.8 | 1.71e-15 | 522.5 | 2/5 | 12951.1 |
 | T8 | Actuated | 51.51 | D | 12.98 | 25.00 | 1084.3 | 1.51e-15 | 484.4 | 5/5 | 7816.6 |
 | T8 | Max-Pressure | 74.75 | E | 18.97 | 25.00 | 1074.6 | 1.51e-15 | 736.0 | 2/5 | 11233.1 |
-| T8 | **ICTM-Tetris** | 48.11 | D | 12.11 | 25.00 | 1088.0 | 1.44e-15 | 450.0 | 5/5 | 7484.0 |
+| T8 | **ICTM-Tetris** | 48.13 | D | 12.11 | 25.00 | 1088.1 | 1.44e-15 | 443.8 | 5/5 | 7519.9 |
 | T9 | SITRA MPC | 30.80 | C | 7.86 | 11.45 | 881.8 | 6.77e-16 | 174.6 | 5/5 | 829.1 |
 | T9 | Webster | 37.20 | D | 9.56 | 13.92 | 865.8 | 1.18e-15 | 148.0 | 3/5 | 1462.2 |
 | T9 | Actuated | 19.61 | B | 4.99 | 9.40 | 884.1 | 4.44e-16 | 80.0 | 5/5 | 272.9 |
@@ -2078,12 +2078,12 @@ Table C.1: Complete 70-row native MATLAB R2026a benchmark results (`Results/base
 | T12 | Webster | 26.77 | C | 6.82 | 10.64 | 868.4 | 7.11e-16 | 0.0 | 5/5 | 0.0 |
 | T12 | Actuated | 23.97 | C | 6.09 | 11.93 | 884.2 | 4.22e-16 | 140.6 | 5/5 | 516.9 |
 | T12 | Max-Pressure | 43.08 | D | 11.08 | 21.00 | 873.7 | 8.22e-16 | 136.5 | 2/5 | 1697.8 |
-| T12 | **ICTM-Tetris** | 18.06 | B | 4.60 | 10.05 | 890.1 | 7.99e-16 | 42.8 | 5/5 | 180.2 |
+| T12 | **ICTM-Tetris** | 18.13 | B | 4.62 | 10.05 | 889.0 | 7.99e-16 | 38.8 | 5/5 | 203.6 |
 | T13 | SITRA MPC | 21.55 | C | 5.48 | 9.36 | 883.7 | 5.33e-16 | 56.6 | 5/5 | 94.0 |
 | T13 | Webster | 26.77 | C | 6.82 | 10.64 | 868.4 | 7.11e-16 | 0.0 | 5/5 | 0.0 |
 | T13 | Actuated | 27.01 | C | 6.85 | 11.67 | 868.6 | 5.11e-16 | 424.2 | 4/5 | 2190.2 |
 | T13 | Max-Pressure | 29.91 | C | 7.63 | 9.23 | 870.4 | 5.33e-16 | 0.0 | 4/5 | 1262.4 |
-| T13 | **ICTM-Tetris** | 19.50 | B | 4.95 | 7.52 | 886.1 | 4.22e-16 | 114.0 | 5/5 | 995.4 |
+| T13 | **ICTM-Tetris** | 19.10 | B | 4.85 | 7.01 | 887.1 | 5.33e-16 | 73.0 | 5/5 | 922.4 |
 | T14 | SITRA MPC | 29.60 | C | 7.54 | 11.01 | 881.8 | 7.11e-16 | 219.2 | 5/5 | 842.3 |
 | T14 | Webster | 29.77 | C | 7.61 | 10.71 | 868.4 | 7.11e-16 | 213.0 | 5/5 | 649.3 |
 | T14 | Actuated | 21.65 | C | 5.54 | 11.48 | 883.3 | 4.22e-16 | 189.8 | 5/5 | 849.6 |
@@ -2255,27 +2255,27 @@ Table C.2: All 325 individual `(Scenario, Seed, Controller)` MATLAB runs used fo
 | T8 | 101 | Webster | 91.25 | 93.70 | 20.96 | 28.85 | 248.0 | 661.0 | 14046.6 |
 | T8 | 101 | Actuated | 59.76 | 63.90 | 13.73 | 25.00 | 248.0 | 517.0 | 9525.7 |
 | T8 | 101 | Max-Pressure | 72.69 | 75.76 | 16.70 | 25.00 | 250.4 | 647.0 | 11229.1 |
-| T8 | 101 | **ICTM-Tetris** | 56.76 | 61.53 | 13.04 | 25.00 | 250.2 | 416.0 | 9127.8 |
+| T8 | 101 | **ICTM-Tetris** | 56.70 | 61.47 | 13.03 | 25.00 | 250.2 | 416.0 | 9114.5 |
 | T8 | 102 | SITRA MPC | 74.94 | 78.27 | 19.71 | 25.00 | 284.1 | 770.0 | 10271.4 |
 | T8 | 102 | Webster | 90.87 | 93.53 | 23.90 | 25.00 | 280.2 | NC | 14075.5 |
 | T8 | 102 | Actuated | 50.42 | 55.10 | 13.26 | 25.00 | 284.4 | 637.0 | 7429.9 |
 | T8 | 102 | Max-Pressure | 84.35 | 87.43 | 22.19 | 25.00 | 279.4 | NC | 12222.5 |
-| T8 | 102 | **ICTM-Tetris** | 45.20 | 49.35 | 11.89 | 25.00 | 285.1 | 516.0 | 6712.2 |
+| T8 | 102 | **ICTM-Tetris** | 46.05 | 50.11 | 12.11 | 25.00 | 285.1 | 527.0 | 6877.4 |
 | T8 | 103 | SITRA MPC | 60.55 | 63.68 | 14.05 | 25.00 | 252.1 | 353.0 | 7514.1 |
 | T8 | 103 | Webster | 63.15 | 65.70 | 14.65 | 25.00 | 248.0 | 384.0 | 8892.2 |
 | T8 | 103 | Actuated | 44.21 | 48.27 | 10.25 | 25.00 | 253.0 | 310.0 | 6105.9 |
 | T8 | 103 | Max-Pressure | 58.14 | 61.14 | 13.49 | 25.00 | 254.2 | NC | 8237.8 |
-| T8 | 103 | **ICTM-Tetris** | 42.69 | 46.75 | 9.90 | 25.00 | 253.8 | 366.0 | 6201.1 |
+| T8 | 103 | **ICTM-Tetris** | 42.73 | 46.78 | 9.91 | 25.00 | 253.8 | 367.0 | 6208.9 |
 | T8 | 104 | SITRA MPC | 82.40 | 85.72 | 22.41 | 25.00 | 285.4 | NC | 13332.3 |
 | T8 | 104 | Webster | 84.58 | 87.22 | 23.00 | 25.00 | 285.8 | NC | 13446.5 |
 | T8 | 104 | Actuated | 50.23 | 54.73 | 13.66 | 25.00 | 289.8 | 469.0 | 7668.1 |
 | T8 | 104 | Max-Pressure | 78.38 | 81.29 | 21.31 | 25.00 | 281.9 | NC | 12346.2 |
-| T8 | 104 | **ICTM-Tetris** | 47.61 | 51.57 | 12.95 | 25.00 | 291.6 | 482.0 | 7661.4 |
+| T8 | 104 | **ICTM-Tetris** | 46.15 | 50.04 | 12.55 | 25.00 | 291.8 | 460.0 | 7500.6 |
 | T8 | 105 | SITRA MPC | 74.74 | 78.09 | 19.74 | 25.00 | 279.9 | 804.0 | 11899.0 |
 | T8 | 105 | Webster | 89.31 | 91.88 | 23.59 | 25.00 | 270.5 | NC | 14294.5 |
 | T8 | 105 | Actuated | 52.96 | 57.64 | 13.99 | 25.00 | 281.8 | 489.0 | 8353.2 |
 | T8 | 105 | Max-Pressure | 80.20 | 83.31 | 21.19 | 25.00 | 278.9 | 825.0 | 12130.0 |
-| T8 | 105 | **ICTM-Tetris** | 48.32 | 52.77 | 12.76 | 25.00 | 280.9 | 470.0 | 7717.3 |
+| T8 | 105 | **ICTM-Tetris** | 49.04 | 53.47 | 12.95 | 25.00 | 280.9 | 449.0 | 7898.2 |
 | T9 | 101 | SITRA MPC | 20.79 | 22.45 | 4.78 | 8.75 | 200.1 | 0.0 | 4.5 |
 | T9 | 101 | Webster | 26.61 | 28.21 | 6.11 | 8.35 | 198.0 | 12.0 | 9.6 |
 | T9 | 101 | Actuated | 14.40 | 15.94 | 3.31 | 8.00 | 198.0 | 0.0 | 26.6 |
@@ -2375,32 +2375,32 @@ Table C.2: All 325 individual `(Scenario, Seed, Controller)` MATLAB runs used fo
 | T12 | 105 | Webster | 29.14 | 30.97 | 7.70 | 17.85 | 223.2 | 0.0 | 0.0 |
 | T12 | 105 | Actuated | 24.42 | 26.78 | 6.45 | 13.00 | 230.5 | 42.0 | 52.5 |
 | T12 | 105 | Max-Pressure | 59.43 | 64.51 | 15.70 | 37.00 | 223.7 | NC | 3140.6 |
-| T12 | 105 | **ICTM-Tetris** | 27.17 | 29.39 | 7.18 | 16.65 | 232.2 | 147.0 | 491.9 |
+| T12 | 105 | **ICTM-Tetris** | 27.50 | 29.77 | 7.26 | 16.65 | 230.9 | 127.0 | 608.9 |
 | T13 | 101 | SITRA MPC | 17.36 | 18.95 | 3.99 | 6.80 | 200.3 | 110.0 | 148.4 |
 | T13 | 101 | Webster | 23.28 | 24.99 | 5.35 | 8.35 | 198.0 | 0.0 | 0.0 |
 | T13 | 101 | Actuated | 23.52 | 25.25 | 5.40 | 9.00 | 196.8 | 339.0 | 2007.7 |
 | T13 | 101 | Max-Pressure | 26.13 | 27.69 | 6.00 | 7.25 | 201.0 | 0.0 | 1686.5 |
-| T13 | 101 | **ICTM-Tetris** | 17.74 | 19.32 | 4.08 | 6.00 | 200.7 | 0.0 | 993.5 |
+| T13 | 101 | **ICTM-Tetris** | 16.22 | 17.74 | 3.73 | 5.65 | 200.9 | 0.0 | 744.0 |
 | T13 | 102 | SITRA MPC | 24.20 | 26.39 | 6.37 | 10.60 | 233.7 | 0.0 | 37.9 |
 | T13 | 102 | Webster | 31.38 | 33.39 | 8.25 | 9.15 | 230.2 | 0.0 | 0.0 |
 | T13 | 102 | Actuated | 27.76 | 30.09 | 7.30 | 11.00 | 232.0 | 723.0 | 2117.9 |
 | T13 | 102 | Max-Pressure | 42.03 | 43.71 | 11.05 | 10.65 | 230.9 | NC | 2255.1 |
-| T13 | 102 | **ICTM-Tetris** | 21.41 | 23.12 | 5.63 | 8.00 | 235.3 | 8.0 | 970.5 |
+| T13 | 102 | **ICTM-Tetris** | 23.56 | 25.35 | 6.20 | 8.40 | 234.8 | 5.0 | 1508.9 |
 | T13 | 103 | SITRA MPC | 19.51 | 21.31 | 4.53 | 6.70 | 203.1 | 173.0 | 44.0 |
 | T13 | 103 | Webster | 20.49 | 22.29 | 4.75 | 7.00 | 198.0 | 0.0 | 0.0 |
 | T13 | 103 | Actuated | 25.30 | 27.52 | 5.87 | 11.35 | 198.2 | 619.0 | 2232.2 |
 | T13 | 103 | Max-Pressure | 19.71 | 21.32 | 4.57 | 7.00 | 201.9 | 0.0 | 608.4 |
-| T13 | 103 | **ICTM-Tetris** | 17.01 | 18.66 | 3.94 | 7.00 | 202.8 | 109.0 | 833.1 |
+| T13 | 103 | **ICTM-Tetris** | 16.42 | 18.00 | 3.81 | 6.00 | 204.6 | 110.0 | 686.5 |
 | T13 | 104 | SITRA MPC | 24.07 | 26.21 | 6.54 | 10.55 | 239.3 | 0.0 | 19.4 |
 | T13 | 104 | Webster | 29.59 | 31.55 | 8.05 | 10.85 | 237.2 | 0.0 | 0.0 |
 | T13 | 104 | Actuated | 31.20 | 34.30 | 8.48 | 13.00 | 234.2 | NC | 2454.1 |
 | T13 | 104 | Max-Pressure | 27.45 | 29.05 | 7.46 | 8.75 | 231.9 | 0.0 | 450.0 |
-| T13 | 104 | **ICTM-Tetris** | 20.55 | 22.41 | 5.59 | 9.25 | 240.1 | 453.0 | 1028.8 |
+| T13 | 104 | **ICTM-Tetris** | 20.52 | 22.42 | 5.58 | 8.00 | 239.5 | 250.0 | 982.7 |
 | T13 | 105 | SITRA MPC | 22.59 | 24.60 | 5.97 | 12.15 | 229.3 | 0.0 | 220.2 |
 | T13 | 105 | Webster | 29.14 | 30.97 | 7.70 | 17.85 | 223.2 | 0.0 | 0.0 |
 | T13 | 105 | Actuated | 27.26 | 29.87 | 7.20 | 14.00 | 225.8 | 16.0 | 2139.1 |
 | T13 | 105 | Max-Pressure | 34.24 | 35.88 | 9.04 | 12.50 | 223.5 | 0.0 | 1312.2 |
-| T13 | 105 | **ICTM-Tetris** | 20.80 | 22.54 | 5.49 | 7.35 | 229.9 | 0.0 | 1150.9 |
+| T13 | 105 | **ICTM-Tetris** | 18.77 | 20.70 | 4.96 | 7.00 | 230.3 | 0.0 | 690.0 |
 | T14 | 101 | SITRA MPC | 22.55 | 24.35 | 5.18 | 10.05 | 200.1 | 288.0 | 582.6 |
 | T14 | 101 | Webster | 24.30 | 26.01 | 5.58 | 8.35 | 198.0 | 57.0 | 146.8 |
 | T14 | 101 | Actuated | 17.56 | 19.19 | 4.03 | 8.00 | 198.0 | 159.0 | 559.8 |
