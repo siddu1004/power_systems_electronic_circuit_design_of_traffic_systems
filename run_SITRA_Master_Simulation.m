@@ -627,18 +627,39 @@ text(1.0,9.3,'Representation only - not yet an electrically validated power circ
 save_figure(f13,figRoot,'13_conceptual_power_electronics_layer');
 
 
-%% Figure 14 - Frozen baseline comparison
+%% Figure 14 - Controller Peak Queue Comparison (Incl. Max-Pressure & ICTM-Tetris v14)
 f14 = figure('Name','SITRA - Controller Comparison','NumberTitle','off');
-labels = categorical({'Fixed-time','Adaptive','MPC'});
-labels = reordercats(labels,{'Fixed-time','Adaptive','MPC'});
-metricPeak = [loggedPart7Fixed.peakTotal loggedPart6.peakTotal peakPart8];
-bar(labels,metricPeak);
+peakMP = NaN; peakICTM = NaN;
+try
+    addpath(fullfile(projectRoot,'baselines'));
+    pBl = bl_config(); scnBl = bl_scenarios(pBl);
+    A_t6_bl = bl_make_arrivals(scnBl(6), pBl, 0);
+    R_mp_bl = bl_simulate('MaxPressure', A_t6_bl, pBl, net);
+    R_ic_bl = bl_simulate('ICTMTetris',  A_t6_bl, pBl, net);
+    peakMP   = max(sum(R_mp_bl.qHist, 2));
+    peakICTM = max(sum(R_ic_bl.qHist, 2));
+catch
+end
+if isfinite(peakICTM)
+    labels = categorical({'Fixed-time','Adaptive','MPC','Max-Pressure','ICTM-Tetris v14'});
+    labels = reordercats(labels,{'Fixed-time','Adaptive','MPC','Max-Pressure','ICTM-Tetris v14'});
+    metricPeak = [loggedPart7Fixed.peakTotal loggedPart6.peakTotal peakPart8 peakMP peakICTM];
+else
+    labels = categorical({'Fixed-time','Adaptive','MPC'});
+    labels = reordercats(labels,{'Fixed-time','Adaptive','MPC'});
+    metricPeak = [loggedPart7Fixed.peakTotal loggedPart6.peakTotal peakPart8];
+end
+b14 = bar(labels,metricPeak);
+if isfinite(peakICTM)
+    b14.FaceColor = 'flat';
+    b14.CData = [0.85 0.33 0.10; 0.47 0.67 0.19; 0.00 0.45 0.74; 0.49 0.18 0.56; 0.93 0.63 0.00];
+end
 grid on;
 xlabel('Controller');
 ylabel('Peak Total Queue [veh]');
-title('Fixed-Time vs Adaptive vs MPC Peak Queue');
-text(1:numel(metricPeak),metricPeak,string(round(metricPeak,3)), ...
-    'HorizontalAlignment','center','VerticalAlignment','bottom');
+title('All 5 Controllers: Peak Total Queue on Scenario T6 Surge (Lower is Better)');
+text(1:numel(metricPeak),metricPeak,string(round(metricPeak,2)), ...
+    'HorizontalAlignment','center','VerticalAlignment','bottom','FontWeight','bold');
 save_figure(f14,figRoot,'14_fixed_adaptive_mpc_peak_comparison');
 
 %% 13. Build validation table
