@@ -140,7 +140,7 @@ if ~getappdata(0, 'SITRA_DEMO_SHOW_FIGS')
 end
 drawnow;
 end
-
+aza
 function printStageBanner(num, titleStr, testsStr, sigStr, tiesStr, outStr)
 fprintf('\n==========================================================================\n');
 fprintf('  [STAGE %d/8] %s\n', num, upper(titleStr));
