@@ -1,4 +1,4 @@
-# Antigravity prompt: ICTM-Tetris v13 (full) in the MATLAB / Simulink parts
+# Antigravity prompt: ICTM-Tetris v14 (full) in the MATLAB / Simulink parts
 
 Paste everything below the line into Antigravity, with the repository open in MATLAB.
 
@@ -9,7 +9,7 @@ You are working in the SITRA MATLAB/Simulink repository. The traffic controller
 implemented and tested. **Do not write your own ICTM / Tetris controller and do not
 change its logic or parameters.** Any earlier ICTM code you wrote is replaced by these files:
 
-- `baselines/bl_ctrl_ictm_tetris.m`: the FULL ICTM-Tetris v13 controller (controller name `'ICTMTetris'`)
+- `baselines/bl_ctrl_ictm_tetris.m`: the FULL ICTM-Tetris v14 controller (controller name `'ICTMTetris'`)
 - `baselines/bl_ctrl_ictm_core.m`: v3 junction core only (`'ICTMCore'`), kept for the MATLAB = Python check
 - `baselines/bl_config.m`: parameters in `p.ictm` (full) and `p.ictmCore`; `p.controllers` now ends with `'ICTMTetris'`
 - `baselines/bl_simulate.m`: dispatches `'ICTMTetris'` and `'ICTMCore'`
