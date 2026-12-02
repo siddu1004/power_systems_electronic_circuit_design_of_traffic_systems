@@ -36,7 +36,7 @@ assignin('base','activeTS',S.active);
 assignin('base','SITRA_ControllerSelect',1);
 
 % Ensure baseline signals are defined for all From Workspace blocks
-cNames = {'Webster','Actuated','MaxPressure'};
+cNames = {'Webster','Actuated','MaxPressure','ICTMTetris'};
 exportDir = fullfile('Results','T6_Simulink_Exports');
 for i = 1:numel(cNames)
     n = cNames{i};

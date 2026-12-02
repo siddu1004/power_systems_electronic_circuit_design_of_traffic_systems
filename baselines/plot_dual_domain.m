@@ -1,7 +1,7 @@
 function plot_dual_domain(outDir)
 %PLOT_DUAL_DOMAIN  Generate synchronized 4-panel figures for dual-domain dynamics.
 %
-%   Generates 8 figures (4 controllers x 2 scenarios: T6 surge, T9 incident):
+%   Generates 8 figures (5 controllers x 2 scenarios: T6 surge, T9 incident):
 %     (a) Gates g1-g3 (0/1) / MOSFET gate drive
 %     (b) Queues q1-q4 [veh] / Capacitor voltages v_C1-v_C4 [V]
 %     (c) Discharge currents i_b [A] / Departures [veh/s]
@@ -25,8 +25,9 @@ p = bl_config();
 net = createNetwork();
 allScn = bl_scenarios(p);
 
+try set(groot, 'defaultFigureTheme', 'light'); catch; end
 targetScns = {'T6', 'T9'};
-controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure'};
+controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
 
 for sIdx = 1:numel(targetScns)
     sId = targetScns{sIdx};
@@ -59,7 +60,7 @@ for sIdx = 1:numel(targetScns)
         stairs(R.tVec, R.gates(:, 2), 'Color', [0.85 0.40 0.10], 'LineWidth', 1.4);
         stairs(R.tVec, R.gates(:, 3), 'Color', [0.20 0.60 0.30], 'LineWidth', 1.4);
         ylabel({'Gates (0/1)', 'MOSFET Drive'});
-        title(sprintf('Dual-Domain Operation: %s on %s (%s)', ctrl, s.id, s.name), ...
+        title(sprintf('Dual-Domain Operation: %s on %s (%s)', strrep(ctrl, '_', '-'), s.id, s.name), ...
               'FontSize', 11, 'FontWeight', 'bold');
         legend({'g_1 (B1)', 'g_2 (B2)', 'g_3 (B3)'}, 'Location', 'eastoutside');
         ylim([-0.1 1.2]); xlim([0 R.tVec(end)]); grid on;

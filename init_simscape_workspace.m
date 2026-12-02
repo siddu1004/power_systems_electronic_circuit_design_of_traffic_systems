@@ -5,7 +5,9 @@
 thisDir = fileparts(mfilename('fullpath'));
 if isempty(thisDir), thisDir = pwd; end
 addpath(fullfile(thisDir, 'baselines'));
-addpath(fullfile(thisDir, 'S5_physical'));
+if isfolder(fullfile(thisDir, 'S6_S7_parasitics'))
+    addpath(fullfile(thisDir, 'S6_S7_parasitics'));
+end
 
 p = bl_config();
 net = createNetwork();

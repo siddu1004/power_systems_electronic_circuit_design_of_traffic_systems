@@ -62,9 +62,12 @@ if ismember(mode, [1, 2])
     fprintf('\n--- [1.2] Running Part C: 5 us Semiconductor Dead-Time Interlock ---\n');
     run(fullfile(rootDir, 'run_part_c.m'));
     
-    % Step 1.3: Part D Integrated Four-Controller Validation
-    fprintf('\n--- [1.3] Running Part D: Four-Controller S9 Integrated Validation ---\n');
+    % Step 1.3: Part D Integrated Five-Controller Validation (incl. ICTMTetris v14)
+    fprintf('\n--- [1.3] Running Part D: Five-Controller S9 Integrated Validation ---\n');
     run(fullfile(rootDir, 'run_part_d_integrated.m'));
+    rootDir = fileparts(mfilename('fullpath')); if isempty(rootDir), rootDir = pwd; end
+    cd(rootDir);
+    addpath(rootDir); addpath(fullfile(rootDir, 'S6_S7_parasitics')); addpath(fullfile(rootDir, 'baselines'));
 end
 
 %% TRACK 2: PURE PHYSICAL SIMSCAPE ELECTRICAL CIRCUIT
