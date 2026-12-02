@@ -75,6 +75,11 @@ p.ictm.rolling     = false;   % v7 rolling re-placement (city setting)
 p.ictm.estimator   = 'v3';    % 'v3' observer (bench-proven) or 'kalman' (v11, city)
 p.ictm.score       = 'v3';    % 'v3' (q + aAge*age*q) or 'city' (q + 0.01 (q/0.55) age)
 p.ictm.aAge        = 0.02;    % [1/s] v3 age weight
+p.ictm.adaptR      = true;    % v14 camera-noise learning (ADOPTED: T13 noise 19.50 -> 19.10 s tuning, 19.18 -> 17.33 s unseen; clean scenarios unchanged) (innovation variance -> Kalman gain)
+p.ictm.rEta        = 0.02;    % innovation-variance learning gain
+p.ictm.qProc       = 0.1;     % [veh^2/s] process (arrival) noise of the queue model
+p.ictm.gainMin     = 0.15;    % lowest camera gain (never ignore the camera fully)
+p.ictm.tapFiltered = false;   % (tested, rejected: T13 better, T8 worse, mean no gain) tap-current test on the filtered estimate, not the raw camera
 % --- v14 learning + time awareness (see bl_ctrl_ictm_tetris.m, forecast())
 p.ictm.learnTime   = true;    % v14 arrival learners (Holt trend + periodic rhythm)
 p.ictm.hAlpha      = 0.05;    % Holt level gain
