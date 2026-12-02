@@ -22,9 +22,10 @@ idxT6 = find(strcmp({scn.id}, 'T6'), 1);
 sT6 = scn(idxT6);
 
 ctrls = p.controllers;
-ctrlsDisp = strrep(ctrls, '_', '-');
+ctrlsDisp = strrep(ctrls, 'ICTMTetris', 'ICTM-Tetris');
+ctrlsDisp = strrep(ctrlsDisp, '_', '-');
 nC = numel(ctrls);
-col = [0.10 0.30 0.70; 0.85 0.40 0.10; 0.20 0.60 0.30; 0.55 0.25 0.65; 0.08 0.08 0.08];
+col = [0.10 0.30 0.70; 0.85 0.40 0.10; 0.20 0.60 0.30; 0.55 0.25 0.65; 0.93 0.63 0.00];
 
 % Electrical parameters (from S5_physical_params.m)
 C_eq = 1.0;        % 1 F per branch (1 V = 1 veh)
@@ -38,7 +39,7 @@ res = cell(1, nC);
 for c = 1:nC
     res{c} = bl_simulate(ctrls{c}, A6, p, net);
 end
-iICTM = find(strcmp(ctrls, 'ICTM_Tetris'), 1);
+iICTM = find(strcmp(ctrls, 'ICTMTetris'), 1);
 rICTM = res{iICTM};
 t = rICTM.tVec(:);
 N = numel(t);

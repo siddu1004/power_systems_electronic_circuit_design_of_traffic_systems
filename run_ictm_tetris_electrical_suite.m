@@ -21,7 +21,7 @@ scn = bl_scenarios(p);
 s6 = scn(6);  % T6 deterministic surge (0-600 s)
 A_t6 = bl_make_arrivals(s6, p, 0);
 
-ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM_Tetris'};
+ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
 nC = numel(ctrls);
 
 avgQ       = zeros(nC, 1);
@@ -68,7 +68,7 @@ for c = 1:nC
     peakPsw(c)    = max(max(out_nom.p_sw));
     peakTj_C(c)   = max(max(out_nom.t_junc));
 
-    if strcmp(name, 'ICTM_Tetris')
+    if strcmp(name, 'ICTMTetris')
         t = out_nom.tVec;
         outDir67 = fullfile(here, 'Results', 'S6_S7');
         if ~exist(outDir67, 'dir'), mkdir(outDir67); end

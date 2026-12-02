@@ -1,5 +1,5 @@
-function run_ictm_tetris_full_matlab_suite()
-%RUN_ICTM_TETRIS_FULL_MATLAB_SUITE
+function run_ICTMTetris_full_matlab_suite()
+%RUN_ICTMTetris_FULL_MATLAB_SUITE
 %   Generates EVERY MATLAB/Simscape figure and dataset matching the original
 %   SITRA report (Figs. 7.1-7.10, 10.1-10.14), now with ICTM-Tetris natively
 %   integrated alongside SITRA MPC, Webster, Actuated, and MaxPressure.
@@ -32,7 +32,7 @@ if ~exist(outDir, 'dir'), mkdir(outDir); end
 p = bl_config();
 net = createNetwork();
 scn = bl_scenarios(p);
-ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM_Tetris'};
+ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
 cDisp = {'SITRA MPC', 'Webster', 'Actuated', 'Max-Pressure', 'ICTM-Tetris'};
 cCol  = [0.48 0.25 0.63; 0.55 0.55 0.55; 0.13 0.67 0.47; 0.93 0.40 0.20; 0.08 0.08 0.08];
 
@@ -50,16 +50,16 @@ for c = 1:numel(ctrls)
     end
     t_ms(c) = (toc / 5) * 1e3;
     R_t6.(ctrls{c}) = R_tmp;
-    % Save T6 export for ICTM_Tetris as well
-    if strcmp(ctrls{c}, 'ICTM_Tetris')
+    % Save T6 export for ICTMTetris as well
+    if strcmp(ctrls{c}, 'ICTMTetris')
         S_exp = bl_export_for_simulink(R_tmp); %#ok<NASGU>
         expDir = fullfile(here, 'Results', 'T6_Simulink_Exports');
         if ~exist(expDir, 'dir'), mkdir(expDir); end
-        save(fullfile(expDir, 'ICTM_Tetris_T6.mat'), '-struct', 'S_exp');
+        save(fullfile(expDir, 'ICTMTetris_T6.mat'), '-struct', 'S_exp');
     end
 end
 
-RI = R_t6.ICTM_Tetris;
+RI = R_t6.ICTMTetris;
 t = RI.tVec(:);
 
 %% Fig 10.1: Approach queues q1..q4 under T6 surge (ICTM-Tetris)

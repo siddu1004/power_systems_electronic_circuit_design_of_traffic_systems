@@ -17,7 +17,7 @@ if isfile(fullfile(exportDir,'SITRA_T6.mat'))
     assignin('base','T6_arrivals',Sref.arrivals);
     assignin('base','activeTS',Sref.active);
     
-    cNames = {'Webster','Actuated','MaxPressure'};
+    cNames = {'Webster','Actuated','MaxPressure','ICTMTetris'};
     for i = 1:numel(cNames)
         n = cNames{i};
         matFile = fullfile(exportDir,[n '_T6.mat']);
@@ -49,7 +49,7 @@ preloadS2 = sprintf([ ...
     '            if isfield(Sref_, ''S''), Sref_ = Sref_.S; end\n' ...
     '            T6_arrivals = Sref_.arrivals;\n' ...
     '            activeTS = Sref_.active;\n' ...
-    '            for c_ = {''Webster'', ''Actuated'', ''MaxPressure''}\n' ...
+    '            for c_ = {''Webster'', ''Actuated'', ''MaxPressure'', ''ICTMTetris''}\n' ...
     '                mf_ = fullfile(expDir_, [c_{1} ''_T6.mat'']);\n' ...
     '                if isfile(mf_)\n' ...
     '                    Sc_ = load(mf_); if isfield(Sc_, ''S''), Sc_ = Sc_.S; end\n' ...
@@ -98,11 +98,13 @@ set_pos(model, '01_Traffic_Demand',     [40   70 175 150]);
 set_pos(model, 'FW_T6_Arrivals',        [40  185 175 220]);
 set_pos(model, 'Controller_Selector',   [40  260 175 295]);
 set_pos(model, 'FW_Webster_Active',     [40  320 175 355]);
-set_pos(model, 'FW_Actuated_Active',    [40  375 175 410]);
-set_pos(model, 'FW_MaxPressure_Active', [40  430 175 465]);
-set_pos(model, 'FW_Webster_Gates',      [40  520 175 555]);
-set_pos(model, 'FW_Actuated_Gates',     [40  575 175 610]);
-set_pos(model, 'FW_MaxPressure_Gates',  [40  630 175 665]);
+set_pos(model, 'FW_Actuated_Active',    [40  370 175 405]);
+set_pos(model, 'FW_MaxPressure_Active', [40  420 175 455]);
+set_pos(model, 'FW_ICTMTetris_Active',  [40  470 175 505]);
+set_pos(model, 'FW_Webster_Gates',      [40  535 175 570]);
+set_pos(model, 'FW_Actuated_Gates',     [40  585 175 620]);
+set_pos(model, 'FW_MaxPressure_Gates',  [40  635 175 670]);
+set_pos(model, 'FW_ICTMTetris_Gates',   [40  685 175 720]);
 
 % Column 2: Queue Plant, MPC Controller, Switching Logic (x = 250 .. 410)
 set_pos(model, '02_Traffic_Queue_Plant', [250  160 410 270]);
@@ -158,19 +160,23 @@ w(model, '02_Traffic_Queue_Plant', 2, '09_Output_Validation', 1);
 w(model, '03_MPC_Controller', 1, '04_Switching_Logic', 1);
 w(model, '04_Switching_Logic', 2, 'Terminator_S4_activeOut', 1);
 
-% Active_Phase_Selector inputs: (1) Control, (2) MPC, (3) Webster, (4) Actuated, (5) MaxPressure
+% Active_Phase_Selector inputs: (1) Control, (2) MPC, (3) Webster, (4) Actuated, (5) MaxPressure, (6) ICTMTetris
+set_param([model '/Active_Phase_Selector'], 'Inputs', '5');
 w(model, 'Controller_Selector', 1, 'Active_Phase_Selector', 1);
 w(model, '03_MPC_Controller', 1, 'Active_Phase_Selector', 2);
 w(model, 'FW_Webster_Active', 1, 'Active_Phase_Selector', 3);
 w(model, 'FW_Actuated_Active', 1, 'Active_Phase_Selector', 4);
 w(model, 'FW_MaxPressure_Active', 1, 'Active_Phase_Selector', 5);
+w(model, 'FW_ICTMTetris_Active', 1, 'Active_Phase_Selector', 6);
 
-% Gate_Selector inputs: (1) Control, (2) S4 gates, (3) Webster, (4) Actuated, (5) MaxPressure
+% Gate_Selector inputs: (1) Control, (2) S4 gates, (3) Webster, (4) Actuated, (5) MaxPressure, (6) ICTMTetris
+set_param([model '/Gate_Selector'], 'Inputs', '5');
 w(model, 'Controller_Selector', 1, 'Gate_Selector', 1);
 w(model, '04_Switching_Logic', 1, 'Gate_Selector', 2);
 w(model, 'FW_Webster_Gates', 1, 'Gate_Selector', 3);
 w(model, 'FW_Actuated_Gates', 1, 'Gate_Selector', 4);
 w(model, 'FW_MaxPressure_Gates', 1, 'Gate_Selector', 5);
+w(model, 'FW_ICTMTetris_Gates', 1, 'Gate_Selector', 6);
 
 % Active Phase & Gate Selector outputs
 w(model, 'Active_Phase_Selector', 1, '02_Traffic_Queue_Plant', 2);

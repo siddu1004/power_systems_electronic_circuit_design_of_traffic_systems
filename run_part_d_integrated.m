@@ -50,8 +50,8 @@ assignin('base','traffic_dt',1);
 assignin('base','branchCapacity',[0.65; 0.35; 0.25; 0.45]);
 
 %% 2. CONTROLLER DEFINITIONS
-controllers = {'SITRA','Webster','Actuated','MaxPressure'};
-selectors = [1 2 3 4];
+controllers = {'SITRA','Webster','Actuated','MaxPressure','ICTMTetris'};
+selectors = [1 2 3 4 5];
 
 %% 3. ENABLE LOGGING
 enableLog(model,'02_Traffic_Queue_Plant',1,'D_queue');
@@ -199,20 +199,21 @@ for k = 1:numel(controllers)
 end
 
 %% 5. SUMMARY TABLE
-Controller = strings(4,1);
-AverageQueue = zeros(4,1);
-PeakQueue = zeros(4,1);
-PeakBranchQueue = zeros(4,1);
-AverageB4 = zeros(4,1);
+nCtrl = numel(controllers);
+Controller = strings(nCtrl,1);
+AverageQueue = zeros(nCtrl,1);
+PeakQueue = zeros(nCtrl,1);
+PeakBranchQueue = zeros(nCtrl,1);
+AverageB4 = zeros(nCtrl,1);
 
-VoltageError = zeros(4,1);
-CurrentError = zeros(4,1);
+VoltageError = zeros(nCtrl,1);
+CurrentError = zeros(nCtrl,1);
 
-GateViolations = zeros(4,1);
-ValidSamples = zeros(4,1);
-IntegratedPASS = false(4,1);
+GateViolations = zeros(nCtrl,1);
+ValidSamples = zeros(nCtrl,1);
+IntegratedPASS = false(nCtrl,1);
 
-for k = 1:4
+for k = 1:nCtrl
     name = controllers{k};
     R = Results.(name);
 
@@ -240,7 +241,7 @@ disp(Summary);
 overallPASS = all(IntegratedPASS);
 
 if overallPASS
-    fprintf('\nPART D RESULT: ALL FOUR CONTROLLERS PASS\n');
+    fprintf('\nPART D RESULT: ALL %d CONTROLLERS PASS\n', nCtrl);
 else
     fprintf('\nPART D RESULT: INTEGRATED VALIDATION FAILED\n');
 end
