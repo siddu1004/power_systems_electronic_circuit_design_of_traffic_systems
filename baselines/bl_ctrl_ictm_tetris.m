@@ -231,7 +231,11 @@ st.lastServ(g & (V > 0.05)) = t;
 
 % tap current (v3): stack that should drain under green but does not
 if served > 0
-    if st.dead(served), qIn = st.x(served); else, qIn = z(served); end
+    if st.dead(served) || o.tapFiltered
+        qIn = st.x(served);          % filtered estimate (noise-robust tap-current test)
+    else
+        qIn = z(served);
+    end
     if o.faultDetect && ~isempty(st.prevQb) && st.timer > 3 && qIn > 1.0 && ...
             qIn >= st.prevQb + arr(served) - 0.05
         st.noFlow = st.noFlow + 1;
