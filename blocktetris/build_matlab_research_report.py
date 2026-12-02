@@ -101,7 +101,7 @@ try {{
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", default="Report/SITRA_without_Tetris.docx")
+    ap.add_argument("--ref", default="Report/SITRA_Research_Report.docx")
     ap.add_argument("--out", default="Report/SITRA_ICTM_Tetris_MATLAB_Report.docx")
     ap.add_argument("--no-pdf", action="store_true")
     args = ap.parse_args()
@@ -110,11 +110,13 @@ def main():
     mat_s5 = list(csv.DictReader(open("Results/S5_physical/controller_clearance_physical.csv", encoding="utf-8")))
     mat_el = list(csv.DictReader(open("Results/S5_physical/ictm_tetris_electrical_suite.csv", encoding="utf-8")))
     mat_rt = list(csv.DictReader(open("Results/ICTM_MATLAB/matlab_runtime_and_power.csv", encoding="utf-8")))
+    mat_pe = list(csv.DictReader(open("Results/power_electronics/pe_5ctrl_summary.csv", encoding="utf-8")))
 
     D = dict(
         mat_bl=mat_bl,
         mat_s5=mat_s5,
         mat_el=mat_el,
+        mat_pe=mat_pe,
         rt={r["Controller"]: r for r in mat_rt},
         el={r["Controller"]: r for r in mat_el},
         stats=compute_matlab_stats(),

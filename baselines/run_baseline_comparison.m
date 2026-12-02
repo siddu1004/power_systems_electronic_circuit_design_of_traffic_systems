@@ -499,8 +499,13 @@ fprintf('\nSaved table, per-seed CSV, MAT and 8 figures to:\n  %s\n\n', outDir);
 end
 
 function saveFig(h, file)
-set(h, 'PaperPositionMode', 'auto');
-print(h, file, '-dpng', '-r130');
+try theme(h, 'light'); catch; end
+set(h, 'Color', 'w', 'PaperPositionMode', 'auto');
+try
+    exportgraphics(h, file, 'Resolution', 180, 'BackgroundColor', 'white');
+catch
+    print(h, file, '-dpng', '-r180');
+end
 end
 
 function s = plural(n)
