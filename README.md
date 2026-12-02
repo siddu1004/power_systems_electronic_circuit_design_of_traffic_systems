@@ -170,7 +170,7 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
 | **Peelamedu Corridor (`x0.07`)** | 31 signals | **423.2 s** | 501.8 s (**−15.7%**) | 486.9 s (**−13.1%**) | 866.1 s (**−51.1%**) |
 | **Peelamedu Corridor (`x0.10`)** | 31 signals | **784.7 s** | 877.5 s (**−10.6%**) | 880.1 s (**−10.8%**) | 1,164.6 s (**−32.6%**) |
 | **Full Coimbatore City (`x0.03`)** | 333 signals | **283.3 s** | 417.3 s (**−32.1%**) | 567.4 s (**−50.1%**) | 633.6 s (**−55.3%**) |
-| **RESCO Out-of-Sample** | 8 maps | **1st on 4/8, tied 1/8** | 1st on 3/8 | Tied 1/8 | 0/8 |
+| **RESCO Out-of-Sample** | 8 maps | **1st on 4/8, tied 1/8** | 1st on 2/8 | 1st on 1/8, tied 1/8 | 0/8 |
 
 > **Honest Limitations:** All results are simulations (MATLAB/Simscape fluid models and OpenStreetMap SUMO with synthetic demand, 50% rerouting compliance, and 3 police officers / 5 min latency). On the `0.07` corridor, ICTM-Tetris's weakest event is *festival surge* (**+2.7%** vs. Max-Pressure). The supplementary `Results/BlockTetris/realtime/` twin used split-phase baselines and is excluded from headline claims.
 
