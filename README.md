@@ -202,13 +202,16 @@ pnpm format    # Format TypeScript/TSX with oxfmt
 ### MATLAB R2026a / Simulink / Simscape
 
 ```matlab
-addpath(pwd); addpath('baselines'); addpath('S6_S7_parasitics');
+% One-click 8-stage IDE demo & journal verification runner (displays all 5-controller plots):
+run_journal_demo_all;
 
+% Or run individual stages:
+addpath(pwd); addpath('baselines'); addpath('S6_S7_parasitics');
 test_ictm_tetris;                   % Core Python=MATLAB parity (0.0000%) + v14 T1-T14 (27.66 s)
 run_baseline_comparison(false);     % 14 scenarios x 5 controllers -> Results/baselines/
 plot_dual_domain();                 % 10 synchronized T6 & T9 dual-domain waveforms
 run_controllers_on_S5_physical;     % 40 physical Simscape runs (< 1 mV error)
-test_SITRA_S5_Physical;             % Simscape block audit + Power Path + 6 physical graphs
+test_SITRA_S5_Physical;             % Simscape block audit + 5-ctrl T6 (1.40 uV ICTMTetris) + Power Path
 run_part_c;                         % 5 us dead-time shoot-through interlock testbench
 run_part_d_integrated;              % 5-controller Simulink integrated validation
 run_power_electronics_5ctrl_plots;  % PE1-PE7 electrical-domain characterization
@@ -235,9 +238,10 @@ python -m blocktetris.build_complete_report
 - **IEEE Journal Paper & Defense Deck:** [`Report/SITRA_IEEE_Journal_Paper.pdf`](Report/SITRA_IEEE_Journal_Paper.pdf) | [`Report/SITRA_Team22_Presentation.pdf`](Report/SITRA_Team22_Presentation.pdf)
 
 <details>
-<summary><strong>Repository Directory Map (46 MATLAB .m, 4 .slx, 45 Python modules, React UI)</strong></summary>
+<summary><strong>Repository Directory Map (47 MATLAB .m, 4 .slx, 45 Python modules, React UI)</strong></summary>
 
 ```text
+├── run_journal_demo_all.m           # One-click 8-stage IDE demo & journal verification runner
 ├── baselines/                       # 5-controller MATLAB harness (bl_ctrl_ictm_tetris.m v14, core, sitra, webster, actuated, mp)
 ├── blocktetris/                     # Python circuit, SUMO Coimbatore, RESCO 8-map, video & report builders
 ├── S6_S7_parasitics/                # Capacitor ESR/leakage compensation & MOSFET thermal dissipation suite
