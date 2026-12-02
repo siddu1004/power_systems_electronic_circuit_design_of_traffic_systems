@@ -101,6 +101,16 @@ if strcmp(o.estimator, 'v3')
             st.x(b) = pv(b);
         else
             if abs(z(b) - pv(b)) < 3, gain = 0.6; else, gain = 0.25; end
+            if o.adaptR
+                % v14 noise learning: innovation variance -> camera noise R -> Kalman gain
+                nu = z(b) - pv(b);
+                st.nuVar(b) = (1 - o.rEta) * st.nuVar(b) + o.rEta * nu^2;
+                Rh = max(st.nuVar(b) - o.qProc, 0);
+                if Rh > 1e-3
+                    Kss = (sqrt(o.qProc^2 + 4 * o.qProc * Rh) - o.qProc) / (2 * Rh);
+                    gain = min(gain, max(Kss, o.gainMin));
+                end
+            end
             st.x(b) = max(0, pv(b) + gain * (z(b) - pv(b)));
         end
     end
@@ -361,6 +371,7 @@ st.lim = o.limBase; st.spilled = false; st.lastInc = -1e9;
 st.specialOn = false; st.specialUntil = -1; st.specialS = 0;
 st.lastServ = zeros(1,3); st.waitSince = zeros(1,3);
 st.lev = 0.05 * ones(1,3); st.tr = zeros(1,3);
+st.nuVar = zeros(1,4);
 st.prof = cell(1, numel(o.periods));
 for kP = 1:numel(o.periods)
     st.prof{kP} = 0.05 * ones(3, ceil(o.periods(kP) / o.binW));
