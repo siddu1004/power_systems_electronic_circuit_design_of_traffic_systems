@@ -22,7 +22,7 @@ Colour: `[0.93 0.63 0.00]` (gold). Never use the name in a struct field with a h
 
 1. Run `test_ictm_tetris` from the repo root. It must print `ICTMCore vs Python reference:
    worst relative error 0.0000 %` and `test_ictm_tetris: PASS`. ICTMTetris mean average delay
-   must be **27.68 s** (T1 10.17, T2 15.68, ..., T14 17.59). If not, stop and report: do not
+   must be **27.66 s** (T1 10.17, T2 15.68, ..., T14 17.59). If not, stop and report: do not
    "fix" the controller.
 2. Run `run_baseline_comparison(false)` in MATLAB (not Octave) so `Results/baselines/fig1..fig8`
    are rendered by MATLAB with 5 controllers. Check `baseline_comparison.csv`: rows for SITRA,
@@ -56,5 +56,5 @@ Colour: `[0.93 0.63 0.00]` (gold). Never use the name in a struct field with a h
 
 ## Reference numbers (already verified in Octave, for checking)
 Average delay [s/veh], 5 seeds, T1-T14 means: SITRA 43.11, Webster 46.75, Actuated 32.31,
-MaxPressure 43.96, ICTMCore (v3) 29.12, **ICTM-Tetris v14 27.68** (lowest in all 14 scenarios). Unseen seeds
+MaxPressure 43.96, ICTMCore (v3) 29.12, **ICTM-Tetris v14 27.66** (lowest in all 14 scenarios). Unseen seeds
 201-210: v13 27.10 -> v14 27.00 vs Actuated 31.08.
