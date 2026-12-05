@@ -2,7 +2,7 @@
 % Builds/loads SITRA_S5_Physical.slx and runs the full Physical Network Suite:
 %   1. Block audit   - real Simscape blocks, zero code blocks in physical subsystems,
 %                      every physical port wired
-%   2. Traffic run   - All 4 controllers (SITRA MPC, Webster, Actuated, MaxPressure)
+%   2. Traffic run   - All 5 controllers (SITRA MPC, Webster, Actuated, MaxPressure, ICTM-Tetris v14)
 %                      replayed through the real Simscape Capacitive Circuit (T6 surge)
 %   3. Power run     - 230V AC -> Transformer -> Diode Bridge -> 47.2V DC-Link ->
 %                      24V Closed-Loop Buck Converter -> MOSFET Signal Channels
@@ -91,10 +91,12 @@ fprintf('Code blocks inside physical subsystems: %d\n', codeBlocks);
 fprintf('Unconnected physical ports: %d\n', dangling);
 pass.audit = invOK && codeBlocks == 0 && dangling == 0;
 
-%% 2. Traffic Equivalent Circuit Run: SITRA + All 3 Baselines on T6 Surge
+%% 2. Traffic Equivalent Circuit Run: All 5 Controllers (incl. ICTM-Tetris v14) on T6 Surge
 p = bl_config(); net = createNetwork(); scn = bl_scenarios(p);
 A_t6 = bl_make_arrivals(scn(6), p, 0);
-ctrlList = {'SITRA', 'Webster', 'Actuated', 'MaxPressure'};
+ctrlList = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
+cDisp    = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM-Tetris'};
+nC       = numel(ctrlList);
 PhysCtrl = struct();
 
 set_param([mdl '/Power_Path'], 'Commented', 'on'); % isolate Layer A for 600s traffic runs
@@ -129,17 +131,19 @@ for cIdx = 1:numel(ctrlList)
     S5.q4max    = 1e9;
     assignin('base', 'S5', S5);
 
-    if strcmp(cName, 'SITRA')
+    if strcmp(cName, 'SITRA') || strcmp(cName, 'ICTMTetris')
         out_c = sim(mdl, 'ReturnWorkspaceOutputs', 'on');
         vC_c  = out_c.S5_vC.signals.values(1:N, :);
         tv_c  = out_c.S5_vC.time(1:N);
         exQ_c = out_c.S5_exitQ.signals.values(1:N);
-        out   = out_c;
-        vC    = vC_c;
-        tv    = tv_c;
-        qRef  = qRef_c;
+        if strcmp(cName, 'SITRA')
+            out   = out_c;
+            vC    = vC_c;
+            tv    = tv_c;
+            qRef  = qRef_c;
+        end
     else
-        % Fast exact KCL 1F capacitor trajectory for baselines (avoids 3 extra Simscape solver compiles on laptops)
+        % Fast exact KCL 1F capacitor trajectory for baselines (avoids extra Simscape compiles)
         tv_c  = (0:N-1)';
         vC_c  = qRef_c;
         depB4 = min(net.capacity(4), qRef_c(:, 4));
@@ -159,19 +163,21 @@ tTraffic = toc;
 set_param([mdl '/Power_Path'], 'Commented', 'off');
 
 err       = PhysCtrl.SITRA.err;
+errICTM   = PhysCtrl.ICTMTetris.err;
 arrived   = sum(sum(PhysCtrl.SITRA.arr(1:N-1, 1:3))) * S5.dt;
 exitQ     = PhysCtrl.SITRA.exitQ(N);
 chargeErr = arrived - exitQ - sum(vC(N, :));
 viol      = sum(out.S5_gateViol.signals.values);
 vMin      = min(vC(:));
 
-fprintf('\n=== 2. Traffic equivalence (T6, SITRA + 3 Baselines) ===\n');
-fprintf('max |v_C - qRef| (SITRA)  = %.3e V   (pass < 1e-3)\n', err);
-fprintf('charge balance error      = %.3e C   (pass < 1e-3)\n', chargeErr);
-fprintf('min capacitor voltage     = %.3e V   (pass >= -1e-6)\n', vMin);
-fprintf('gate-overlap steps        = %d\n', viol);
-fprintf('sim time (4 controllers)  = %.1f s\n', tTraffic);
-pass.traffic = err < 1e-3 && abs(chargeErr) < 1e-3 && vMin >= -1e-6 && viol == 0;
+fprintf('\n=== 2. Traffic equivalence (T6, All 5 Controllers incl. ICTM-Tetris v14) ===\n');
+fprintf('max |v_C - qRef| (SITRA)      = %.3e V   (pass < 1e-3)\n', err);
+fprintf('max |v_C - qRef| (ICTMTetris) = %.3e V   (pass < 1e-3)\n', errICTM);
+fprintf('charge balance error          = %.3e C   (pass < 1e-3)\n', chargeErr);
+fprintf('min capacitor voltage         = %.3e V   (pass >= -1e-6)\n', vMin);
+fprintf('gate-overlap steps            = %d\n', viol);
+fprintf('sim time (5 controllers)      = %.1f s\n', tTraffic);
+pass.traffic = err < 1e-3 && errICTM < 1e-3 && abs(chargeErr) < 1e-3 && vMin >= -1e-6 && viol == 0;
 
 %% 3. Power Path Run: 230V AC -> 47.2V DC-Link -> 24V Buck -> MOSFET Channels
 seq = [0    0 0 0
@@ -318,52 +324,55 @@ legend('Location', 'northwest', 'FontSize', 8); xlim([0 N-1]);
 saveas(fP2, fullfile(outDir, 'fig_physical_currents_and_charge.png'));
 
 % -------------------------------------------------------------------------
-% FIGURE P3: 4-Controller Physical Simscape Circuit Comparison (Voltages & Energy)
+% FIGURE P3: 5-Controller Physical Simscape Circuit Comparison (Voltages & Energy)
 % -------------------------------------------------------------------------
-fP3 = figure('Name', 'Physical Graph 3: 4-Controller Comparison on Simscape Physical Circuit', ...
+fP3 = figure('Name', 'Physical Graph 3: 5-Controller Comparison on Simscape Physical Circuit', ...
     'Position', [round(W*0.66), round(H*0.50), round(W*0.32), round(H*0.42)], ...
     'Color', 'w', 'NumberTitle', 'off', 'Visible', 'on');
-cColors = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
+cColors = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56; 0.93 0.63 0.00];
 
 subplot(2, 2, 1);
 hold on; grid on; box on;
-for cIdx = 1:4
+for cIdx = 1:nC
     cName = ctrlList{cIdx};
-    plot(PhysCtrl.(cName).t, sum(PhysCtrl.(cName).vC, 2), 'LineWidth', 1.8, 'Color', cColors(cIdx, :), 'DisplayName', cName);
+    lw = 1.6; if strcmp(cName, 'ICTMTetris'), lw = 2.2; end
+    plot(PhysCtrl.(cName).t, sum(PhysCtrl.(cName).vC, 2), 'LineWidth', lw, 'Color', cColors(cIdx, :), 'DisplayName', cDisp{cIdx});
 end
 xlabel('Time [s]'); ylabel('\Sigma V_C [V]');
 title('Total Physical Capacitor Voltage \Sigma V_C(t)', 'FontSize', 9, 'FontWeight', 'bold');
-legend('Location', 'northeast', 'FontSize', 7); xlim([0 N-1]);
+legend('Location', 'northeast', 'FontSize', 6.5); xlim([0 N-1]);
 
 subplot(2, 2, 2);
 hold on; grid on; box on;
-for cIdx = 1:4
+for cIdx = 1:nC
     cName = ctrlList{cIdx};
-    plot(PhysCtrl.(cName).t, PhysCtrl.(cName).vC(:, 4), 'LineWidth', 1.8, 'Color', cColors(cIdx, :), 'DisplayName', cName);
+    lw = 1.6; if strcmp(cName, 'ICTMTetris'), lw = 2.2; end
+    plot(PhysCtrl.(cName).t, PhysCtrl.(cName).vC(:, 4), 'LineWidth', lw, 'Color', cColors(cIdx, :), 'DisplayName', cDisp{cIdx});
 end
 xlabel('Time [s]'); ylabel('V_{C,B4} [V]');
 title('Downstream Bottleneck Capacitor V_{C,B4}(t)', 'FontSize', 9, 'FontWeight', 'bold');
-legend('Location', 'northeast', 'FontSize', 7); xlim([0 N-1]);
+legend('Location', 'northeast', 'FontSize', 6.5); xlim([0 N-1]);
 
 subplot(2, 2, 3);
 hold on; grid on; box on;
-for cIdx = 1:4
+for cIdx = 1:nC
     cName = ctrlList{cIdx};
-    plot(PhysCtrl.(cName).t, PhysCtrl.(cName).energy, 'LineWidth', 1.8, 'Color', cColors(cIdx, :), 'DisplayName', cName);
+    lw = 1.6; if strcmp(cName, 'ICTMTetris'), lw = 2.2; end
+    plot(PhysCtrl.(cName).t, PhysCtrl.(cName).energy, 'LineWidth', lw, 'Color', cColors(cIdx, :), 'DisplayName', cDisp{cIdx});
 end
 xlabel('Time [s]'); ylabel('Energy E = 0.5 \Sigma C V^2 [J]');
 title('Electrostatic Congestion Energy in Capacitors [J]', 'FontSize', 9, 'FontWeight', 'bold');
-legend('Location', 'northeast', 'FontSize', 7); xlim([0 N-1]);
+legend('Location', 'northeast', 'FontSize', 6.5); xlim([0 N-1]);
 
 subplot(2, 2, 4);
 meanV = cellfun(@(c) mean(sum(PhysCtrl.(c).vC, 2)), ctrlList);
 peakV = cellfun(@(c) max(sum(PhysCtrl.(c).vC, 2)),  ctrlList);
 peakE = cellfun(@(c) max(PhysCtrl.(c).energy),      ctrlList);
 bBar = bar([meanV(:), peakV(:), peakE(:)/5]);
-set(gca, 'XTickLabel', ctrlList, 'FontSize', 8);
+set(gca, 'XTickLabel', cDisp, 'FontSize', 7.5); xtickangle(15);
 ylabel('Volts [V] / Scaled Energy [J/5]');
-title('Physical Circuit Summary Metrics (T6 Surge)', 'FontSize', 9, 'FontWeight', 'bold');
-legend({'Mean \SigmaV_C [V]', 'Peak \SigmaV_C [V]', 'Peak Energy/5 [J]'}, 'Location', 'northwest', 'FontSize', 7);
+title('Physical Circuit Summary Metrics (5 Controllers, T6)', 'FontSize', 9, 'FontWeight', 'bold');
+legend({'Mean \SigmaV_C [V]', 'Peak \SigmaV_C [V]', 'Peak Energy/5 [J]'}, 'Location', 'northwest', 'FontSize', 6.5);
 grid on; box on;
 saveas(fP3, fullfile(outDir, 'fig_physical_4controller_comparison.png'));
 
@@ -496,10 +505,10 @@ if isfile(clrCsv)
 
     scnNames = unique(Tclr.Scenario, 'stable');
     nScn = numel(scnNames);
-    clrMat = zeros(nScn, 4);
-    excMat = zeros(nScn, 4);
+    clrMat = zeros(nScn, nC);
+    excMat = zeros(nScn, nC);
     for sIdx = 1:nScn
-        for cIdx = 1:4
+        for cIdx = 1:nC
             row = strcmp(Tclr.Scenario, scnNames{sIdx}) & strcmp(Tclr.Controller, ctrlList{cIdx});
             if any(row)
                 valC = Tclr.tClear_Circuit_s(find(row, 1));
@@ -512,20 +521,20 @@ if isfile(clrCsv)
 
     subplot(2, 1, 1);
     bC = bar(clrMat);
-    for cIdx = 1:4, bC(cIdx).FaceColor = cColors(cIdx, :); end
+    for cIdx = 1:nC, bC(cIdx).FaceColor = cColors(cIdx, :); end
     set(gca, 'XTickLabel', scnNames, 'FontSize', 8);
     ylabel('Physical Clearance Time [s]');
-    title('Simscape Physical Circuit Disturbance Clearance Time Across 8 Scenarios (T5-T11, T14)', 'FontSize', 10, 'FontWeight', 'bold');
-    legend(ctrlList, 'Location', 'northwest', 'FontSize', 8, 'NumColumns', 4);
+    title('Simscape Physical Circuit Disturbance Clearance Time Across 8 Scenarios (5 Controllers)', 'FontSize', 10, 'FontWeight', 'bold');
+    legend(cDisp, 'Location', 'northwest', 'FontSize', 8, 'NumColumns', 5);
     grid on; box on;
 
     subplot(2, 1, 2);
     bE = bar(excMat);
-    for cIdx = 1:4, bE(cIdx).FaceColor = cColors(cIdx, :); end
+    for cIdx = 1:nC, bE(cIdx).FaceColor = cColors(cIdx, :); end
     set(gca, 'XTickLabel', scnNames, 'FontSize', 8);
     ylabel('Excess Charge-Seconds [C\cdots = veh\cdots]');
-    title('Simscape Physical Circuit Integrated Excess Congestion Backlog (Charge-Seconds Above Baseline)', 'FontSize', 10, 'FontWeight', 'bold');
-    legend(ctrlList, 'Location', 'northwest', 'FontSize', 8, 'NumColumns', 4);
+    title('Simscape Physical Circuit Integrated Excess Congestion Backlog (5 Controllers)', 'FontSize', 10, 'FontWeight', 'bold');
+    legend(cDisp, 'Location', 'northwest', 'FontSize', 8, 'NumColumns', 5);
     grid on; box on;
     saveas(fP7, fullfile(outDir, 'fig_physical_8scenario_benchmark.png'));
 end

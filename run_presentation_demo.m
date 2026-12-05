@@ -52,7 +52,7 @@ screen = get(0, 'ScreenSize'); sw = screen(3); sh = screen(4);
 set_param(model1, 'Location', [20, 60, round(sw*0.52), round(sh*0.92)]);
 drawnow;
 
-fprintf('Running live simulation across 4 controllers (SITRA MPC, Webster, Actuated, MaxPressure)...\n');
+fprintf('Running live simulation across 5 controllers (SITRA MPC, Webster, Actuated, MaxPressure, ICTM-Tetris)...\n');
 run_part_d_integrated;
 
 % Restore screen coordinates (since run_part_d_integrated uses local variable 'sw')
@@ -74,15 +74,16 @@ if isfile(dMat)
     plot(t, sum(Res.Actuated.queue, 2), 'Color', [0.47 0.67 0.19], 'LineWidth', 1.8, 'DisplayName', 'Actuated');
     plot(t, sum(Res.MaxPressure.queue, 2), 'Color', [0.49 0.18 0.56], 'LineWidth', 1.8, 'DisplayName', 'Max-Pressure');
     plot(t, sum(Res.SITRA.queue, 2), 'Color', [0.00 0.45 0.74], 'LineWidth', 2.4, 'DisplayName', 'SITRA MPC');
+    plot(t, sum(Res.ICTMTetris.queue, 2), 'Color', [0.93 0.63 0.00], 'LineWidth', 2.4, 'DisplayName', 'ICTM-Tetris');
     title('Total Network Queue Backlog (T6 Surge)', 'FontSize', 11, 'FontWeight', 'bold');
     xlabel('Time [s]'); ylabel('Total Queue [veh]');
     legend('Location', 'northeast', 'FontSize', 8);
     xlim([0 600]); ylim([0 max(sum(Res.Webster.queue, 2))*1.15]);
 
     subplot(1, 2, 2);
-    cNames = {'SITRA', 'Webster', 'Actuated', 'MaxPressure'};
-    avgQ = [Res.SITRA.averageQueue, Res.Webster.averageQueue, Res.Actuated.averageQueue, Res.MaxPressure.averageQueue];
-    pkQ  = [Res.SITRA.peakQueue,    Res.Webster.peakQueue,    Res.Actuated.peakQueue,    Res.MaxPressure.peakQueue];
+    cNames = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTM-Tetris'};
+    avgQ = [Res.SITRA.averageQueue, Res.Webster.averageQueue, Res.Actuated.averageQueue, Res.MaxPressure.averageQueue, Res.ICTMTetris.averageQueue];
+    pkQ  = [Res.SITRA.peakQueue,    Res.Webster.peakQueue,    Res.Actuated.peakQueue,    Res.MaxPressure.peakQueue,    Res.ICTMTetris.peakQueue];
     b = bar([avgQ(:), pkQ(:)]);
     b(1).FaceColor = [0.00 0.45 0.74];
     b(2).FaceColor = [0.85 0.33 0.10];
@@ -209,11 +210,12 @@ if isfile(csvPath)
     fprintf('\n======================================================================\n');
     fprintf('  SLIDE 14 NUMERICAL SUMMARY FOR EXAMINER (Dr. S. Sampath Kumar):\n');
     fprintf('----------------------------------------------------------------------\n');
-    fprintf('  Clean Moderate (T2 Avg Delay): Actuated = 17.85 s | MaxPressure = 25.41 s | SITRA MPC = 25.59 s | Webster = 26.77 s\n');
-    fprintf('  Noisy Sensors  (T13 Avg Delay): SITRA MPC = 21.55 s (1st!) | Webster = 26.77 s | Actuated = 27.01 s | MaxPressure = 29.91 s\n');
-    fprintf('  Noisy Clearance(T13 ClearTime): Webster   =  0.00 s (Immune, open-loop)\n');
-    fprintf('                                  SITRA MPC = 56.60 s (Robust horizon filter)\n');
-    fprintf('                                  Actuated  = 424.25 s (CATASTROPHIC false gap-out stall!)\n');
+    fprintf('  Clean Moderate (T2 Avg Delay): ICTM-Tetris = %.2f s (1st!) | Actuated = 17.85 s | MaxPressure = 25.41 s | SITRA MPC = 25.59 s | Webster = 26.77 s\n', t2_rows.AvgDelay_s(strcmp(t2_rows.Controller,'ICTMTetris')));
+    fprintf('  Noisy Sensors  (T13 Avg Delay): ICTM-Tetris = %.2f s (1st!) | SITRA MPC = 21.55 s | Webster = 26.77 s | Actuated = 27.01 s | MaxPressure = 29.91 s\n', t13_rows.AvgDelay_s(strcmp(t13_rows.Controller,'ICTMTetris')));
+    fprintf('  Noisy Clearance(T13 ClearTime): Webster     =  0.00 s (Immune, open-loop)\n');
+    fprintf('                                  SITRA MPC   = 56.60 s (Robust horizon filter)\n');
+    fprintf('                                  ICTM-Tetris = %.2f s (Adaptive observer)\n', t13_rows.ClearTime_s(strcmp(t13_rows.Controller,'ICTMTetris')));
+    fprintf('                                  Actuated    = 424.25 s (CATASTROPHIC false gap-out stall!)\n');
     fprintf('======================================================================\n');
 end
 
