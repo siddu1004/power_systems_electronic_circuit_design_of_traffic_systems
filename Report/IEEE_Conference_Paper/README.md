@@ -2,7 +2,7 @@
 
 Upload `ICTM_Tetris_Overleaf.zip` to Overleaf (New Project → Upload Project) and compile with
 pdfLaTeX (BibTeX runs automatically). `ICTM_Tetris_IEEE_Conference_Paper.pdf` is the compiled
-8-page version. `tools/make_paper_figs.py` regenerates the new charts from the result files.
+8-page version (13 figures). `REVIEW_CHECKLIST.md` maps reviewer questions to the paper. `tools/make_paper_figs.py` regenerates the new charts from the result files.
 
 Before submitting:
 - Fill in the authors, e-mails and acknowledgment (marked `% EDIT` in `main.tex`).

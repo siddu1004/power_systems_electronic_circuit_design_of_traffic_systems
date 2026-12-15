@@ -52,6 +52,28 @@ This paper starts from an electrical view of the junction. Traffic is a conserve
 \item A four-level validation: a 14-scenario MATLAB benchmark, a hardware chain from the fluid model to discrete MOSFET switching, a Simscape switched-capacitor circuit and a 230\,V AC to 24\,V cabinet power path with parasitic and thermal checks, SUMO microsimulation of the real Coimbatore network under seven real-time events with separate tuning and test seeds, and the public RESCO benchmark \cite{ault2021resco} without re-tuning (Sections~\ref{sec:setup}--\ref{sec:results}).
 \end{enumerate}
 
+\textit{Novelty.} The individual building blocks (back-pressure, Kalman filtering, exponential smoothing) are known. What is new, to our knowledge, is their combination in one interpretable, training-free controller that (i) weights the heterogeneous Indian vehicle mix explicitly, (ii) is designed for the short-range cameras actually being installed rather than for full queue observation, and (iii) is derived from, and verified on, a power-electronic realisation of the junction, from the fluid model to MOSFET switching, dead time, parasitics and the cabinet power path. Table~\ref{tab:novelty} positions the work against representative approaches.
+
+\begin{table}[t]
+\centering
+\caption{Positioning against representative approaches ($\checkmark$ yes, $\circ$ partly, -- no; to our knowledge).}
+\label{tab:novelty}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Approach & \shortstack{Training-\\free} & \shortstack{Vehicle-\\class weights} & \shortstack{Short-range\\camera est.} & \shortstack{Spill-back /\\network layer} & \shortstack{Power-electr.\\realisation} & \shortstack{Faults \&\\incidents eval.} \\
+\midrule
+Webster / actuated \cite{webster1958} & $\checkmark$ & -- & -- & -- & -- & -- \\
+SCOOT / SCATS \cite{hunt1981scoot,sims1980scats} & $\circ$ & -- & -- & $\circ$ & -- & -- \\
+Max-Pressure \cite{varaiya2013maxpressure} & $\checkmark$ & -- & -- & $\checkmark$ & -- & -- \\
+Deep RL \cite{wei2019presslight,chen2020mplight} & -- & -- & -- & $\circ$ & -- & -- \\
+Circuit analogies \cite{tolmachev2019circuits,moyalan2025evacuation} & n/a & -- & -- & $\circ$ & $\circ$ & -- \\
+\textbf{ICTM-Tetris (this work)} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 % ===================================================================
 \section{Related Work}
 % ===================================================================
@@ -309,6 +331,10 @@ ICTM-Tetris gains in three ways. It ends greens on the physics of the discharge,
 We derived a traffic signal controller from a switched-capacitor view of the junction and validated it from circuit to city. ICTM-Tetris recorded the lowest delay in all 14 scenarios of a MATLAB benchmark, drove a Simscape switched-capacitor circuit with microvolt-level tracking, reduced mean time loss by 13--16\,\% on a 31-signal corridor and by 32\,\% on the 333-signal Coimbatore network relative to actuated and Max-Pressure control on unseen seeds, and was best on four of eight public RESCO networks without re-tuning. Field calibration and a pilot deployment remain to be done.
 
 % EDIT: acknowledge your supervisor, lab and funding. IEEE requires disclosure of AI-generated content.
+\section*{Data and Code Availability}
+% EDIT: replace with the public repository link (or ``available from the authors on request'').
+The MATLAB/Simulink/Simscape models, the Python and SUMO experiment code, the network files and every result file used in this paper are available in the project repository; each figure and table cites its source file.
+
 \section*{Acknowledgment}
 The authors thank their supervisor for guidance. Parts of the simulation code, analysis and text were prepared with the assistance of an AI tool (Claude, Anthropic) under the authors' direction; the authors take responsibility for the content.
 
