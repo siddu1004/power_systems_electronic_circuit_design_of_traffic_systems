@@ -20,15 +20,15 @@ Standard IEEE conference review questions, mapped to the paper (`main.tex`).
 | 13 | Generalisation beyond Coimbatore? | RESCO, 8 public networks (Fig. 13) | ✅ (partial: best on 4/8) |
 | 14 | Real-world validation? | Sec. VII: synthetic demand; calibration + pilot listed as next step | ⚠ open — state it honestly, do not claim field results |
 | 15 | Hardware safety (shoot-through, thermal)? | Fig. 4c dead time; Table II S7 (40.9 °C, 16 V margin) | ✅ |
-| 16 | Code and data available? | *Data and Code Availability* section | ⚠ add the public repo link before submission |
+| 16 | Code and data available? | Last sentence of the Conclusion | ⚠ add the public repo link before submission |
 | 17 | AI assistance disclosed? | Acknowledgment (IEEE requirement) | ✅ |
-| 18 | References current and complete? | 32 references incl. 2023–2025 works, all checked | ✅ |
+| 18 | References correct and current? | 33 references, each checked against the publisher or an index record (2 citation errors from the old report fixed); includes 2024–2025 works | ✅ |
 
 Figure/table numbers refer to the compiled PDF; recheck them after any edit in Overleaf.
 
 ## Before submission (team)
 1. Authors, affiliations, e-mails, acknowledgment (`% EDIT` in `main.tex`).
-2. Public repository link in *Data and Code Availability*.
+2. Public repository link at the end of the Conclusion (`% EDIT`).
 3. Page limit of the target conference (paper is 8 pages; to reach 6, drop Figs. 3, 11, 12).
 4. Humanise the wording, but keep every number (each figure/table cites its source file).
 5. Map Janardhanan sir's questions into the table below.

@@ -177,7 +177,7 @@ A special mode, held for 300\,s, adds a back-pressure term when the learned disc
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{fig_sumo_map.png}
+\includegraphics[width=0.62\columnwidth]{fig_sumo_map.png}
 \caption{SUMO network of Coimbatore (333 signals) with the Peelamedu--Avinashi test corridor highlighted.}
 \label{fig:map}
 % source: Report/ICTM_Tetris/figures/fig_sumo_map.png
@@ -273,7 +273,7 @@ Fig.~\ref{fig:sumo} summarises the SUMO results on the test seeds. On the corrid
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_corridor_events.png}
+\includegraphics[width=0.9\columnwidth]{fig_corridor_events.png}
 \caption{Corridor (31 signals), per event, test seeds: (a) peak and (b) oversaturated demand.}
 \label{fig:events}
 % source: Report/ICTM_Tetris/figures/fig_corridor_events.png
@@ -281,7 +281,7 @@ Fig.~\ref{fig:sumo} summarises the SUMO results on the test seeds. On the corrid
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_city_events.png}
+\includegraphics[width=0.9\columnwidth]{fig_city_events.png}
 \caption{Full Coimbatore network (333 signals), per event, test seeds.}
 \label{fig:city}
 % source: Report/ICTM_Tetris/figures/fig_city_events.png
@@ -291,7 +291,7 @@ Fig.~\ref{fig:events} breaks the corridor down by event. The largest margins app
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\columnwidth]{fig_estimator.png}
+\includegraphics[width=0.6\columnwidth]{fig_estimator.png}
 \caption{Lane-queue estimation error on the corridor: raw 60\,m camera vs.\ robust estimator.}
 \label{fig:est}
 % source: Report/ICTM_Tetris/figures/fig_estimator.png (stats.json est_rmse, cam_rmse)
@@ -313,7 +313,7 @@ Fig.~\ref{fig:resco} shows the out-of-sample test. Without re-tuning, ICTM-Tetri
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_resco.png}
+\includegraphics[width=0.82\textwidth]{fig_resco.png}
 \caption{RESCO benchmark, five seeds, no re-tuning: delay of each controller divided by the best controller on that network (1.0 = best); labels give ICTM-Tetris's absolute delay.}
 \label{fig:resco}
 % source: Results/BlockTetris/resco/results.json
@@ -328,13 +328,10 @@ ICTM-Tetris gains in three ways. It ends greens on the physics of the discharge,
 % ===================================================================
 \section{Conclusion}
 % ===================================================================
-We derived a traffic signal controller from a switched-capacitor view of the junction and validated it from circuit to city. ICTM-Tetris recorded the lowest delay in all 14 scenarios of a MATLAB benchmark, drove a Simscape switched-capacitor circuit with microvolt-level tracking, reduced mean time loss by 13--16\,\% on a 31-signal corridor and by 32\,\% on the 333-signal Coimbatore network relative to actuated and Max-Pressure control on unseen seeds, and was best on four of eight public RESCO networks without re-tuning. Field calibration and a pilot deployment remain to be done.
+We derived a traffic signal controller from a switched-capacitor view of the junction and validated it from circuit to city. ICTM-Tetris recorded the lowest delay in all 14 scenarios of a MATLAB benchmark, drove a Simscape switched-capacitor circuit with microvolt-level tracking, reduced mean time loss by 13--16\,\% on a 31-signal corridor and by 32\,\% on the 333-signal Coimbatore network relative to actuated and Max-Pressure control on unseen seeds, and was best on four of eight public RESCO networks without re-tuning. Field calibration and a pilot deployment remain to be done. % EDIT: add the public repository link.
+The models, code and result files behind every figure are available in the project repository.
 
 % EDIT: acknowledge your supervisor, lab and funding. IEEE requires disclosure of AI-generated content.
-\section*{Data and Code Availability}
-% EDIT: replace with the public repository link (or ``available from the authors on request'').
-The MATLAB/Simulink/Simscape models, the Python and SUMO experiment code, the network files and every result file used in this paper are available in the project repository; each figure and table cites its source file.
-
 \section*{Acknowledgment}
 The authors thank their supervisor for guidance. Parts of the simulation code, analysis and text were prepared with the assistance of an AI tool (Claude, Anthropic) under the authors' direction; the authors take responsibility for the content.
 
