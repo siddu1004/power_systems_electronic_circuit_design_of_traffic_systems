@@ -1,0 +1,306 @@
+% ICTM-Tetris -- IEEE conference paper (IEEEtran, conference mode).
+% Overleaf: upload this folder (main.tex, refs.bib, figures/) and compile with pdfLaTeX + BibTeX.
+% Every number in this paper comes from a result file in the repository; the source file is
+% named in a comment next to each table and figure. Do not change numbers when editing the text.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{ICTM-Tetris: A Circuit-Inspired Block-Stack Traffic Signal Controller for Mixed Urban Traffic, Validated from Switched-Capacitor Hardware to City-Scale Microsimulation}
+
+% EDIT: author names, order and e-mail addresses.
+\author{\IEEEauthorblockN{Author One, Author Two, Author Three}
+\IEEEauthorblockA{\textit{Department of Electrical and Electronics Engineering}\\
+\textit{Amrita Vishwa Vidyapeetham}, Coimbatore, India\\
+\{author1, author2, author3\}@example.com}
+\and
+\IEEEauthorblockN{Supervisor Name}
+\IEEEauthorblockA{\textit{Department of Electrical and Electronics Engineering}\\
+\textit{Amrita Vishwa Vidyapeetham}, Coimbatore, India}}
+
+\maketitle
+
+\begin{abstract}
+Signalised junctions in Indian cities carry a mixed stream of two-wheelers, auto-rickshaws, cars and heavy vehicles and are increasingly watched by short-range CCTV, yet most deployed controllers still run fixed or gap-actuated timings. We model a junction as a switched-capacitor circuit, in which approach queues are capacitors, green phases are switches and Kirchhoff's current law is conservation of vehicles, and we derive from this view \emph{ICTM-Tetris} (Intra-City Traffic Management with a Tetris core). Every vehicle is a weighted block, each movement is a stack, and a junction places the conflict-free set of stacks that discharges fastest. A network layer adds a hysteretic spill-back relay, perimeter metering and pressure rerouting, and a robust Kalman estimator reconstructs queues from 60\,m camera views. Online learning of arrival trends and camera noise completes the controller. We validate it on four test beds. On a 14-scenario MATLAB benchmark it records the lowest average delay in all 14 scenarios (27.66\,s/veh against 32.31\,s/veh for vehicle-actuated control), and its switching sequence drives a Simscape switched-capacitor circuit with tracking error below 8.2\,$\mu$V. In SUMO on the OpenStreetMap network of Coimbatore, on seeds not used for tuning, it reduces mean time loss by 13.1\,\% relative to Max-Pressure and 15.7\,\% relative to actuated control on a 31-signal corridor, and by 32.1\,\% relative to actuated control on the 333-signal city network. On the public RESCO benchmark, without re-tuning, it is best on four of eight networks. All demand is synthetic; we report the cases where the controller does not win.
+\end{abstract}
+
+\begin{IEEEkeywords}
+adaptive traffic signal control, switched-capacitor model, max-pressure, robust Kalman estimation, mixed traffic, SUMO, Simscape
+\end{IEEEkeywords}
+
+% ===================================================================
+\section{Introduction}
+% ===================================================================
+Most signalised junctions in Indian cities run fixed-time plans or simple vehicle-actuated logic, even though their traffic is far from the homogeneous car streams these methods were designed for: two-wheelers fill gaps, auto-rickshaws and buses share the same lanes, and a single incident can propagate spill-back through several junctions within minutes \cite{indohcm2017,arasan2005}. Adaptive systems such as SCOOT \cite{hunt1981scoot}, SCATS \cite{sims1980scats}, RHODES \cite{mirchandani2001rhodes} and SURTRAC \cite{smith2013surtrac} adjust timings from detector data, back-pressure (Max-Pressure) control is provably throughput-optimal in queueing networks \cite{tassiulas1992,varaiya2013maxpressure}, and reinforcement-learning controllers have been benchmarked on standard networks \cite{wei2019presslight,chen2020mplight,ault2021resco}. Few of these methods, however, are designed around the sensors that Indian cities are actually installing, cameras that see only the last tens of metres of each approach, and few are tested under the incidents and sensor failures that dominate real operations.
+
+This paper starts from an electrical view of the junction. Traffic is a conserved flow \cite{lighthill1955,daganzo1994ctm}, so a queue behaves like a capacitor charged by arrivals and discharged through a switch when its phase is green; the analogy has been used for network modelling \cite{tolmachev2019circuits,moyalan2025evacuation} and maps directly onto power-electronic hardware \cite{erickson2020}. We use it both as a design principle and as a hardware test bed. The contributions are:
+\begin{enumerate}
+\item \textbf{ICTM-Tetris}, a rule-based signal controller in which vehicles are weighted blocks (0.2 for a two-wheeler to 0.9 for a bus) and a junction places the conflict-free set of movement stacks with the largest achievable discharge, ending a green on the physics of the discharge rather than on a timer (Section~\ref{sec:alg}).
+\item A network layer with electrical semantics: a hysteretic relay that propagates spill-back pressure upstream, perimeter metering and pressure-priced rerouting, together with a robust Kalman estimator for 60\,m CCTV and online learning of arrival trends and camera noise.
+\item A four-level validation: a 14-scenario MATLAB benchmark, a Simscape switched-capacitor circuit, SUMO microsimulation of the real Coimbatore network under seven real-time events with separate tuning and test seeds, and the public RESCO benchmark \cite{ault2021resco} without re-tuning (Sections~\ref{sec:setup}--\ref{sec:results}).
+\end{enumerate}
+
+% ===================================================================
+\section{Related Work}
+% ===================================================================
+\textit{Classical and adaptive control.} Webster's method sets cycle and splits from design flows \cite{webster1958}; actuated control extends a green while vehicles keep arriving. SCOOT and SCATS adapt splits and cycles in real time \cite{hunt1981scoot,sims1980scats}, RHODES and SURTRAC optimise phase sequences over a rolling horizon \cite{mirchandani2001rhodes,smith2013surtrac}; Papageorgiou \textit{et al.} review the field \cite{papageorgiou2003review}.
+
+\textit{Back-pressure and perimeter control.} Max-Pressure serves the movement with the largest difference between upstream and downstream queues and stabilises any demand inside the capacity region \cite{tassiulas1992,varaiya2013maxpressure}. Perimeter control meters the inflow to a region using its macroscopic fundamental diagram \cite{geroliminis2008mfd,keyvan2012gating}. ICTM-Tetris uses both ideas but weights queues by vehicle class and drives them from estimated, not perfectly observed, queues.
+
+\textit{Learning-based control.} Deep reinforcement learning controllers \cite{wei2019presslight,chen2020mplight,wei2019survey} need training per network; the RESCO benchmark \cite{ault2021resco} provides common networks, demand and metrics, which we use as an out-of-sample test.
+
+\textit{Queue estimation and scheduling theory.} Link vehicle counts can be estimated with Kalman filters from detector data \cite{vigos2008,kalman1960}; outlier-robust variants use Huber weighting \cite{huber1964}, and adaptive filters estimate unknown noise variances from innovations \cite{mehra1970}. A signalised junction is a polling system \cite{boon2011polling}, and priority by queue times service rate is the $c\mu$ rule, asymptotically optimal for convex delay costs \cite{vanmieghem1995}.
+
+% ===================================================================
+\section{Circuit Model of a Signalised Junction}
+\label{sec:model}
+% ===================================================================
+Let $q_i(t)$ be the queue on approach $i$, $a_i(t)$ its arrival rate, $s_i$ its saturation flow and $g_i(t)\in\{0,1\}$ its signal state. Vehicle conservation gives
+\begin{equation}
+\dot q_i = a_i - g_i\,\min\!\left(s_i, \tfrac{q_i}{\Delta t}\right), \qquad
+\dot q_{\mathrm{out}} = \sum_i g_i\,d_i - d_{\mathrm{out}},
+\label{eq:kcl}
+\end{equation}
+which is Kirchhoff's current law for a set of capacitors $C=1$\,F with voltages $v_{C,i}=q_i$, charged by current sources $a_i$ and discharged through switches $g_i$ into a shared output capacitor, the exit road. The benchmark used in Section~\ref{sec:setup} is the SITRA junction in Coimbatore: three approaches with saturation flows of 0.65, 0.35 and 0.25\,veh/s feed one exit road of capacity 0.45\,veh/s, so the exit is the bottleneck by construction. A controller's output is the gate pattern $g(t)$; amber and all-red intervals are dead time during which no switch conducts. The same gate pattern can therefore drive (i) the fluid model \eqref{eq:kcl}, (ii) a discrete switching model and (iii) a Simscape circuit with MOSFET switches, and the three must agree.
+
+% ===================================================================
+\section{The ICTM-Tetris Controller}
+\label{sec:alg}
+% ===================================================================
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_concept.png}
+\caption{Junction view of ICTM-Tetris. Each arm holds a stack of weighted blocks per movement (left, straight, right); colours denote vehicle classes. A green drains its stacks; the panel on the right shows the placement score and achievable discharge rate of each phase.}
+\label{fig:concept}
+\end{figure}
+
+\subsection{Blocks, stacks and placement}
+Each vehicle class carries a block weight $w$: two-wheeler 0.2, auto-rickshaw 0.3, car 0.4 and bus or truck 0.9. The stack $V_m$ of movement $m$ is the sum of the weights of its queued vehicles. When a green ends, the junction places the phase $p$ that maximises $\sum_{m\in p} S_m$ with
+\begin{equation}
+S_m = \Bigl(V_m + 0.01\,\tfrac{V_m}{0.55}\,\mathrm{age}_m\Bigr)\,(1-p_e)\,\bigl(1-f_e^{2}\bigr),
+\label{eq:score}
+\end{equation}
+where $\mathrm{age}_m$ is the time since $m$ was last served, $f_e$ the fill of the exit road and $p_e$ its relay pressure (Section~\ref{sec:network}). The factor $1-f_e^2$ stops the junction from pushing blocks into a road where they cannot land. The rule is a weighted queue-times-rate priority, in the spirit of the $c\mu$ rule \cite{vanmieghem1995}.
+
+\subsection{Ending a green}
+A green runs for at least $g_{\min}=15$\,s (35\,s when the junction is saturated) and at most $g_{\max}=70$\,s, followed by 3\,s amber and 2\,s all-red. Within these bounds it ends when (i) the served stack falls below 0.5\,W, (ii) the served stack stops discharging although its exit is free, which indicates a blockage or a lamp fault, (iii) another phase could discharge more than twice the current rate plus 0.05\,W/s (rolling re-placement), or (iv) any movement has waited more than 120\,s (service guarantee). Serving a stack until it is empty corresponds to exhaustive service, a well-studied policy in polling systems \cite{boon2011polling}. A planned green $T=(2.5+1.15\,\min(V,R)\,\tau)(1-0.5\,p_e)$, where $R$ is the free room on the exit and $\tau$ the learned discharge time per block weight, bounds the green from above.
+
+\subsection{Network layer}
+\label{sec:network}
+Each road carries a pressure $p_e$ driven by a hysteretic relay: it latches when the fill $f_e$ reaches 0.8 (or when $f_e+60\dot f_e\ge0.8$, the predictive trigger), releases below 0.6, takes the value $\mathrm{clip}((f_e-0.6)/0.4,\,0.15,\,1)$ while latched, propagates upstream at half strength and decays at 0.02 per second. Entry roads at the city boundary are metered once the mean interior fill exceeds 0.30, and above 0.45 all junctions rotate phases to break incipient gridlock. Every 60\,s, the cost of each road is updated from its length, queue and measured discharge rate, and half of the vehicles headed for a road with fill above 0.8 or delay above 90\,s are rerouted, at most once every 120\,s per vehicle, which limits Braess-type oscillation \cite{braess1968}.
+
+\subsection{Robust queue estimation from CCTV}
+A camera sees the last 60\,m of an approach, with multiplicative noise, occlusion behind heavy vehicles and occasional outliers. Per lane, a scalar Kalman filter \cite{kalman1960} predicts the queue from entry and exit counts (conservation) and updates it with the camera reading $z$ using $R=(0.08z+0.15)^2+(0.3n_h)^2$ for $n_h$ visible heavy vehicles. Readings with $\nu^2/S>9$ are rejected, larger accepted innovations are Huber-weighted \cite{huber1964}, a queue longer than the view becomes the lower bound $\hat q\ge z$, and a camera that repeats the same value while vehicles move is declared frozen and the lane falls back to counts.
+
+\subsection{Learning and time awareness}
+Each junction learns its discharge time $\tau$ online, $\tau\leftarrow0.8\,\tau+0.2\,\hat\tau$, clipped to $[2.5,\,9]$\,s, so rain and heavy-vehicle mixes lengthen greens automatically. Arrivals are forecast with Holt's level-and-trend smoother \cite{holt2004}, $A(h)=\ell h+\beta h(h+1)/2$, and at the maximum green the junction extends the green by up to 50\,\% only if the current stack will clear in time, $T_c=q/(s-\lambda)$, and no other approach has waited more than 90\,s. Finally, the camera gain is learned from the innovations \cite{mehra1970}: with $\hat\sigma_\nu^2$ an exponentially weighted innovation variance and $\hat R=\max(0,\hat\sigma_\nu^2-q)$,
+\begin{equation}
+K=\frac{\sqrt{q^2+4q\hat R}-q}{2\hat R},\qquad 0.15\le K\le0.6,
+\label{eq:gain}
+\end{equation}
+the steady-state Kalman gain of a random-walk queue, so that a clean camera keeps its full weight and a noisy one is trusted less.
+
+\subsection{Failsafes}
+A special mode, held for 300\,s, adds a back-pressure term when the learned discharge degrades by more than 12\,\%, a camera is dead or a signal is dark. When a green is held for 30\,s with a waiting stack but no discharge while the exits are free, the junction logs an alert with its decision and justification and requests a traffic officer; in the SUMO study, three officers arrive after 300\,s and direct the junction longest-queue-first. Algorithm~\ref{alg:ictm} summarises one control step.
+
+\begin{algorithm}[t]
+\caption{ICTM-Tetris control step at one junction}
+\label{alg:ictm}
+\begin{algorithmic}[1]
+\State Update lane estimates $\hat q$ (counts, camera, Eq.~\eqref{eq:gain}); stacks $V_m \gets \sum w$
+\State Update learned $\tau$, arrival forecast $A(h)$, road pressures $p_e$
+\If{amber/all-red finished}
+  \State place phase $p^\star=\arg\max_p\sum_{m\in p}S_m$ (Eq.~\eqref{eq:score}); set planned green $T$
+\ElsIf{green active and elapsed $\ge g_{\min}$}
+  \If{stack $<0.5$\,W \textbf{or} no discharge \textbf{or} another phase $>2\times$ rate \textbf{or} wait $>120$\,s \textbf{or} elapsed $\ge T$}
+     \State start amber unless the current phase still scores within 85\,\% of the best
+  \EndIf
+  \State at $g_{\max}$: extend only if the stack clears in time (Holt forecast)
+\EndIf
+\State Raise alert / request officer if green is held without discharge
+\end{algorithmic}
+\end{algorithm}
+
+% ===================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+% ===================================================================
+\textit{A. MATLAB benchmark.} The single-junction plant of Section~\ref{sec:model} is driven by Poisson arrivals in 14 scenarios: four demand levels (T1--T4), a step change, two surges, a congested start, an incident, an exit blockage with spill-back, platoons, a stuck sensor, sensor noise ($\sigma=2$\,veh) and a lamp that fails (T5--T14). ICTM-Tetris is compared with the SITRA model-predictive controller, Webster fixed time, vehicle-actuated control and Max-Pressure, all reading the same possibly faulty sensors. Because this plant has a single junction, the network layer is inactive and the green bounds are 10--40\,s, comparable to the other controllers on this bench, with a low mark of half a vehicle. Results are averaged over seeds 101--105; design choices were checked on ten unseen seeds (201--210).
+
+\textit{B. Electrical twin.} Each controller's gate sequence drives a Simscape Electrical model of the junction (capacitors, MOSFET switches, dead time) in eight event scenarios, 40 runs in total, and a Simulink model of the full power path.
+
+\textit{C. SUMO microsimulation.} The OpenStreetMap \cite{haklay2008osm} network of Coimbatore is simulated in SUMO 1.28 \cite{lopez2018sumo}: the Peelamedu--Avinashi corridor (31 signals, 112 edges) and the full city (333 signals, 1595 edges). The vehicle mix is 45\,\% two-wheelers, 15\,\% auto-rickshaws, 30\,\% cars and 10\,\% heavy vehicles; demand is Poisson over a 90-min peak with intensity $\lambda(t)=\lambda_0[0.7+0.9e^{-((t-2400)/1000)^2}]$, $\lambda_0=0.07$ (peak) and 0.10 (oversaturated) on the corridor and 0.03 on the city. Seven events run from 25 to 45 min: normal peak, accident, monsoon rain, festival surge, VIP road closure, signal power failure and CCTV failure. ICTM-Tetris was developed on seeds 1--6; all reported results use seeds 11--13 (21 paired runs per demand level on the corridor, 14 on the city). Baselines are fixed time (40\,s), the SITRA MPC, simplified SCOOT- and SCATS-like logic, SUMO's actuated control and Max-Pressure. The metric is mean time loss per vehicle, counting unfinished and never-inserted vehicles; paired differences are tested with the Wilcoxon signed-rank test \cite{wilcoxon1945}.
+
+\textit{D. RESCO benchmark.} The eight RESCO networks \cite{ault2021resco} (Cologne and Ingolstadt with 1 to 21 signals, and two synthetic 4$\times$4 grids) are run with their own demand and RESCO's delay metric over five seeds. No ICTM-Tetris parameter is changed and the police layer is disabled.
+
+% ===================================================================
+\section{Results}
+\label{sec:results}
+% ===================================================================
+\subsection{MATLAB benchmark}
+Table~\ref{tab:matlab} lists the average delay per vehicle. ICTM-Tetris has the lowest delay in all 14 scenarios and a mean of 27.66\,s/veh, 14\,\% below actuated control and 36\,\% below the SITRA MPC; on the ten unseen seeds its mean is 26.88\,s/veh against 31.08\,s/veh for actuated control. Fig.~\ref{fig:demand} shows the margin across demand levels. Learning the camera noise (Eq.~\eqref{eq:gain}) reduced the delay under sensor noise (T13) from 19.18 to 17.33\,s/veh on the unseen seeds without changing the clean scenarios.
+
+\begin{table}[t]
+\centering
+\caption{Average delay (s/veh) on the MATLAB benchmark, mean of five seeds. Best per scenario in bold.}
+\label{tab:matlab}
+% source: Results/baselines/baseline_comparison.csv
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ID & Scenario & SITRA & Webster & Actuated & MaxP & ICTM \\
+\midrule
+T1  & Low demand        & 17.34 & 16.45 & 11.73 & 13.93 & \textbf{10.17} \\
+T2  & Moderate          & 25.59 & 26.77 & 17.85 & 25.41 & \textbf{15.68} \\
+T3  & High              & 60.71 & 62.21 & 40.29 & 64.94 & \textbf{35.52} \\
+T4  & Oversaturated     & 136.97 & 128.38 & 107.52 & 130.92 & \textbf{96.34} \\
+T5  & Step demand       & 42.48 & 46.34 & 29.30 & 45.27 & \textbf{26.84} \\
+T6  & Surge (determ.)   & 24.28 & 34.81 & 17.23 & 20.05 & \textbf{14.36} \\
+T7  & Surge (Poisson)   & 28.82 & 37.39 & 20.43 & 25.09 & \textbf{15.90} \\
+T8  & Congested start   & 73.89 & 83.83 & 51.51 & 74.75 & \textbf{48.13} \\
+T9  & Incident          & 30.80 & 37.20 & 19.61 & 28.87 & \textbf{16.96} \\
+T10 & Exit blockage     & 34.00 & 34.03 & 21.99 & 30.06 & \textbf{20.01} \\
+T11 & Platoons          & 51.66 & 63.70 & 42.29 & 51.75 & \textbf{32.45} \\
+T12 & Sensor stuck      & 25.81 & 26.77 & 23.97 & 43.08 & \textbf{18.13} \\
+T13 & Sensor noise      & 21.55 & 26.77 & 27.01 & 29.91 & \textbf{19.10} \\
+T14 & Lamp failure      & 29.60 & 29.77 & 21.65 & 31.47 & \textbf{17.59} \\
+\midrule
+    & \textbf{Mean}     & 43.11 & 46.75 & 32.31 & 43.96 & \textbf{27.66} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_delay_vs_demand.png}
+\caption{Average delay versus total demand on the MATLAB benchmark (T1--T4, mean $\pm$ 1 sd over seeds, log scale) with level-of-service bands. ICTM-Tetris in gold.}
+\label{fig:demand}
+% source: Results/baselines/fig2_delay_vs_demand.png (MATLAB R2026a)
+\end{figure}
+
+\subsection{Electrical twin}
+In all 40 Simscape runs the capacitor voltages tracked the fluid-model queues within 1.3--8.2\,$\mu$V, and the clearance time measured on the circuit equalled the model's in every run. ICTM-Tetris was the only controller to clear all eight events on the circuit, with the lowest mean excess queue (1530\,veh$\cdot$s against 1856 for actuated control). Table~\ref{tab:elec} lists the electrical quantities on the surge scenario T6. ICTM-Tetris holds the lowest stored energy and the lowest average queue in the integrated Simulink model, at the cost of more switching events and about 4\,\% more conduction loss.
+
+\begin{table}[t]
+\centering
+\caption{Electrical twin, scenario T6. Peak and mean sum of capacitor voltages, peak stored energy, conduction loss, gate switching events and average queue in the integrated Simulink model (601/601 valid samples, no gate violations for any controller).}
+\label{tab:elec}
+% source: Results/power_electronics/pe_5ctrl_summary.csv, Results/PartD_Integrated_Validation/PartD_Summary.csv
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Controller & $\hat{\Sigma}v_C$ (V) & $\bar{\Sigma}v_C$ (V) & $E_{\max}$ (J) & $W_{\mathrm{cond}}$ (J) & Switch. & $\bar q$ (veh) \\
+\midrule
+SITRA    & 14.79 & 6.96 & 77.28 & 0.811 & 91  & 36.33 \\
+Webster  & 24.12 & 9.97 & 253.10 & 0.820 & 66 & 10.92 \\
+Actuated & 13.74 & 4.94 & 73.21 & 0.792 & 76  & 6.04 \\
+MaxP     & 11.24 & 5.75 & 31.93 & 0.798 & 88  & 6.42 \\
+ICTM     & \textbf{9.93} & \textbf{4.12} & \textbf{24.82} & 0.825 & 102 & \textbf{4.83} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{SUMO: Coimbatore corridor and city}
+Table~\ref{tab:sumo} summarises the SUMO results on the test seeds. On the corridor at peak demand ICTM-Tetris reduces mean time loss by 13.1\,\% relative to Max-Pressure and 15.7\,\% relative to actuated control (19 of 21 paired runs, $p<0.001$); under oversaturation the reductions are 10.8\,\% and 10.6\,\% and hold in all 21 runs. On the 333-signal city network it is 32.1\,\% below actuated control and best in all seven events; Max-Pressure gridlocks there (364 teleported vehicles against 35 for ICTM-Tetris). Without the police layer the corridor gains over Max-Pressure are 7.2\,\% (peak) and 8.3\,\% (oversaturated), so more than half of the margin comes from the controller itself. Fig.~\ref{fig:events} breaks the corridor results down by event. The largest margins appear under the signal power failure, where officers restore discharge at dark junctions, and under the VIP closure, where rerouting uses parallel roads. The weakest case is the festival surge at peak demand, 2.7\,\% worse than Max-Pressure: a surge concentrated on a few entry roads leaves little spare capacity to reroute into. The robust estimator reduces the lane-queue error from 12.5\,W (raw camera) to 7.4\,W under oversaturation.
+
+\begin{table}[t]
+\centering
+\caption{SUMO results on unseen test seeds: mean time loss per vehicle (s) and paired change of ICTM-Tetris against each baseline (wins / runs, Wilcoxon $p$).}
+\label{tab:sumo}
+% source: Report/ICTM_Tetris/stats.json (from Results/BlockTetris/sumo_peelamedu, sumo_city)
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Corridor 0.07} & \multicolumn{2}{c}{Corridor 0.10} & \multicolumn{2}{c}{City 0.03} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Controller & s & $\Delta$ & s & $\Delta$ & s & $\Delta$ \\
+\midrule
+Fixed-40   & 866.1 & $-$51.1\,\% & 1164.6 & $-$32.6\,\% & 633.6 & $-$55.3\,\% \\
+SITRA MPC  & 667.6 & $-$36.6\,\% & 1025.8 & $-$23.5\,\% & 449.5 & $-$37.0\,\% \\
+Actuated   & 501.8 & $-$15.7\,\% & 877.5 & $-$10.6\,\% & 417.3 & $-$32.1\,\% \\
+Max-Pressure & 486.9 & $-$13.1\,\% & 880.1 & $-$10.8\,\% & 567.4 & $-$50.1\,\% \\
+\textbf{ICTM-Tetris} & \textbf{423.2} & -- & \textbf{784.7} & -- & \textbf{283.3} & -- \\
+\midrule
+\multicolumn{7}{@{}l}{\footnotesize vs.\ Actuated / Max-P: corridor 0.07: 19/21 runs, $p<0.001$; corridor 0.10: 21/21,}\\
+\multicolumn{7}{@{}l}{\footnotesize $p<10^{-5}$; city: 14/14, $p<0.001$ against every baseline.}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_corridor_events.png}
+\caption{Mean time loss per vehicle on the Peelamedu--Avinashi corridor (31 signals) for each real-time event, test seeds, at (a) peak and (b) oversaturated demand.}
+\label{fig:events}
+% source: Report/ICTM_Tetris/figures/fig_corridor_events.png
+\end{figure}
+
+\subsection{Ablation}
+Fig.~\ref{fig:ablation} removes one part of ICTM-Tetris at a time on the tuning seeds. Head-of-line attribution, prediction, the officers and discharge learning each reduce delay. The two variants without the robust estimator or without rerouting, both taken from an earlier version that also used statistics-timed (dynamic) greens, fall behind Max-Pressure, which indicates that estimation and rerouting carry much of the advantage under realistic sensing.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ablation.png}
+\caption{Ablation on the SUMO corridor (tuning seeds 1--6, all seven events): mean time loss when one component is removed. Dashed line: Max-Pressure.}
+\label{fig:ablation}
+% source: Report/ICTM_Tetris/figures/fig_ablation.png (Results/BlockTetris/sumo_tune)
+\end{figure}
+
+\subsection{Public RESCO benchmark}
+Table~\ref{tab:resco} shows the out-of-sample test. Without re-tuning, ICTM-Tetris is best on four networks, tied with Max-Pressure on the Cologne region and behind on three: the single Cologne junction (about 10\,\% behind Max-Pressure) and the Ingolstadt corridor and region, where SUMO's actuated control is best and some seeds lock up for every adaptive controller. Its largest gain is on the 4$\times$4 grid, where it more than halves the delay of Max-Pressure. The baselines are our implementations; RESCO's own code did not run on SUMO 1.28.
+
+\begin{table}[t]
+\centering
+\caption{RESCO benchmark: mean delay per vehicle (s, mean $\pm$ sd over five seeds), no re-tuning.}
+\label{tab:resco}
+% source: Results/BlockTetris/resco/results.json
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Network (signals) & Fixed & Actuated & Max-P & ICTM \\
+\midrule
+Cologne single (1)     & 69.8$\pm$2.1 & 30.2$\pm$1.6 & \textbf{29.2}$\pm$0.5 & 32.3$\pm$1.3 \\
+Cologne corridor (3)   & 36.8$\pm$0.7 & 35.3$\pm$1.4 & 33.8$\pm$21.1 & \textbf{25.9}$\pm$2.4 \\
+Cologne region (8)     & 48.8$\pm$1.4 & 42.5$\pm$2.9 & \textbf{25.8}$\pm$0.8 & \textbf{25.8}$\pm$1.4 \\
+Ingolstadt single (1)  & 29.5$\pm$0.8 & 18.7$\pm$0.7 & 16.7$\pm$0.9 & \textbf{15.2}$\pm$0.7 \\
+Ingolstadt corridor (7)& 82.9$\pm$2.4 & \textbf{33.3}$\pm$0.5 & 53.3$\pm$24.7 & 54.2$\pm$24.1 \\
+Ingolstadt region (21) & 152.8$\pm$23.4 & \textbf{95.9}$\pm$26.3 & 238.7$\pm$150.2 & 111.2$\pm$83.7 \\
+4$\times$4 grid (16)   & 91.4$\pm$0.9 & 69.0$\pm$1.0 & 57.1$\pm$0.5 & \textbf{24.8}$\pm$1.9 \\
+4$\times$4 avenues (16)& 1470.6$\pm$4.1 & 780.4$\pm$27.1 & 882.1$\pm$7.1 & \textbf{706.9}$\pm$13.9 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ===================================================================
+\section{Discussion and Limitations}
+% ===================================================================
+ICTM-Tetris gains in three ways. It ends greens on the physics of the discharge, so a nearly empty approach never holds a green while a full one waits. The $1-f_e^2$ term, the relay and metering stop it from feeding roads whose exits are blocked, which is how spill-back gridlock starts. Rerouting moves part of the demand onto parallel roads, which explains the larger city margin. The results have clear limits. Demand is synthetic and the signal layout of the city is partly inferred from road classes, so absolute delays are not predictions for Coimbatore. ICTM-Tetris was refined over thirteen versions on the same networks and events, with separate seeds but the same scenarios, while the baselines use default parameters. SUMO keeps vehicles in lanes, whereas Indian two-wheelers filter through gaps \cite{arasan2005}. The officer and compliance assumptions strongly affect the incident results. On RESCO the controller is not best on three of eight networks, and on the benchmark's recovery metric it reacts more to sensor noise than the cycle-based SITRA MPC. Calibration with real counts, a hardware-in-the-loop test and a supervised pilot at one junction are the next steps.
+
+% ===================================================================
+\section{Conclusion}
+% ===================================================================
+We derived a traffic signal controller from a switched-capacitor view of the junction and validated it from circuit to city. ICTM-Tetris recorded the lowest delay in all 14 scenarios of a MATLAB benchmark, drove a Simscape switched-capacitor circuit with microvolt-level tracking, reduced mean time loss by 13--16\,\% on a 31-signal corridor and by 32\,\% on the 333-signal Coimbatore network relative to actuated and Max-Pressure control on unseen seeds, and was best on four of eight public RESCO networks without re-tuning. Field calibration and a pilot deployment remain to be done.
+
+% EDIT: acknowledge your supervisor, lab and funding. IEEE requires disclosure of AI-generated content.
+\section*{Acknowledgment}
+The authors thank their supervisor for guidance. Parts of the simulation code, analysis and text were prepared with the assistance of an AI tool (Claude, Anthropic) under the authors' direction; the authors take responsibility for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

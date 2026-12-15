@@ -163,3 +163,7 @@ Report/SITRA_without_Tetris.docx -filter -diff -merge binary
 Results/baselines/*.png -filter -diff -merge binary
 Results/baselines/*.mat -filter -diff -merge binary
 Results/dual_domain/ICTMTetris_*.png -filter -diff -merge binary
+Report/IEEE_Conference_Paper/** -filter -diff -merge binary
+Report/IEEE_Conference_Paper/*.tex -binary diff merge text
+Report/IEEE_Conference_Paper/*.bib -binary diff merge text
+Report/IEEE_Conference_Paper/*.md -binary diff merge text
