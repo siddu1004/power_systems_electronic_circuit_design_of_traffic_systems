@@ -79,9 +79,11 @@ Circuit analogies \cite{tolmachev2019circuits,moyalan2025evacuation} & n/a & -- 
 % ===================================================================
 \textit{Classical and adaptive control.} Webster's method sets cycle and splits from design flows \cite{webster1958}; actuated control extends a green while vehicles keep arriving. SCOOT and SCATS adapt splits and cycles in real time \cite{hunt1981scoot,sims1980scats}, RHODES and SURTRAC optimise phase sequences over a rolling horizon \cite{mirchandani2001rhodes,smith2013surtrac}; Papageorgiou \textit{et al.} review the field \cite{papageorgiou2003review}.
 
-\textit{Back-pressure and perimeter control.} Max-Pressure serves the movement with the largest difference between upstream and downstream queues and, in a store-and-forward queueing model, stabilises any demand inside the capacity region \cite{tassiulas1992,varaiya2013maxpressure}; it remains an active research topic, e.g.\ with pedestrian queues \cite{liu2024mppedestrian}. Perimeter control meters the inflow to a region using its macroscopic fundamental diagram \cite{geroliminis2008mfd,keyvan2012gating}. ICTM-Tetris uses both ideas but weights queues by vehicle class and drives them from estimated, not perfectly observed, queues.
+\textit{Base paper: Max-Pressure.} Our base paper is Varaiya's Max-Pressure controller \cite{varaiya2013maxpressure}, which carries the back-pressure policy of communication networks \cite{tassiulas1992} over to signal control. Each movement's pressure is its upstream queue minus the queues it feeds, weighted by saturation flow; every junction serves the phase with the largest total pressure. In a store-and-forward queueing model with point queues of unlimited storage, known turning ratios and measured queues, this decentralised rule stabilises any demand inside the capacity region without knowing the demand. Follow-up work applied it to arterials \cite{kouvelas2014maxpressure}, made it cycle-based \cite{le2015decentralized}, normalised the pressures for finite road storage to curb spill-back \cite{gregoire2013capacity} and added pedestrian queues \cite{liu2024mppedestrian}. Its remaining assumptions are the gaps ICTM-Tetris targets: every vehicle counts as one unit, which fits heterogeneous Indian traffic poorly; queues are assumed to be measured, whereas a CCTV camera sees only 60\,m; and nothing links the control decision to the electrical hardware that executes it. ICTM-Tetris keeps the pressure principle but scores vehicle-weighted stacks, damps them by the fill of the exit road (similar in spirit to \cite{gregoire2013capacity}), estimates queues robustly and is verified down to MOSFET switching. Max-Pressure is also our main baseline. Perimeter control meters the inflow to a region using its macroscopic fundamental diagram \cite{geroliminis2008mfd,keyvan2012gating}, which ICTM-Tetris adopts at the city boundary.
 
-\textit{Learning-based control.} Deep reinforcement learning controllers \cite{wei2019presslight,chen2020mplight,wei2019survey} learn their policy in simulation and can reach thousands of intersections \cite{chen2020mplight}, but need training data, offer little interpretability and are typically evaluated with simulator-provided queue observations; the RESCO benchmark \cite{ault2021resco} provides common networks, demand and metrics, which we use as an out-of-sample test.
+\textit{Learning-based control.} Deep reinforcement learning controllers, from IntelliLight \cite{wei2018intellilight} to PressLight, CoLight and MPLight \cite{wei2019presslight,wei2019colight,chen2020mplight}, surveyed in \cite{wei2019survey}, learn their policy in simulation and can reach thousands of intersections \cite{chen2020mplight}, but need training data, offer little interpretability and are typically evaluated with simulator-provided queue observations; the RESCO benchmark \cite{ault2021resco} provides common networks, demand and metrics, which we use as an out-of-sample test.
+
+\textit{Circuit analogies.} Road networks have been analysed with Ohm's and Kirchhoff's laws to estimate their critical load \cite{tolmachev2019circuits}, and a controllable equivalent circuit has been used to optimise evacuation routing \cite{moyalan2025evacuation}; both work at network level and stop at the model, without a signal controller or a power-electronic realisation.
 
 \textit{Queue estimation and scheduling theory.} Link vehicle counts can be estimated with Kalman filters from detector data \cite{vigos2008,kalman1960}; outlier-robust variants use Huber weighting \cite{huber1964}, and adaptive filters estimate unknown noise variances from innovations \cite{mehra1970}. A signalised junction is a polling system \cite{boon2011polling}, and priority by cost times service rate is the $c\mu$ rule, whose generalised form is asymptotically optimal in heavy traffic for convex delay costs \cite{vanmieghem1995}.
 
@@ -113,7 +115,7 @@ which is Kirchhoff's current law for a set of capacitors $C=1$\,F with voltages 
 % ===================================================================
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_concept.png}
+\includegraphics[width=0.76\columnwidth]{fig_concept.png}
 \caption{Junction view of ICTM-Tetris. Each arm holds a stack of weighted blocks per movement (left, straight, right); colours denote vehicle classes. A green drains its stacks; the panel on the right shows the placement score and achievable discharge rate of each phase.}
 \label{fig:concept}
 \end{figure}
@@ -175,13 +177,6 @@ A special mode, held for 300\,s, adds a back-pressure term when the learned disc
 
 \textit{C. SUMO microsimulation.} The OpenStreetMap \cite{haklay2008osm} network of Coimbatore is simulated in SUMO 1.28 \cite{lopez2018sumo}: the Peelamedu--Avinashi corridor (31 signals, 112 edges) and the full city (333 signals, 1595 edges). The vehicle mix is 45\,\% two-wheelers, 15\,\% auto-rickshaws, 30\,\% cars and 10\,\% heavy vehicles; demand is Poisson over a 90-min peak with intensity $\lambda(t)=\lambda_0[0.7+0.9e^{-((t-2400)/1000)^2}]$, $\lambda_0=0.07$ (peak) and 0.10 (oversaturated) on the corridor and 0.03 on the city. Seven events run from 25 to 45 min: normal peak, accident, monsoon rain, festival surge, VIP road closure, signal power failure and CCTV failure. ICTM-Tetris was developed on seeds 1--6; all reported results use seeds 11--13 (21 paired runs per demand level on the corridor, 14 on the city). Baselines are fixed time (40\,s), the SITRA MPC, simplified SCOOT- and SCATS-like logic, SUMO's actuated control and Max-Pressure. The metric is mean time loss per vehicle, counting unfinished and never-inserted vehicles; paired differences are tested with the Wilcoxon signed-rank test \cite{wilcoxon1945}.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.62\columnwidth]{fig_sumo_map.png}
-\caption{SUMO network of Coimbatore (333 signals) with the Peelamedu--Avinashi test corridor highlighted.}
-\label{fig:map}
-% source: Report/ICTM_Tetris/figures/fig_sumo_map.png
-\end{figure}
 
 \textit{D. RESCO benchmark.} The eight RESCO networks \cite{ault2021resco} (Cologne and Ingolstadt with 1 to 21 signals, and two synthetic 4$\times$4 grids) are run with their own demand and RESCO's delay metric over five seeds. No ICTM-Tetris parameter is changed and the police layer is disabled.
 
@@ -233,7 +228,7 @@ Fig.~\ref{fig:pe} compares the five controllers electrically on T6. ICTM-Tetris 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{PE7_controller_electrical_comparison.png}
+\includegraphics[width=0.86\columnwidth]{PE7_controller_electrical_comparison.png}
 \caption{Electrical comparison of the five controllers on T6: total capacitor voltage, stored energy, conduction loss, bus current and peak energy vs.\ loss.}
 \label{fig:pe}
 % source: Results/power_electronics/PE7_*.png, pe_5ctrl_summary.csv; Results/PartD_Integrated_Validation/PartD_Summary.csv
@@ -254,7 +249,7 @@ The benchmark also measures recovery: the time until a controller's queue return
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_10_14_injection_clearance_T9_T14.png}
+\includegraphics[width=0.86\columnwidth]{fig_10_14_injection_clearance_T9_T14.png}
 \caption{Recovery (clearance) time after the injected fault, T9--T14, mean $\pm$ sd over seeds.}
 \label{fig:clear}
 % source: Results/ICTM_MATLAB/fig_10_14_injection_clearance_T9_T14.png; Results/baselines/baseline_comparison.csv
@@ -273,7 +268,7 @@ Fig.~\ref{fig:sumo} summarises the SUMO results on the test seeds. On the corrid
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{fig_corridor_events.png}
+\includegraphics[width=0.84\columnwidth]{fig_corridor_events.png}
 \caption{Corridor (31 signals), per event, test seeds: (a) peak and (b) oversaturated demand.}
 \label{fig:events}
 % source: Report/ICTM_Tetris/figures/fig_corridor_events.png
@@ -281,7 +276,7 @@ Fig.~\ref{fig:sumo} summarises the SUMO results on the test seeds. On the corrid
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{fig_city_events.png}
+\includegraphics[width=0.84\columnwidth]{fig_city_events.png}
 \caption{Full Coimbatore network (333 signals), per event, test seeds.}
 \label{fig:city}
 % source: Report/ICTM_Tetris/figures/fig_city_events.png
@@ -297,12 +292,20 @@ Fig.~\ref{fig:events} breaks the corridor down by event. The largest margins app
 % source: Report/ICTM_Tetris/figures/fig_estimator.png (stats.json est_rmse, cam_rmse)
 \end{figure}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_resco.png}
+\caption{RESCO benchmark, five seeds, no re-tuning: delay of each controller divided by the best controller on that network (1.0 = best); labels give ICTM-Tetris's absolute delay.}
+\label{fig:resco}
+% source: Results/BlockTetris/resco/results.json
+\end{figure*}
+
 \subsection{Ablation}
 Fig.~\ref{fig:ablation} removes one part of ICTM-Tetris at a time on the tuning seeds. Head-of-line attribution, prediction, the officers and discharge learning each reduce delay. The two variants without the robust estimator or without rerouting, both taken from an earlier version that also used statistics-timed (dynamic) greens, fall behind Max-Pressure, which indicates that estimation and rerouting carry much of the advantage under realistic sensing.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_ablation.png}
+\includegraphics[width=0.8\columnwidth]{fig_ablation.png}
 \caption{Ablation on the SUMO corridor (tuning seeds 1--6, all seven events). Dashed line: Max-Pressure.}
 \label{fig:ablation}
 % source: Report/ICTM_Tetris/figures/fig_ablation.png (Results/BlockTetris/sumo_tune)
@@ -311,13 +314,6 @@ Fig.~\ref{fig:ablation} removes one part of ICTM-Tetris at a time on the tuning 
 \subsection{Public RESCO benchmark}
 Fig.~\ref{fig:resco} shows the out-of-sample test. Without re-tuning, ICTM-Tetris is best on four networks, tied with Max-Pressure on the Cologne region (25.8\,s) and behind on three: the single Cologne junction (32.3 vs.\ 29.2\,s for Max-Pressure) and the Ingolstadt corridor and region, where SUMO's actuated control is best (33.3 and 95.9\,s) and some seeds lock up for every adaptive controller. Its largest gain is on the 4$\times$4 grid, 24.8\,s against 57.1\,s for Max-Pressure. The baselines are our implementations, because RESCO's own code did not run on SUMO 1.28.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.82\textwidth]{fig_resco.png}
-\caption{RESCO benchmark, five seeds, no re-tuning: delay of each controller divided by the best controller on that network (1.0 = best); labels give ICTM-Tetris's absolute delay.}
-\label{fig:resco}
-% source: Results/BlockTetris/resco/results.json
-\end{figure*}
 
 % ===================================================================
 % ===================================================================
