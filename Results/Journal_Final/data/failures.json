@@ -1,0 +1,7 @@
+[
+  {
+    "stage": "Stage 6.2",
+    "script": "run_master_all.m",
+    "error": "Line 107 (`if mode == 4 || ~isfile(blCsv)`): `run_SITRA_Master_Simulation.m` cleared variable `mode`, so MATLAB invoked built-in `mode()` with 0 args after all Track 1/2/3 sub-simulations had already passed (Part B PASS, Part C PASS, Part D ALL 5 PASS, S6/S7 PASS, SITRA Master PASS)."
+  }
+]

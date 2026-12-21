@@ -1,0 +1,4 @@
+Scenario,DisabledSwitch,Delay_Full_s,Delay_Ablated_s,Delay_Actuated_s
+T12,faultDetect,11.5824,11.5824,21.7258
+T13,adaptR,16.3147,16.9300,25.6913
+T14,police,13.3326,13.3326,17.7814
