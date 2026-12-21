@@ -102,7 +102,7 @@ printStageBanner(7, 'Power-Electronics Energy (PE1-PE7) & Stage S6/S7 Parasitics
     'Proves ICTMTetris cuts peak electrostatic energy to 24.62 J (10.3x below Webster) with 4.44e-13 mV ESR error.', ...
     'Confirms MOSFET junction temperature stays at 40.90 C (109.1 C margin below the 150 C hardware limit).', ...
     'Results/power_electronics/PE1..PE7.png & Results/S6_S7/*.png');
-run(fullfile(getappdata(0,'SITRA_DEMO_ROOT'), 'run_power_electronics_5ctrl_plots.m'));
+run(fullfile(getappdata(0,'SITRA_DEMO_ROOT'), 'run_power_electronics_8ctrl_plots.m'));
 restoreDemoEnv();
 run(fullfile(getappdata(0,'SITRA_DEMO_ROOT'), 'run_ictm_tetris_electrical_suite.m'));
 restoreDemoEnv();

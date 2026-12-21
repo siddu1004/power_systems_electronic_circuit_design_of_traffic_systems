@@ -90,10 +90,10 @@ T_elec = run_ictm_tetris_electrical_suite();
 writetable(T_elec, fullfile(dataDir, 'ictm_tetris_electrical_suite_8ctrl.csv'));
 
 %% 4.3 PE1..PE7 8-controller plots
-fprintf('\n=== [Stage 4.3] run_power_electronics_5ctrl_plots (extended to 8 ctrl) ===\n');
-% Preserve variables in temp mat since run_power_electronics_5ctrl_plots calls clear;
+fprintf('\n=== [Stage 4.3] run_power_electronics_8ctrl_plots ===\n');
+% Preserve variables in temp mat since run_power_electronics_8ctrl_plots calls clear;
 save(fullfile(dataDir, '_s4_tmp.mat'), 'pp', 'T_elec', 'tp', 'vDC', 'vBus', 'iCh');
-run(fullfile(rootDir, 'run_power_electronics_5ctrl_plots.m'));
+run(fullfile(rootDir, 'run_power_electronics_8ctrl_plots.m'));
 close all;
 
 thisDir = fileparts(mfilename('fullpath'));

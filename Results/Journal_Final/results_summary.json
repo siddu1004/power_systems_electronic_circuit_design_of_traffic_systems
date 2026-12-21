@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-21T20:41:38",
+  "generated": "2026-12-21T20:54:17",
   "matlab_version": "\ufffd\ufffd2\u00006\u0000.\u00001\u0000.\u00000\u0000.\u00003\u00002\u00007\u00006\u00007\u00004\u00003\u0000 \u0000(\u0000R\u00002\u00000\u00002\u00006\u0000a\u0000)\u0000 \u0000U\u0000p\u0000d\u0000a\u0000t\u0000e\u0000 \u00003\u0000",
-  "git_commit": "158734b32dddb712e6561494b78fb81bac416191",
+  "git_commit": "1c9a75aa5c0826f58d7943847b0f20589a98a16c",
   "settings": {
     "ictm_gmax_s": 50,
     "ictm_low_veh": 0.25,
@@ -2188,11 +2188,5 @@
       }
     }
   },
-  "failures": [
-    {
-      "stage": "Stage 6.2",
-      "script": "run_master_all.m",
-      "error": "Line 107 (`if mode == 4 || ~isfile(blCsv)`): `run_SITRA_Master_Simulation.m` cleared variable `mode`, so MATLAB invoked built-in `mode()` with 0 args after all Track 1/2/3 sub-simulations had already passed (Part B PASS, Part C PASS, Part D ALL 5 PASS, S6/S7 PASS, SITRA Master PASS)."
-    }
-  ]
+  "failures": []
 }
