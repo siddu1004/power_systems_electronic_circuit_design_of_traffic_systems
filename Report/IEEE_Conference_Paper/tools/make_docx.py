@@ -38,6 +38,27 @@ for m in re.finditer(r"\\newlabel\{([^}]*)\}", A):
     lab[m.group(1)] = val
 tex = open("main.tex").read()
 
+
+def set_widths(tbl, widths):
+    """Fix table column widths (inches) in the cells, the grid and the table width, so Word and LibreOffice agree."""
+    t = tbl._tbl
+    tw = int(sum(widths) * 1440)
+    pr = t.tblPr
+    w = pr.find(qn("w:tblW"))
+    if w is None:
+        w = OxmlElement("w:tblW"); pr.append(w)
+    w.set(qn("w:w"), str(tw)); w.set(qn("w:type"), "dxa")
+    lay = pr.find(qn("w:tblLayout"))
+    if lay is None:
+        lay = OxmlElement("w:tblLayout"); pr.append(lay)
+    lay.set(qn("w:type"), "fixed")
+    grid = t.tblGrid
+    for gc, wi in zip(grid.findall(qn("w:gridCol")), widths):
+        gc.set(qn("w:w"), str(int(wi * 1440)))
+    for row in tbl.rows:
+        for cell, wi in zip(row.cells, widths):
+            cell.width = Inches(wi)
+
 # ------------------------------------------------------------------ pre-processing for pandoc
 tex = re.sub(r"(?m)^\s*%.*$", "", tex)                                  # comment lines
 tex = re.sub(r"(?<!\\)%.*", "", tex)                                     # trailing comments
@@ -199,10 +220,8 @@ def build(two_col, path):
         from docx.text.paragraph import Paragraph
         for tbl in d.tables:
             if len(tbl.columns) <= 4:
-                share = [0.6, 0.22, 0.18] if len(tbl.columns) == 3 else [1 / len(tbl.columns)] * len(tbl.columns)
-                for j, col in enumerate(tbl.columns):
-                    for cell in col.cells:
-                        cell.width = Inches(colw * share[j])
+                share = [0.56, 0.26, 0.18] if len(tbl.columns) == 3 else [1 / len(tbl.columns)] * len(tbl.columns)
+                set_widths(tbl, [colw * x for x in share])
                 continue
             t = tbl._tbl
             before = t.getprevious()         # skip the caption paragraph and bookmarks
@@ -213,13 +232,18 @@ def build(two_col, path):
                 before = before.getprevious()
             if before is not None:
                 end_section_at(Paragraph(before, d._body), 2, margins)
-            w0 = 1.5
-            for j, col in enumerate(tbl.columns):
-                for cell in col.cells:
-                    cell.width = Inches(w0 if j == 0 else (textw - w0) / (len(tbl.columns) - 1))
+            w0 = 2.0
+            set_widths(tbl, [w0] + [(textw - w0) / (len(tbl.columns) - 1)] * (len(tbl.columns) - 1))
             spacer = OxmlElement("w:p")
             t.addnext(spacer)
             end_section_at(Paragraph(spacer, d._body), 1, margins)
+    else:
+        for tbl in d.tables:
+            n = len(tbl.columns)
+            if n == 3:
+                set_widths(tbl, [textw * 0.6, textw * 0.24, textw * 0.16])
+            else:
+                set_widths(tbl, [2.0] + [(textw - 2.0) / (n - 1)] * (n - 1))
     # final section
     body = d.element.body
     old = body.find(qn("w:sectPr"))
