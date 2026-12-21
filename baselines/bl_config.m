@@ -141,7 +141,7 @@ p.cbp.queueOn  = 0.5;       % [veh]
 p.seeds = 101:105;
 
 % --- Controllers in the comparison (order = table/plot order) -----------
-p.controllers = {'SITRA','Webster','Actuated','MaxPressure','ICTMTetris'};
+p.controllers = {'SITRA','Webster','Actuated','MaxPressure','SOTL','CycleMP','CapBP','ICTMTetris'};
 
 % --- Output ---------------------------------------------------------------
 p.showFigures = true;       % false = render off-screen (batch runs)
