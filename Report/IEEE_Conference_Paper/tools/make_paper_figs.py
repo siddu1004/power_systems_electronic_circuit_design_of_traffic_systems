@@ -9,26 +9,27 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.spines.top": 
                      "axes.grid": True, "grid.color": "#e3e3e3", "grid.linewidth": 0.6, "axes.axisbelow": True,
                      "legend.frameon": False, "savefig.dpi": 300})
 COL = {"SITRA": "#1f4fbf", "Webster": "#d9662b", "Actuated": "#2e9a50", "MaxPressure": "#7f3fa0", "ICTMTetris": "#e8a100",
-       "Fixed": "#9a9a9a"}
-LBL = {"SITRA": "SITRA MPC", "Webster": "Webster", "Actuated": "Actuated", "MaxPressure": "Max-Pressure", "ICTMTetris": "ICTM-Tetris"}
+       "Fixed": "#9a9a9a", "SOTL": "#c23b5a", "CycleMP": "#4aa3c9", "CapBP": "#6b6b6b"}
+LBL = {"SITRA": "SITRA MPC", "Webster": "Webster", "Actuated": "Actuated", "MaxPressure": "Max-Pressure", "ICTMTetris": "ICTM-Tetris",
+       "SOTL": "SOTL", "CycleMP": "Cycle MP", "CapBP": "Cap.-aware BP"}
 
 # 1) MATLAB T1-T14 average delay -------------------------------------------------------------
-R = list(csv.DictReader(open(f"{root}/Results/baselines/baseline_comparison.csv")))
-d = {(r["Scenario"], r["Controller"]): float(r["AvgDelay_s"]) for r in R}
-C = ["SITRA", "Webster", "Actuated", "MaxPressure", "ICTMTetris"]
+R = list(csv.DictReader(open(f"{root}/Results/baselines/literature_baselines_tuning.csv")))
+C = ["SITRA", "Webster", "Actuated", "MaxPressure", "SOTL", "CycleMP", "CapBP", "ICTMTetris"]
+d = {(r["Scenario"], c): float(r[c]) for r in R for c in C}
 S = [f"T{i}" for i in range(1, 15)]
-fig, ax = plt.subplots(figsize=(7.16, 2.5))
-x = np.arange(len(S)); w = 0.16
+fig, ax = plt.subplots(figsize=(7.16, 2.6))
+x = np.arange(len(S)); w = 0.105
 for i, c in enumerate(C):
-    ax.bar(x + (i - 2) * w, [d[(s, c)] for s in S], w, color=COL[c], label=LBL[c], edgecolor="none")
+    ax.bar(x + (i - 3.5) * w, [d[(s, c)] for s in S], w, color=COL[c], label=LBL[c], edgecolor="none")
 ax.set_yscale("log"); ax.set_ylabel("Average delay (s/veh, log)")
 ax.set_xticks(x, ["T1\nlow", "T2\nmoderate", "T3\nhigh", "T4\noversat.", "T5\nstep", "T6\nsurge D", "T7\nsurge P",
                   "T8\ncongest.", "T9\nincident", "T10\nblock", "T11\nplatoon", "T12\nstuck", "T13\nnoise", "T14\nlamp off"], fontsize=6.5)
 ax.set_yticks([10, 20, 50, 100]); ax.set_yticklabels(["10", "20", "50", "100"])
-ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=7)
-ax.set_ylim(7, 320)
+ax.legend(ncol=8, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=6.5, handlelength=1.2, columnspacing=0.8)
+ax.set_ylim(7, 400)
 mm = {c: np.mean([d[(s, c)] for s in S]) for c in C}
-ax.text(0.995, 0.97, "Mean T1–T14 (s/veh): " + ", ".join(f"{LBL[c]} {mm[c]:.2f}" for c in C), transform=ax.transAxes, ha="right", va="top", fontsize=6.6, bbox=dict(fc="white", ec="none", alpha=0.85))
+ax.text(0.995, 0.97, "Mean T1–T14 (s/veh): " + ", ".join(f"{LBL[c]} {mm[c]:.1f}" for c in C), transform=ax.transAxes, ha="right", va="top", fontsize=6.6, bbox=dict(fc="white", ec="none", alpha=0.85))
 fig.tight_layout(); fig.savefig(f"{out}/fig_matlab_t1_t14.png"); plt.close(fig)
 
 # 2) SUMO corridor / city summary --------------------------------------------------------------

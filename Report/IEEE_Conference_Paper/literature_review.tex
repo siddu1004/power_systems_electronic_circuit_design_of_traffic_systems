@@ -20,7 +20,7 @@
 \maketitle
 
 \section{Scope}
-This review covers the work the ICTM-Tetris paper builds on or is compared with: classical and adaptive signal control, back-pressure (Max-Pressure) control and its extensions, perimeter control, learning-based control and its benchmark, queue estimation and scheduling theory, circuit analogies of traffic, and Indian mixed traffic. Section~\ref{sec:base} analyses the base paper, Section~\ref{sec:survey} surveys the literature, and Section~\ref{sec:gaps} states the research gaps and where the paper addresses them.
+This review covers the work the ICTM-Tetris paper builds on or is compared with: classical and adaptive signal control, back-pressure (Max-Pressure) control and its extensions, perimeter control, learning-based control and its benchmark, queue estimation and scheduling theory, circuit analogies of traffic, and Indian mixed traffic. Section~\ref{sec:base} analyses the base paper, Section~\ref{sec:survey} surveys the literature, Section~\ref{sec:trace} traces every rule of ICTM-Tetris to a published algorithm, and Section~\ref{sec:gaps} states the research gaps and where the paper addresses them.
 
 \section{Base paper: Varaiya, ``Max pressure control of a network of signalized intersections'' (2013)}
 \label{sec:base}
@@ -40,7 +40,7 @@ and each junction activates the phase $S$ that maximises $\sum_{(l,m)\in S} c_{l
 
 \textbf{Assumptions.} (A1) Vehicles are identical units. (A2) Queues are point queues with unlimited storage. (A3) Turning ratios are known. (A4) Queue lengths are measured. (A5) The guarantee concerns stability and throughput, not delay.
 
-\textbf{Follow-up work.} Max-Pressure was applied to arterial networks \cite{kouvelas2014maxpressure}, made cycle-based with fixed cycles and cyclic phases \cite{le2015decentralized}, given normalised pressures for finite link capacity \cite{gregoire2013capacity}, extended to pedestrian queues \cite{liu2024mppedestrian}, and used in the reward or state of learning controllers \cite{wei2019presslight,chen2020mplight}.
+\textbf{Follow-up work.} Max-Pressure was applied to arterial networks \cite{kouvelas2014maxpressure}, made cycle-based with fixed cycles and cyclic phases \cite{le2015decentralized}, given normalised pressures for finite link capacity \cite{gregoire2015capacity}, extended to pedestrian queues \cite{liu2024mppedestrian}, and used in the reward or state of learning controllers \cite{wei2019presslight,chen2020mplight}.
 
 \textbf{How ICTM-Tetris extends the base paper.}
 
@@ -51,7 +51,7 @@ and each junction activates the phase $S$ that maximises $\sum_{(l,m)\in S} c_{l
 Base-paper assumption & Limitation at Indian junctions & ICTM-Tetris response (paper section) \\
 \midrule
 A1 identical vehicles & a bus takes road space and discharges unlike a two-wheeler & vehicle blocks with class weights 0.2--0.9; pressure on weighted stacks (Sec.~IV-A) \\
-A2 unlimited storage & short links spill back into the upstream junction & score damped by $(1-f_e^2)$ of the exit road, hysteretic relay, perimeter metering (Sec.~IV-A, IV-C); related to \cite{gregoire2013capacity} \\
+A2 unlimited storage & short links spill back into the upstream junction & score damped by $(1-f_e^2)$ of the exit road, hysteretic relay, perimeter metering (Sec.~IV-A, IV-C); related to \cite{gregoire2015capacity} \\
 A4 queues measured & CCTV sees only the last 60\,m, with noise, occlusion and failures & robust Kalman estimator: $\chi^2$ gate, Huber weighting, view-limit bound, frozen-camera test, learned camera noise (Sec.~IV-D, IV-E) \\
 A5 throughput, not delay & a green kept after its stack empties wastes time & green ends when discharge collapses; learned discharge and clearance-aware maximum green (Sec.~IV-B, IV-E) \\
 (not in scope) & no link between decision and the hardware that executes it & controller verified from fluid model to MOSFET switching, 5\,$\mu$s dead time, ESR and thermal stages, 230\,V to 24\,V cabinet power path (Sec.~III, VI-A) \\
@@ -60,7 +60,7 @@ A5 throughput, not delay & a green kept after its stack empties wastes time & gr
 \end{center}
 
 \textbf{Comparison with the base paper in our experiments} (same plant, sensors and phases for all controllers):
-MATLAB benchmark, mean delay over 14 scenarios: 43.96\,s/veh (Max-Pressure) vs.\ 27.66\,s/veh (ICTM-Tetris);
+MATLAB benchmark, mean delay over 14 scenarios: 43.96\,s/veh (Max-Pressure) vs.\ 26.82\,s/veh (ICTM-Tetris);
 SUMO Coimbatore corridor, held-out seeds: $-13.1$\,\% (peak) and $-10.8$\,\% (oversaturated) mean time loss vs.\ Max-Pressure;
 full city (333 signals): $-50.1$\,\%, where Max-Pressure gridlocks (364 teleports vs.\ 35);
 public RESCO benchmark without re-tuning: ICTM-Tetris best on 4 of 8 networks, tied on 1, behind on 3.
@@ -90,10 +90,16 @@ Tassiulas \& Ephremides \cite{tassiulas1992} & 1992 & Back-pressure scheduling i
 \textbf{Varaiya (base paper)} \cite{varaiya2013maxpressure} & 2013 & Max-Pressure signal control & Analysis & Stabilises every demand in the capacity region; decentralised; no demand knowledge & Assumptions A1--A5 (Section~\ref{sec:base}) \\
 Kouvelas \textit{et al.} \cite{kouvelas2014maxpressure} & 2014 & Max-Pressure for arterial networks & Simulation & Feasibility of Max-Pressure on arterials & Same vehicle and measurement assumptions \\
 Le \textit{et al.} \cite{le2015decentralized} & 2015 & Cycle-based back-pressure with fixed cycle and cyclic phases & Proof and simulation & Stabilises any feasible demand with practical cyclic phasing & Queues assumed measured \\
-Gregoire \textit{et al.} \cite{gregoire2013capacity} & 2013 & Capacity-aware back-pressure with normalised pressures & Analysis and simulation & Accounts for finite link capacity; better performance as congestion grows & Homogeneous vehicles; measured queues \\
+Anderson \textit{et al.} \cite{anderson2018cycle} & 2018 & Cycle-based Max-Pressure updated once per cycle & Proof; simulation of a real arterial & Stability kept under slightly stronger demand limits & Same vehicle and measurement assumptions \\
+Gregoire \textit{et al.} \cite{gregoire2015capacity} & 2015 & Capacity-aware back-pressure with normalised pressures & Analysis and simulation & Accounts for finite link capacity; better performance as congestion grows & Homogeneous vehicles; measured queues \\
 Liu \textit{et al.} \cite{liu2024mppedestrian} & 2024 & Max-Pressure including pedestrian queues & Microsimulation & Serves pedestrians while keeping maximum stability & Vehicles still unweighted \\
+Gershenson, SOTL \cite{gershenson2005sotl} & 2005 & Self-organising lights: local rules on accumulated vehicles$\times$waiting time, minimum green & Multi-agent simulation & Outperforms rigid and adaptive baselines in the reported tests & No vehicle classes, no sensor model \\
+FHWA manual \cite{fhwa2008timing} & 2008 & Actuated control: minimum green, passage time, gap-out, max-out & Practice manual & Standard termination rules for actuated phases & Assumes stop-line or advance detectors \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Perimeter control}}\\
+\multicolumn{6}{@{}l}{\textit{Perimeter control, metering and rerouting}}\\
+Papageorgiou \textit{et al.}, ALINEA \cite{papageorgiou1991alinea} & 1991 & Local feedback (I-type) ramp metering on occupancy & Field test, Paris & Simple, robust feedback metering & Freeway ramps, not urban junctions \\
+Daganzo \cite{daganzo2007gridlock} & 2007 & Aggregate accumulation models of neighbourhoods; gating to avoid gridlock & Analysis & Gridlock can be prevented by controlling accumulation & Region level \\
+Pan \textit{et al.} \cite{pan2013rerouting} & 2013 & Five proactive rerouting strategies (DSP, AR*, RkSP, EBkSP, FBkSP) & Simulation & Travel time close to dynamic traffic assignment at lower cost & Full compliance; no signal control \\
 Geroliminis \& Daganzo \cite{geroliminis2008mfd} & 2008 & Macroscopic fundamental diagram (MFD) & Field data, Yokohama & A network-wide flow--density relation exists & Region level; not a junction controller \\
 Keyvan-Ekbatani \textit{et al.} \cite{keyvan2012gating} & 2012 & Feedback gating using the network fundamental diagram & Simulation, Chania & Improved network performance under congestion & Region level; complements junction control \\
 \midrule
@@ -106,11 +112,17 @@ Wei \textit{et al.} \cite{wei2019survey} & 2019 & Survey of RL signal control & 
 Ault \& Sharon, RESCO \cite{ault2021resco} & 2021 & Benchmark of RL and static controllers in SUMO & Cologne, Ingolstadt and grid networks & Common networks, demand and metrics & Used here as an out-of-sample test \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Queue estimation, forecasting and scheduling theory}}\\
+Aboudolas \textit{et al.} \cite{aboudolas2009saf} & 2009 & Store-and-forward model with LQ feedback and QP/NLP signal control & Simulation, large urban network & Real-time feasible network control & Point queues; measured states \\
 Kalman \cite{kalman1960} & 1960 & Recursive linear estimation & Theory & Optimal linear filter & Basis of the estimator \\
 Vigos \textit{et al.} \cite{vigos2008} & 2008 & Kalman filter for vehicle counts in signalised links & Microsimulation & Accurate estimates with little calibration & Requires loop detectors on each link \\
+Liu \textit{et al.} \cite{liu2009queue} & 2009 & Shockwave-based queue estimation from high-resolution detector data & Field data & Estimates queues that exceed the detector location & Needs loop event data \\
+Bar-Shalom \textit{et al.} \cite{barshalom2001estimation} & 2001 & Kalman filtering with $\chi^2$ validation gates on the innovation & Textbook & Standard outlier gating & Used for camera outlier rejection \\
+Chen \textit{et al.} \cite{chen2003loop} & 2003 & Detector-fault diagnosis from time series; imputation from neighbours & PeMS loop data & Detects malfunctioning loops reliably & Loops, not cameras \\
 Mehra \cite{mehra1970} & 1970 & Adaptive Kalman filtering from innovations & Theory & Estimates noise variances online & Used to learn camera noise \\
 Huber \cite{huber1964} & 1964 & Robust M-estimation & Theory & Bounded influence of outliers & Used against camera outliers \\
 Holt \cite{holt2004} & 2004 (1957) & Exponential smoothing with trend & Forecasting & Level-and-trend forecasts & Used for arrival forecasts \\
+Williams \& Hoel \cite{williams2003arima} & 2003 & Seasonal ARIMA flow forecasting & Freeway detector data & Accurate short-term flow forecasts & Heavier model than level-and-trend smoothing \\
+Agbolosu-Amison \textit{et al.} \cite{agbolosu2004weather} & 2004 & Field study of saturation headways in bad weather & Video, Burlington, VT & Inclement weather lengthens saturation headways & Motivates learning the discharge time online \\
 Boon \textit{et al.} \cite{boon2011polling} & 2011 & Survey of polling-system applications & Survey & Signalised junctions as polling systems & Theory behind exhaustive service \\
 van Mieghem \cite{vanmieghem1995} & 1995 & Generalised $c\mu$ scheduling rule & Theory & Asymptotically optimal in heavy traffic for convex delay costs & Theory behind rate-weighted placement \\
 \midrule
@@ -121,17 +133,87 @@ Moyalan \textit{et al.} \cite{moyalan2025evacuation} & 2025 & Controllable equiv
 \midrule
 \multicolumn{6}{@{}l}{\textit{Indian mixed traffic}}\\
 Arasan \& Koshy \cite{arasan2005} & 2005 & Simulation methodology for heterogeneous traffic & Simulation & Models flow without lane discipline & Motivates class-weighted queues \\
+Chandra \& Kumar \cite{chandra2003lane} & 2003 & PCU from vehicle area and speed for mixed traffic & Field data, Indian highways & PCU depends on vehicle size and speed & Motivates class weights \\
 Indo-HCM \cite{indohcm2017} & 2017 & Capacity manual for Indian roads & Field data, Indian cities & Indian saturation-flow and delay methods & Planning tool, not a controller \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Related work from Amrita Vishwa Vidyapeetham}}\\
+Padmavathi \textit{et al.} \cite{padmavathi2016vision} & 2016 & Night-time headlight detection and counting of two- and four-wheelers & Night videos & Congestion levels from camera counts & Counting only; no controller \\
+Muthupalaniappan \textit{et al.} \cite{muthupalaniappan2019dynamic} & 2019 & Signal sequence and duration from Google Maps and road cameras & Simulation & Dynamic sequencing beats a fixed plan & No network layer or estimator \\
+Sreejith \textit{et al.} \cite{sreejith2024intellisignal} & 2024 & Map-based traffic data with Q-learning (IntelliSignal) & SUMO & Higher throughput than the traditional approach & Training; map data rather than cameras \\
+Abhiram \textit{et al.} \cite{abhiram2025fpga} & 2025 & Rule-based FPGA (Verilog) controller with three density sensors per lane & Hardware design & Green time from lane density levels & No network layer or power-path study \\
+Dhinakaran \textit{et al.} \cite{dhinakaran2025recovery} & 2025 & PSO (vs.\ GA, DE) for signal timing and routes after disturbances & Simulation & Better fitness and runtime than GA and DE & Offline optimisation, not real-time control \\
 \bottomrule
 \end{longtable}
 \end{landscape}
+
+
+\begin{landscape}
+\section{Algorithm-level traceability: where each part of ICTM-Tetris comes from}
+\label{sec:trace}
+Every rule of ICTM-Tetris has a precedent in the literature. The table lists, for each rule (paper section in brackets), the closest published algorithm and what ICTM-Tetris changes. ``Closest'' means the same idea is used there, not that the rule is copied exactly.
+\small
+\begin{longtable}{@{}P{4.4cm}P{5.6cm}P{5.0cm}P{7.0cm}@{}}
+\toprule
+ICTM-Tetris element & Rule or equation & Closest prior algorithm (source) & What ICTM-Tetris adds or changes \\
+\midrule
+\endfirsthead
+\toprule
+ICTM-Tetris element & Rule or equation & Closest prior algorithm (source) & What ICTM-Tetris adds or changes \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textit{Model}}\\
+Junction as a switched-capacitor circuit (III) & $\dot q_i=a_i-g_i\min(s_i,q_i/\Delta t)$; $v_{C,i}=q_i$ & Vehicle conservation \cite{lighthill1955,daganzo1994ctm}; store-and-forward model \cite{aboudolas2009saf,varaiya2013maxpressure}; Kirchhoff analogy of road networks \cite{tolmachev2019circuits,moyalan2025evacuation} & Applied at junction level with switches $=$ greens, and realised as a real MOSFET circuit \\
+Dead time and cabinet supply (III) & 5\,$\mu$s interlock; 230\,V $\to$ 24\,V buck & Dead time and buck converters in power electronics \cite{erickson2020}; all-red interval \cite{fhwa2008timing} & All-red mapped to electrical dead time; checked with Simscape, S6/S7 parasitics and thermal stages \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Junction layer}}\\
+Vehicle blocks (IV-A) & class weights 0.2/0.3/0.4/0.9 & Passenger-car units for mixed traffic \cite{indohcm2017,chandra2003lane,arasan2005} & Weights enter the pressure itself; fixed, not calibrated per site (stated as a limitation) \\
+Phase placement (IV-A) & $p^\star=\arg\max_p\sum_{m\in p}S_m$ & Max-Pressure / back-pressure phase choice \cite{varaiya2013maxpressure,tassiulas1992} & Score built on weighted stacks; downstream state enters through $(1-f_e^2)$ and $p_e$ \\
+Waiting-age term (IV-A) & $+0.01\,(V_m/0.55)\,\mathrm{age}_m$ & SOTL accumulates vehicles $\times$ waiting time \cite{gershenson2005sotl}; $c\mu$ priority \cite{vanmieghem1995} & Age weighted by stack size and discharge rate \\
+Exit-fill damping (IV-A) & $(1-f_e^2)$ & Capacity-aware (normalised) back-pressure \cite{gregoire2015capacity} & Quadratic damping by exit-road fill \\
+Green end rules (IV-B) & $g_{\min}$, $g_{\max}$, stack $<0.5$\,W, no discharge & Actuated gap-out / max-out \cite{fhwa2008timing}; exhaustive service in polling systems \cite{boon2011polling}; SOTL minimum green \cite{gershenson2005sotl} & Ends on measured discharge of the weighted stack, not on detector gaps; no-discharge rule doubles as fault detector \\
+Rolling re-placement (IV-B) & switch if another phase $>2\times$ rate $+0.05$ & Max-Pressure re-decides every step \cite{varaiya2013maxpressure} & Hysteresis (factor 2, 85\,\% hold) against chattering \\
+Service guarantee (IV-B) & wait $>120$\,s & Max-out / maximum cycle in actuated practice \cite{fhwa2008timing} & Applied per movement \\
+Planned green and extension (IV-B, IV-E) & $T$ from $\min(V,R)\tau$; extend up to $1.5g_{\max}$ if $0.5q/(s-\lambda)$ fits & Queue clearance in Webster's analysis \cite{webster1958} & Clearance time from learned $\tau$ and Holt forecast \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Network layer}}\\
+Spill-back relay (IV-C) & latch at 0.8, release at 0.6; pressure passed upstream at 50\,\% & Feedback gating with the network fundamental diagram \cite{keyvan2012gating}; ALINEA feedback metering \cite{papageorgiou1991alinea}; back-pressure propagation \cite{varaiya2013maxpressure} & Hysteretic (latch/release) per road instead of a continuous regulator \\
+Perimeter metering and phase rotation (IV-C) & meter above mean fill 0.30, rotate above 0.45 & MFD-based perimeter control \cite{geroliminis2008mfd,keyvan2012gating}; gridlock mitigation by accumulation control \cite{daganzo2007gridlock} & Threshold rules on city fill; evaluated under seven events \\
+Rerouting (IV-C) & every 60\,s, 50\,\% compliance, once per 120\,s & Proactive rerouting strategies \cite{pan2013rerouting}; Braess paradox \cite{braess1968} & Partial compliance and a hold-off time against oscillation \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Estimation and learning}}\\
+Queue Kalman filter (IV-D) & scalar KF from counts and camera & Kalman filter \cite{kalman1960}; link-count KF \cite{vigos2008} & Camera instead of loops; variance $R$ grows with $z$ and heavy vehicles \\
+Queue beyond the view (IV-D) & $\hat q\ge z$ & Queue estimation beyond the detector \cite{liu2009queue} & Simple lower-bound constraint for a 60\,m camera \\
+Outlier gate (IV-D) & reject if $\nu^2/S>9$ & $\chi^2$ validation gate \cite{barshalom2001estimation} & -- \\
+Robust update (IV-D) & Huber weight on large innovations & Huber M-estimation \cite{huber1964} & -- \\
+Frozen-camera test (IV-D) & constant reading while vehicles pass & Detector-fault diagnosis from time series \cite{chen2003loop} & Applied to cameras; falls back to counts \\
+Learned camera noise (IV-E) & $\hat R=\max(0,\hat\sigma_\nu^2-q)$, steady-state $K$ & Adaptive Kalman filtering from innovations \cite{mehra1970} & Gain clipped to 0.15--0.6 \\
+Learned discharge time (IV-E) & $\tau\leftarrow0.8\tau+0.2\hat\tau$ & Exponential smoothing \cite{holt2004}; weather lengthens saturation headways \cite{agbolosu2004weather} & Online, per junction \\
+Arrival forecast (IV-E) & $A(h)=\ell h+\beta h(h+1)/2$ & Holt level-and-trend \cite{holt2004}; seasonal ARIMA as heavier alternative \cite{williams2003arima} & Lightweight forecast inside the green decision \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Operations and evaluation}}\\
+Fallback mode and officer alerts (IV-F) & fallback 300\,s; alert after 30\,s without discharge & Fault handling in practice \cite{fhwa2008timing}; disturbance recovery \cite{dhinakaran2025recovery} & Officer dispatch is our own modelling assumption; no published algorithm found for it \\
+Evaluation & SUMO, OSM, RESCO, Wilcoxon & \cite{lopez2018sumo,haklay2008osm,ault2021resco,wilcoxon1945} & Separate tuning and test seeds; seven real-time events \\
+\bottomrule
+\end{longtable}
+\end{landscape}
+
+\section{Literature algorithms simulated against ICTM-Tetris}
+To check the survey against results, three algorithms from the references were implemented on the same MATLAB plant, sensors and 3\,s amber as ICTM-Tetris (code: \texttt{baselines/bl\_ctrl\_sotl.m}, \texttt{bl\_ctrl\_cyclemp.m}, \texttt{bl\_ctrl\_capbp.m}; runner \texttt{run\_literature\_baselines.m}). The one free parameter of each was swept on the tuning seeds 101--105 and the best value kept.
+\begin{itemize}
+\item \textbf{SOTL} (Gershenson \cite{gershenson2005sotl}, sotl-platoon): red approaches accumulate vehicles$\times$seconds; after a 10\,s minimum the largest counter above $\theta$ takes the green unless a short platoon is crossing. $\theta$ swept 10 to $10^9$, best 1500\,veh$\cdot$s.
+\item \textbf{Cycle-based Max-Pressure} (Le \textit{et al.} \cite{le2015decentralized}, Anderson \textit{et al.} \cite{anderson2018cycle}): fixed phase order, greens split in proportion to pressure at the start of each cycle. Cycle swept 40--120\,s, best 60\,s.
+\item \textbf{Capacity-aware back-pressure} (Gregoire \textit{et al.} \cite{gregoire2015capacity}): pressure from normalised queues of finite roads, all-red hold when no pressure is positive. Slot swept 5/10/15\,s, best 15\,s.
+\end{itemize}
+Mean delay over T1--T14 (s/veh), tuning seeds 101--105 / unseen seeds 201--210:
+SITRA MPC 43.11 / 42.19; Webster 46.75 / 45.47; actuated 32.27 / 30.93; Max-Pressure 43.96 / 40.97; SOTL 31.99 / 31.60; cycle-based Max-Pressure 50.27 / 48.32; capacity-aware back-pressure 51.57 / 49.48; \textbf{ICTM-Tetris 26.82 / 26.21}.
+ICTM-Tetris is lowest in all 14 scenarios on both seed sets. With its earlier setting (g$_{\max}=40$\,s, low mark 0.5\,veh, mean 27.66 / 26.88) SOTL was better in T8 and T11 (tuning) and T3 (unseen). The two values were then re-tuned on the tuning seeds only (50\,s, 0.25\,veh); actuated control received the same 50\,s maximum green, and the gain held on the unseen seeds. No controller was dropped from the comparison. SOTL is the strongest literature controller but fails on the stuck sensor (T12: 54.19\,s/veh), since it has no fault test.
 
 \section{Research gaps and how the paper addresses them}
 \label{sec:gaps}
 \begin{description}
 \item[G1 Mixed traffic.] Max-Pressure and its extensions count every vehicle as one unit (A1). \emph{Addressed by} vehicle-class block weights (Sec.~IV-A).
 \item[G2 Short-range sensing.] Network controllers assume measured queues (A4), while Indian cities install cameras that see about 60\,m. \emph{Addressed by} the robust estimator with learned camera noise (Sec.~IV-D, IV-E); lane-queue error 7.7\,$\to$\,6.2\,W (peak) and 12.5\,$\to$\,7.4\,W (oversaturated) in SUMO.
-\item[G3 Spill-back with finite storage.] Point-queue models ignore road storage (A2); capacity-aware back-pressure \cite{gregoire2013capacity} is the closest prior fix. \emph{Addressed by} exit-fill damping, hysteretic relay and perimeter metering (Sec.~IV-A, IV-C), evaluated under seven real-time events.
+\item[G3 Spill-back with finite storage.] Point-queue models ignore road storage (A2); capacity-aware back-pressure \cite{gregoire2015capacity} is the closest prior fix. \emph{Addressed by} exit-fill damping, hysteretic relay and perimeter metering (Sec.~IV-A, IV-C), evaluated under seven real-time events.
 \item[G4 Hardware realisation.] Circuit analogies \cite{tolmachev2019circuits,moyalan2025evacuation} stop at the model. \emph{Addressed by} verification from the fluid model to MOSFET switching, dead time, ESR and thermal stages and the cabinet power path (Sec.~III, VI-A).
 \item[G5 Training and interpretability.] Learning controllers \cite{wei2018intellilight,wei2019presslight,wei2019colight,chen2020mplight} need training and are hard to audit. \emph{Addressed by} a training-free controller with explicit thresholds, tested out of sample on RESCO \cite{ault2021resco}.
 \item[Open.] Field data and a pilot deployment remain future work; the paper states this as a limitation.
