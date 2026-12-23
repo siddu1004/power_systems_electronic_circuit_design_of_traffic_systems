@@ -9,9 +9,9 @@ axs[0].plot([], [], "k:", label="fluid-model queue"); axs[0].legend(ncol=3, loc=
 axs[0].set_title("(a) Capacitor voltage and queue"); axs[0].set_ylabel("V  (= veh)"); axs[1].set_title("(b) Net capacitor current"); axs[1].set_ylabel("A  (= veh/s)")
 d = np.abs(PB.Vcap - PB.queue).max(1); axs[2].plot(PB.time, d * 1e15, color="#b22"); axs[2].set_title("(c) Largest voltage error" + (": exactly zero" if d.max() == 0 else "")); axs[2].set_ylabel("10⁻¹⁵ V"); axs[2].set_xlabel("Time (s)"); axs[2].set_xlim(0, 600)
 save(fig, S, "switched_circuit_reproduces_the_traffic_model_voltage_current_and_error")
-bad = PD.SITRA; good = mat(f"{ROOT}/Results/S5_physical/S5_physical_results.mat")["PhysCtrl"].SITRA
+PV = f"{ROOT}/Results/PartD_Integrated_Validation/SITRA_Integrated"; bad = mat(PV + "_FAULTY_constant_phase.mat")["individualResult"]; good = mat(PV + ".mat")["individualResult"]
 fig, axs = plt.subplots(1, 2, figsize=(W, 3.0), gridspec_kw=dict(wspace=.25))
-for a, t_, q_, ti in zip(axs, (bad.time, good.t), (bad.queue, good.qRef), ("(a) Faulty run: stuck on B1", "(b) Correct run")):
+for a, t_, q_, ti in zip(axs, (bad.time, good.time), (bad.queue, good.queue), ("(a) First run: stuck on B1", "(b) Repeated run, corrected")):
     for k in range(3): a.plot(t_, q_[:, k], color=BC[k], label=BN[k])
     a.set_title(ti); a.set_xlabel("Time (s)"); a.set_ylabel("Queue (veh)"); a.set_xlim(0, 600)
 legend_top(fig, *axs[0].get_legend_handles_labels(), 3, .97); save(fig, S, "the_fault_we_found_in_the_simulink_copy_of_sitra_that_never_served_B2_and_B3")

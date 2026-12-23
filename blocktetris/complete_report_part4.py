@@ -88,7 +88,7 @@ Table 11.1: Project objectives achievement matrix. Source: `Results/baselines/`,
 
 {md_table(["#", "Objective", "Acceptance Gate", "Committed Evidence", "Status"],
           [["1", "Pure Simscape physical circuit", "0 code blocks, $<1$ mV tracking err", "40/40 runs 1.30–8.20 µV (`SITRA_S5_Physical.slx`)", "Achieved"],
-           ["2", "5-controller Simulink Part D", "0 gate viol., err $<10^{{-8}}$", "4 of 5 valid, SITRA MPC to be rerun (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`)", "Partly"],
+           ["2", "5-controller Simulink Part D", "0 gate viol., err $<10^{{-8}}$", "All 5 pass (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`)", "Achieved"],
            ["3", "5 µs dead-time & 24 V power path", "0 overlap viol.; bus $24\\ \\mathrm{{V}}\\pm 10\\%$", "0 overlaps; DC-link 47.07 V; bus 23.99 V `[22.25, 25.94]` V", "Achieved"],
            ["4", "Stage S6/S7 parasitic & thermal", "Comp ESR $<1$ mV; $T_j < 150\\ ^\\circ\\mathrm{{C}}$", "Comp ESR $4.44\\times 10^{{-13}}$ mV; $T_j = 40.90\\ ^\\circ\\mathrm{{C}}$", "Achieved"],
            ["5", "Native MATLAB ICTM-Tetris v14", "Beat all 4 baselines ($p < 0.05$)", f"14/14 wins (27.66 s mean); {ic_vs_act['pct']:+.1f}% vs Actuated, {ic_vs_sit['pct']:+.1f}% vs SITRA", "Achieved"],

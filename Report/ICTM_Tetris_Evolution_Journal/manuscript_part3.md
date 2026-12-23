@@ -241,7 +241,7 @@ FIG fout stage_14 final_outputs :: Final outputs on unseen seeds. (a) The fourte
 | Map travel time doubled the delay on a closed road | Kept it only as a flag | The 60 m camera estimator |
 | The lead in our own twin was not real | Moved to SUMO | A lead of 13 to 16 % that we can defend |
 | v8 and v9 made things worse | Rejected them | v12 and v13 |
-| A Simulink check passed a wrong run | Looked at the queues, not only at the check | A better check |
+| A Simulink check passed a wrong run | Repeated the run and added two checks | The corrected run |
 
 : What went wrong, what we did about it and what it gave us.
 

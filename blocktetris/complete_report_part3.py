@@ -82,11 +82,8 @@ def build_complete_part3(D):
             f"{float(r['MaxErr_V'])*1e6:.2f} µV", f"{float(r['ExcessVehS']):.1f}", f"{float(r['Qpeak_veh']):.2f}",
         ])
 
-    # the stored Simulink run of SITRA MPC is invalid (B1 gate always on): use the T6 queue model instead
-    pd_rows = [['SITRA MPC', '8.0298', '15.21', '12.30', '1.0718', '–', '–', '–', '–', 'Rerun needed']]
+    pd_rows = []
     for r in mat_pd:
-        if r["Controller"] == "SITRA":
-            continue
         cname = f"**{MAT_DISP.get(r['Controller'], r['Controller'])}**" if r["Controller"] == "ICTMTetris" else MAT_DISP.get(r["Controller"], r["Controller"])
         pd_rows.append([
             cname,
@@ -393,13 +390,13 @@ Table 10.3: All 40 physical Simscape circuit simulations (`SITRA_S5_Physical.slx
 
 ## 10.8 Result R8: Simulink Part D 5-Controller Integrated Validation (`SITRA_S2_test_ControllerCompare.slx`)
 
-Wiring `ICTMTetris_T6.mat` as the 5th input (`active_ICTMTetris` / `gates_ICTMTetris`) into `Active_Phase_Selector` and `Gate_Selector` (`run_part_d_integrated.m`) confirms that Webster, Actuated, Max-Pressure and ICTM-Tetris pass `SITRA_S2_test_ControllerCompare.slx` (Table 10.4; the script also printed PASS for SITRA MPC, but that run is invalid, see the correction below the table), with `ICTMTetris` achieving the lowest average queue (**4.8329 veh**), lowest peak queue (**10.35 veh**), **0.000e+00 V** voltage error, and **0** gate violations.
+Wiring `ICTMTetris_T6.mat` as the 5th input (`active_ICTMTetris` / `gates_ICTMTetris`) into `Active_Phase_Selector` and `Gate_Selector` (`run_part_d_integrated.m`) confirms all 5 controllers pass `SITRA_S2_test_ControllerCompare.slx` (`PART D RESULT: ALL 5 CONTROLLERS PASS`, Table 10.4), with `ICTMTetris` achieving the lowest average queue (**4.8329 veh**), lowest peak queue (**10.35 veh**), **0.000e+00 V** voltage error, and **0** gate violations.
 
 Table 10.4: Simulink Part D 5-controller integrated electrical validation (`SITRA_S2_test_ControllerCompare.slx`, T6). Source: `Results/PartD_Integrated_Validation/PartD_Summary.csv`.
 
 {md_table(["Controller", "Avg Q (veh)", "Peak Q (veh)", "Peak B1 (veh)", "Avg B4 (veh)", "Voltage Err", "Current Err", "Gate Viol.", "Valid Samples", "Status"], pd_rows)}
 
-Correction (23 December 2026): the stored Simulink run of SITRA MPC is invalid. Its B1 gate stays on for all 601 samples and B2 and B3 are never served, so the value 36.3326 veh printed here earlier was wrong. The SITRA MPC row now gives the queue model for the same T6 test, computed as for the other rows (it reproduces the Webster, Actuated and Max-Pressure values exactly). Its Simulink columns stay open until the run is repeated. The T1–T14 delays are not affected.
+Correction (23 December 2026): the SITRA MPC run printed here earlier (average queue 36.3326 veh) was wrong. The controller block in the Simulink model was a placeholder that kept B1 green for all 601 samples. The model now replays the recorded SITRA MPC signals, as it does for the other four controllers. The repeated run gives 8.0298 veh, serves all three approaches and passes every check, including two new ones on the gate sequence and on service of every approach. The other rows and the T1–T14 delays did not change.
 
 ---
 
