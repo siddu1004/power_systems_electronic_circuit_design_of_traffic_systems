@@ -9,7 +9,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.path.dirname(os.path.dirname(H)); os.chdir(H)
-NAME = "ICTM_Tetris_Evolution_Journal_DRAFT"; BUILD = sys.argv[1]; os.makedirs(f"{BUILD}/img", exist_ok=True)
+NAME = "ICTM_Tetris_Evolution_Journal_FINAL"; BUILD = sys.argv[1]; os.makedirs(f"{BUILD}/img", exist_ok=True)
 TITLE = "From SITRA Junction to ICTM-Tetris: Fourteen Tests, Fourteen Versions and One Circuit"
 SUB = "How a capacitor model of a Coimbatore junction became a city traffic controller"
 txt = "\n".join(open(f).read() for f in sorted(glob.glob("manuscript_part*.md")))
@@ -133,14 +133,14 @@ def finish(pages):
         p = first.insert_paragraph_before(""); r = p.add_run(t); r.font.size = Pt(z); r.bold = b; p.alignment = al; p.paragraph_format.space_after = Pt(sp)
         if c: r.font.color.rgb = c
         return p
-    before("DRAFT FOR APPROVAL", 11, True, RGBColor(0xB0, 0x20, 0x20), sp=30).paragraph_format.space_before = Pt(20); before(TITLE, 23, True, BLUE, sp=8); before(SUB, 14, sp=16)
+    before(TITLE, 23, True, BLUE, sp=8).paragraph_format.space_before = Pt(40); before(SUB, 14, sp=16)
     before("Sai Siddardh, Sreedev, Lekshmi, Dr. S. Sampath Kumar", 12, sp=2); before("Department of Electrical and Electronics Engineering", 12, sp=2); before("Amrita Vishwa Vidyapeetham, Coimbatore, India", 12, sp=18)
     before("Contents", 14, True, BLUE, 0, 4)
     for l, h in heads:
         if l == 2: continue
         p = before(h, 11, al=0, sp=2); p.paragraph_format.tab_stops.add_tab_stop(Inches(6.65), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS); p.add_run("\t" + str(pages.get(h, ""))).font.size = Pt(11)
     first.paragraph_format.page_break_before = True
-    fp = s.footer.paragraphs[0]; fp.alignment = 1; r = fp.add_run("ICTM-Tetris evolution paper, draft for approval   |   "); fld(fp, "PAGE")
+    fp = s.footer.paragraphs[0]; fp.alignment = 1; r = fp.add_run("ICTM-Tetris evolution paper   |   "); fld(fp, "PAGE")
     for r in fp.runs: r.font.size = Pt(9)
     d.core_properties.title = TITLE; d.core_properties.author = "Sai Siddardh, Sreedev, Lekshmi, Dr. S. Sampath Kumar"
     d.save(f"{BUILD}/{NAME}.docx"); subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", BUILD, f"{BUILD}/{NAME}.docx"], check=True, stdout=subprocess.DEVNULL)
