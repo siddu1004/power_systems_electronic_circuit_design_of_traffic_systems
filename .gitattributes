@@ -167,3 +167,6 @@ Report/IEEE_Conference_Paper/** -filter -diff -merge binary
 Report/IEEE_Conference_Paper/*.tex -binary diff merge text
 Report/IEEE_Conference_Paper/*.bib -binary diff merge text
 Report/IEEE_Conference_Paper/*.md -binary diff merge text
+Report/ICTM_Tetris_Evolution_Journal/** -filter -diff -merge binary
+Report/ICTM_Tetris_Evolution_Journal/*.md -binary diff merge text
+Report/ICTM_Tetris_Evolution_Journal/tools/** -binary diff merge text
