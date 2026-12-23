@@ -1,3 +1,35 @@
+# The shift. From SITRA MPC to ICTM-Tetris
+
+**Where we stood.** At the end of Stage 6 we had a good circuit, fourteen fair tests and a controller that lost. We had two choices: keep tuning SITRA MPC, or keep the circuit and replace the way it decides. We chose the second.
+
+**Why tuning was not enough.** The weakness was in the design, not in the numbers. SITRA MPC divides a fixed 54 s of green in a 63 s cycle, so an empty road still gets its 12 s in the plan. It believes every camera reading. And it was made for one junction with equal vehicles, while Indian roads mix two-wheelers, autos, cars and buses, and one full road blocks the next junction.
+
+**The new question.** SITRA MPC asks "how do I divide this cycle?". Tetris asks "which piece fits best right now?". {F:shw} shows what changed. The circuit did not change: a queue is still a capacitor voltage and a green is still a closed switch. This is why every old test could judge the new controller. The name follows the aim: ICTM means Intra-City Traffic Management, and Tetris is its core.
+
+FIG shw stage_06b what_changed :: What changed and what stayed when we moved from SITRA MPC to ICTM-Tetris.
+
+**Where the shift led.** {F:shs} runs both controllers through our very first surge. SITRA MPC holds long greens while the other roads wait. The final ICTM-Tetris uses short greens in quiet times and longer ones in the surge, and the mean queue on the three approaches falls from 7.0 to 4.2 vehicles.
+
+FIG shs stage_06b the_same_surge :: The same surge (T6) under SITRA MPC and under the final ICTM-Tetris: queue on the three approaches, and the greens of each controller. Shaded: the surge.
+
+{F:shd} shows the gain in each test: 19 % with a noisy camera, where SITRA MPC was already good, and up to 47 % at high demand. {F:shc} shows that the gain holds outside our own bench, at 24 to 37 % in SUMO.
+
+FIG shd stage_06b delay_of :: Mean delay of SITRA MPC and of the final ICTM-Tetris in all fourteen tests on unseen seeds, with the reduction.
+
+FIG shc stage_06b sitra_mpc_against :: SITRA MPC against ICTM-Tetris from one junction to the whole city. The bench uses the final version on unseen seeds; the SUMO networks use v13 with police officers, also on unseen seeds.
+
+| What we compare | SITRA MPC | Final ICTM-Tetris |
+|---|---|---|
+| Mean delay, tuning seeds | 43.1 s | 26.8 s |
+| Mean delay, unseen seeds | 42.2 s | 26.2 s |
+| Tests won against the seven other controllers | 0 of 14 | 14 of 14 |
+| Peak stored energy in T6 | 77 J | 27 J |
+| Gate switching events in T6 | 91 | 96 |
+
+: Where we started and where we ended.
+
+These numbers are the end of the road. The way there was not straight: the first Tetris was far worse than what it replaced. The next stages tell that story version by version.
+
 # Stage 7. Tetris v1 to v3: a new idea, a gridlock and a repair
 
 **What we wanted.** A controller without a fixed cycle, made for Indian mixed traffic.

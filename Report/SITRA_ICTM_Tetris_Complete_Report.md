@@ -13,7 +13,7 @@ date: December 2026
 
 ## Highlights
 
-- **Pure Simscape Physical Isomorphism (40 Runs + 5-Controller Simulink Part D):** `SITRA_S5_Physical.slx` realizes the 4-capacitor traffic network and 230 V AC $\to$ 47.07 V DC-link $\to$ 23.99 V buck power stage using zero behavioral code blocks; all 40 physical runs track discrete queue references within **1.30–8.20 µV** (`0.0 s` clearance discrepancy), and all 5 controllers (`SITRA`, `Webster`, `Actuated`, `MaxPressure`, `ICTMTetris`) pass `SITRA_S2_test_ControllerCompare.slx` with **0.000e+00 V** voltage error and **0** gate violations.
+- **Pure Simscape Physical Isomorphism (40 Runs + 5-Controller Simulink Part D):** `SITRA_S5_Physical.slx` realizes the 4-capacitor traffic network and 230 V AC $\to$ 47.07 V DC-link $\to$ 23.99 V buck power stage using zero behavioral code blocks; all 40 physical runs track discrete queue references within **1.30–8.20 µV** (`0.0 s` clearance discrepancy), and 4 of 5 controllers (`Webster`, `Actuated`, `MaxPressure`, `ICTMTetris`; the stored `SITRA` run is invalid, see Section 10.8) pass `SITRA_S2_test_ControllerCompare.slx` with **0.000e+00 V** voltage error and **0** gate violations.
 - **Native MATLAB ICTM-Tetris v14 Wins 14/14 Scenarios:** Across T1–T14 (`baseline_comparison.csv`), `ICTMTetris` v14 achieves a **27.66 s** mean delay (best in **14 of 14** scenarios), beating Actuated (**32.31 s**, **-14.3%**, 63/65 wins, $p_w=8.75e-12$), SITRA MPC (**43.11 s**, **-35.6%**, $p_w=2.77e-12$), Max-Pressure (**43.96 s**, **-37.4%**), and Webster (**46.75 s**, **-39.8%**), while cutting T6 peak stored capacitive energy to **24.62 J** (10.3$\times$ below Webster's 253.10 J).
 - **SUMO Peelamedu Corridor (31 Signals) & Full Coimbatore City (333 Signals):** On realistic OpenStreetMap SUMO networks with 7-event stress suites, ICTM-Tetris reduces corridor delay by **−13.1%** vs Max-Pressure and **−15.7%** vs Actuated at demand 0.07 (**423.2 s** vs 486.9 s / 501.8 s, 19/21 wins, $p<0.001$), **−10.8%** / **−10.6%** at demand 0.10 (**784.7 s** vs 880.1 s / 877.5 s, 21/21 wins), and **−32.1%** vs Actuated (**−50.1%** vs Max-Pressure) across the full 333-signal city (**283.3 s** vs 417.3 s / 567.4 s, best in 7/7 events).
 - **Out-of-Sample RESCO 8-Map Generalization:** Without per-map re-tuning, ICTM-Tetris ranks 1st on 4 of 8 standard RESCO scenarios (Cologne Corridor 25.9 s, Ingolstadt Single 15.2 s, 4x4 Grid 24.8 s, 4x4 Avenues 706.9 s) and ties 1st on Cologne Region (25.8 s).
@@ -78,7 +78,7 @@ Five research questions govern this unified investigation:
 
 These questions map to six quantitative hypotheses (**H1–H6**):
 
-1. **H1:** All 40 physical Simscape runs (`SITRA_S5_Physical.slx`) satisfy $|v_C - q_{ref}| < 1\ \mathrm{mV}$ and $|t_{clear,circ} - t_{clear,mod}| \le 1\ \mathrm{s}$, and all 5 Simulink Part D runs (`SITRA_S2_test_ControllerCompare.slx`) pass with zero gate violations.
+1. **H1:** All 40 physical Simscape runs (`SITRA_S5_Physical.slx`) satisfy $|v_C - q_{ref}| < 1\ \mathrm{mV}$ and $|t_{clear,circ} - t_{clear,mod}| \le 1\ \mathrm{s}$, and all 5 Simulink Part D runs (`SITRA_S2_test_ControllerCompare.slx`) pass with zero gate violations (met by 4 of 5; the stored SITRA MPC run is invalid, see Section 10.8).
 2. **H2:** KCL conservation residuals remain $\le 10^{-9}\ \mathrm{A}$ across all 70 MATLAB scenario–controller runs, with zero 5 µs dead-time overlap violations and 24 V $\pm 10\%$ buck bus regulation.
 3. **H3:** Native MATLAB ICTM-Tetris v14 achieves statistically significant delay reductions ($p < 0.05$, paired $t$-test and Wilcoxon signed-rank test across 65 stochastic runs) against all four baselines.
 4. **H4:** Under T12, T13, and T14 fault injections, ICTM-Tetris achieves lower average delay than both Actuated control and SITRA MPC.
@@ -636,17 +636,19 @@ Table 10.3: All 40 physical Simscape circuit simulations (`SITRA_S5_Physical.slx
 
 ## 10.8 Result R8: Simulink Part D 5-Controller Integrated Validation (`SITRA_S2_test_ControllerCompare.slx`)
 
-Wiring `ICTMTetris_T6.mat` as the 5th input (`active_ICTMTetris` / `gates_ICTMTetris`) into `Active_Phase_Selector` and `Gate_Selector` (`run_part_d_integrated.m`) confirms all 5 controllers pass `SITRA_S2_test_ControllerCompare.slx` (`PART D RESULT: ALL 5 CONTROLLERS PASS`, Table 10.4), with `ICTMTetris` achieving the lowest average queue (**4.8329 veh**), lowest peak queue (**10.35 veh**), **0.000e+00 V** voltage error, and **0** gate violations.
+Wiring `ICTMTetris_T6.mat` as the 5th input (`active_ICTMTetris` / `gates_ICTMTetris`) into `Active_Phase_Selector` and `Gate_Selector` (`run_part_d_integrated.m`) confirms that Webster, Actuated, Max-Pressure and ICTM-Tetris pass `SITRA_S2_test_ControllerCompare.slx` (Table 10.4; the script also printed PASS for SITRA MPC, but that run is invalid, see the correction below the table), with `ICTMTetris` achieving the lowest average queue (**4.8329 veh**), lowest peak queue (**10.35 veh**), **0.000e+00 V** voltage error, and **0** gate violations.
 
 Table 10.4: Simulink Part D 5-controller integrated electrical validation (`SITRA_S2_test_ControllerCompare.slx`, T6). Source: `Results/PartD_Integrated_Validation/PartD_Summary.csv`.
 
 | Controller | Avg Q (veh) | Peak Q (veh) | Peak B1 (veh) | Avg B4 (veh) | Voltage Err | Current Err | Gate Viol. | Valid Samples | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SITRA MPC | 36.3326 | 72.20 | 42.00 | 0.1662 | 0.000e+00 | 1.499e-15 | 0 | 601/601 | PASS |
+| SITRA MPC | 8.0298 | 15.21 | 12.30 | 1.0718 | – | – | – | – | Rerun needed |
 | Webster | 10.9250 | 24.54 | 22.45 | 0.9507 | 0.000e+00 | 1.416e-15 | 0 | 601/601 | PASS |
 | Actuated | 6.0367 | 14.16 | 12.00 | 1.0984 | 0.000e+00 | 7.216e-16 | 0 | 601/601 | PASS |
 | Max-Pressure | 6.4188 | 11.66 | 7.70 | 0.6738 | 0.000e+00 | 3.886e-16 | 0 | 601/601 | PASS |
 | **ICTM-Tetris** | 4.8329 | 10.35 | 6.55 | 0.7184 | 0.000e+00 | 3.886e-16 | 0 | 601/601 | PASS |
+
+Correction (23 December 2026): the stored Simulink run of SITRA MPC is invalid. Its B1 gate stays on for all 601 samples and B2 and B3 are never served, so the value 36.3326 veh printed here earlier was wrong. The SITRA MPC row now gives the queue model for the same T6 test, computed as for the other rows (it reproduces the Webster, Actuated and Max-Pressure values exactly). Its Simulink columns stay open until the run is repeated. The T1–T14 delays are not affected.
 
 ---
 
@@ -978,7 +980,7 @@ Table 11.1: Project objectives achievement matrix. Source: `Results/baselines/`,
 | # | Objective | Acceptance Gate | Committed Evidence | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Pure Simscape physical circuit | 0 code blocks, $<1$ mV tracking err | 40/40 runs 1.30–8.20 µV (`SITRA_S5_Physical.slx`) | Achieved |
-| 2 | 5-controller Simulink Part D | 0 gate viol., err $<10^{{-8}}$ | All 5 pass (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`) | Achieved |
+| 2 | 5-controller Simulink Part D | 0 gate viol., err $<10^{{-8}}$ | 4 of 5 valid, SITRA MPC to be rerun (`ICTMTetris` avg Q `4.8329 veh`, err `0.000e+00 V`) | Partly |
 | 3 | 5 µs dead-time & 24 V power path | 0 overlap viol.; bus $24\ \mathrm{{V}}\pm 10\%$ | 0 overlaps; DC-link 47.07 V; bus 23.99 V `[22.25, 25.94]` V | Achieved |
 | 4 | Stage S6/S7 parasitic & thermal | Comp ESR $<1$ mV; $T_j < 150\ ^\circ\mathrm{{C}}$ | Comp ESR $4.44\times 10^{{-13}}$ mV; $T_j = 40.90\ ^\circ\mathrm{{C}}$ | Achieved |
 | 5 | Native MATLAB ICTM-Tetris v14 | Beat all 4 baselines ($p < 0.05$) | 14/14 wins (27.66 s mean); -14.3% vs Actuated, -35.6% vs SITRA | Achieved |

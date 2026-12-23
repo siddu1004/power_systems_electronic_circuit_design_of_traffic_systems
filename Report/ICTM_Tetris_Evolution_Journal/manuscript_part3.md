@@ -30,6 +30,38 @@ FIG fabl stage_11 what_each :: What each part of the final controller is worth o
 
 **What we learned.** Progress near the end is slow: fourteen versions of work brought the last two seconds.
 
+# All versions side by side
+
+Stages 7 to 11 told the story one version at a time. This chapter puts all of them together. The versions were judged on different test beds, so a delay may be compared only inside one panel of {F:vall}, not between panels.
+
+FIG vall stage_11b every_version :: Every version on the test bed where it was judged. Grey: the yardstick. Red: a version that failed or lost there. The twin results in (d) flatter Tetris, as Stage 10 explains.
+
+| Version | What was new | Result where it was judged | Verdict |
+|---|---|---|---|
+| v1 | Vehicles as blocks, greens as pieces | 640 s against 205 s for a fixed signal | Failed: gridlock |
+| v2 | Eleven repairs | 110 s on the same day; collapses at 2.3 times demand | Kept, then replaced |
+| v3 | Decides by discharge current, fewer changes | 379 s against 718 s for v2 at overload | Kept: still the core today |
+| v4 | Kalman filter, looks three roads ahead | 33 % less delay on closed roads, no clear gain on normal days | Kept |
+| v5 | Rebuilds the queue of a blind junction | Close to or better than a fixed plan | Kept |
+| v6 | Works with real 60 m cameras | 387 s against 465 s for v5 with the same real cameras | Kept |
+| v7, v7-final | Special mode, 120 s promise, police | 219 s in the twin; only 5 to 8 % ahead in SUMO | Kept |
+| v8 | Back-pressure | Won on three seeds, lost on new ones | Rejected as default |
+| v9 | Dynamic green, rerouting | 514 s, worse than Max-Pressure (498 s) | Dynamic green rejected |
+| v10 | Self-adjusting minimum green | 500 s, level with Max-Pressure | Idea kept |
+| v11 | Everything together | 504 s | Replaced |
+| v12, v12b | v11 without dynamic green; learns the discharge | 476 and 475 s | Kept |
+| v13 | Best parts of v3 to v12 | 445 s; 433 s with blocked-lane tracing | City version of ICTM-Tetris |
+| v14 | Learns arrivals and camera noise | 27.7 s on the SITRA bench (v13: 27.9 s) | Kept |
+| Final | Longer maximum green, lower empty limit | 26.8 s; first in all fourteen tests | Final |
+
+: All versions of Tetris, with the result that decided their fate.
+
+{F:vtr} shows the versions in four tests, together with SITRA MPC. The largest step is from SITRA MPC to the v3 core. After that every version adds a little, and in a single moment the curves cross. In T11 the versions before the final one are almost equal, and v14 is even 0.1 s behind v13.
+
+FIG vtr stage_11b queue_of :: Queue on the three approaches under SITRA MPC and four Tetris versions in four tests (mean of five seeds, smoothed over 15 s). The numbers are mean delays on the tuning seeds. Shaded: the event.
+
+**What we learned.** More versions did not always mean better versions. Of the ideas we tried, back-pressure, dynamic green, travel time as a queue and placing pieces on forecast queues were all rejected by a test.
+
 # Stage 12. The fourteen tests, one by one
 
 This stage shows every test in the same way. The first figure has the queues of all eight controllers, then the branch queues and greens of ICTM-Tetris in one run. The second has the delay of all controllers and the progress of the Tetris versions. The table under each test gives the exact numbers. In every test ICTM-Tetris has the lowest mean delay; the text says where it is *not* the best in other measures.
@@ -153,6 +185,49 @@ FIG feff stage_13 electrical_effort :: Electrical effort of eight controllers in
 {F:fsen} shows that a four times larger capacitor resistance or a cabinet at 50 °C does not endanger the design.
 
 FIG fsen stage_13 sensitivity :: Sensitivity to capacitor ageing and to cabinet temperature with ICTM-Tetris.
+
+# Stage 14. What we finally developed: ICTM-Tetris
+
+**What it is.** The final ICTM-Tetris is one controller made from the parts that survived. {F:arch} shows what it does every second, from the camera to the MOSFET gate.
+
+FIG arch stage_14 how_the_final :: How the final ICTM-Tetris works every second. Blue: inputs. Green: estimate and learn. Yellow: decide. Red: safety rules. Purple: the hardware.
+
+1. **Estimate.** It counts vehicles in and out and corrects the result with the camera, using the trust of {E:gain}. A camera that repeats the same value for 8 s while vehicles move is ignored.
+2. **Learn.** It learns the arrivals ({E:holt}), the camera noise and how fast each approach really empties.
+3. **Decide.** It scores each approach by its weighted queue, its waiting time, its discharge current and the room on the exit road, and serves the best one.
+4. **Stay safe.** A vehicle waiting over 120 s is next. An exit that is 80 % full raises the alarm. A green without flow for 3 s ends, which also catches a dark lamp.
+5. **Switch.** The decision drives the MOSFET gates with 5 µs of dead time.
+
+| Setting | Final value | Came from |
+|---|---|---|
+| Minimum green | 10 s, shrinks to 7 s if wasted | v3, v10 |
+| Maximum green | 50 s, up to 75 s if the queue will clear | final, v14 |
+| Yellow | 3 s | SITRA MPC |
+| Longest wait before being next | 120 s | v7-final |
+| Exit alarm | on at 80 %, off at 60 % | v2 |
+| Frozen camera | same value for 8 s | v3 |
+| Trust in the camera | 0.15 to 0.6, learned | v14 |
+| Weight of a car | 0.4 | v1 |
+
+: The main settings of the final controller and the version that gave each of them.
+
+**The final outputs.** {F:fout} and the table below collect the results in one place.
+
+FIG fout stage_14 final_outputs :: Final outputs on unseen seeds. (a) The fourteen tests on the SITRA bench. (b) The SUMO corridor at peak demand, with and without police officers. (c) The SUMO full city. (d) The public RESCO networks, against the best rival on each; negative is better for ICTM-Tetris.
+
+| Where | ICTM-Tetris | Best rival | Against SITRA MPC |
+|---|---|---|---|
+| Fourteen tests, tuning seeds | 26.8 s | SOTL, 32.0 s | −38 % |
+| Fourteen tests, unseen seeds | 26.2 s | Actuated, 30.9 s | −38 % |
+| SUMO corridor, peak | 423 s (452 s without police) | Max-Pressure, 487 s | −37 % |
+| SUMO corridor, heavy | 785 s (807 s without police) | Actuated, 878 s | −24 % |
+| SUMO full city | 283 s | Actuated, 417 s | −37 % |
+| RESCO, eight networks | best on four | best on three, level on one | not tested |
+| Simscape circuit, 64 runs | largest error 8.7 µV | same circuit for all | same circuit |
+
+: The final outputs of ICTM-Tetris.
+
+**Read this table fairly.** The bench rows use the final version. The SUMO and RESCO rows use the city version, v13. The learning of v14 and the last change of settings were tested only on the SITRA bench, and running them in SUMO is still to be done. The complete outputs of the final version are the figures of Stages 12 and 13.
 
 # What the journey taught us
 

@@ -113,7 +113,7 @@ def finish(pages):
                     p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(2); p.paragraph_format.keep_with_next = i < len(t.rows) - 1
                     if len(t.columns) >= 6 and j: p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     for q in p.runs: q.font.size = Pt(9.5 if len(t.columns) >= 6 else 10); q.bold = True if i == 0 else q.bold
-        w0 = {8: 1.2, 6: 1.6, 4: .95, 2: 2.2 if len(t.rows) < 7 else 3.2}.get(len(t.columns))
+        w0 = {8: 1.2, 6: 1.6, 4: .95 if t.rows[0].cells[0].text == "Version" else 1.9, 2: 2.2 if len(t.rows) < 7 else 3.2}.get(len(t.columns))
         if w0:
             rest = (6.7 - w0) / (len(t.columns) - 1); t.autofit = False
             for i, g in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))): g.set(qn("w:w"), str(int(1440 * (rest if i else w0))))
@@ -134,7 +134,7 @@ def finish(pages):
         if c: r.font.color.rgb = c
         return p
     before("DRAFT FOR APPROVAL", 11, True, RGBColor(0xB0, 0x20, 0x20), sp=30).paragraph_format.space_before = Pt(20); before(TITLE, 23, True, BLUE, sp=8); before(SUB, 14, sp=16)
-    before("Group 22: Sreedev, Sai Siddardh, Vishal (names, order and guide to be confirmed)", 12, sp=2); before("Department of Electrical and Electronics Engineering", 12, sp=2); before("Amrita Vishwa Vidyapeetham, Coimbatore, India", 12, sp=18)
+    before("Sai Siddardh, Sreedev, Lekshmi, Dr. S. Sampath Kumar", 12, sp=2); before("Department of Electrical and Electronics Engineering", 12, sp=2); before("Amrita Vishwa Vidyapeetham, Coimbatore, India", 12, sp=18)
     before("Contents", 14, True, BLUE, 0, 4)
     for l, h in heads:
         if l == 2: continue
@@ -142,7 +142,7 @@ def finish(pages):
     first.paragraph_format.page_break_before = True
     fp = s.footer.paragraphs[0]; fp.alignment = 1; r = fp.add_run("ICTM-Tetris evolution paper, draft for approval   |   "); fld(fp, "PAGE")
     for r in fp.runs: r.font.size = Pt(9)
-    d.core_properties.title = TITLE; d.core_properties.author = "Group 22"
+    d.core_properties.title = TITLE; d.core_properties.author = "Sai Siddardh, Sreedev, Lekshmi, Dr. S. Sampath Kumar"
     d.save(f"{BUILD}/{NAME}.docx"); subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", BUILD, f"{BUILD}/{NAME}.docx"], check=True, stdout=subprocess.DEVNULL)
     pt = subprocess.check_output(["pdftotext", "-layout", f"{BUILD}/{NAME}.pdf", "-"], text=True).split("\f"); out = {}
     for l, h in heads:

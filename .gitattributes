@@ -170,3 +170,7 @@ Report/IEEE_Conference_Paper/*.md -binary diff merge text
 Report/ICTM_Tetris_Evolution_Journal/** -filter -diff -merge binary
 Report/ICTM_Tetris_Evolution_Journal/*.md -binary diff merge text
 Report/ICTM_Tetris_Evolution_Journal/tools/** -binary diff merge text
+Report/SITRA_ICTM_Tetris_Complete_Report.docx -filter -diff -merge binary
+Report/SITRA_ICTM_Tetris_Complete_Report.pdf -filter -diff -merge binary
+Results/ICTM_MATLAB/fig_8_1_sitra_site_map.jpeg -filter -diff -merge binary
+figures/09_report_ictm_matlab/fig_8_1_sitra_site_map.jpeg -filter -diff -merge binary
