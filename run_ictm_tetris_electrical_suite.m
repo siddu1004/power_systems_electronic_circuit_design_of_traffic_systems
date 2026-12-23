@@ -21,7 +21,7 @@ scn = bl_scenarios(p);
 s6 = scn(6);  % T6 deterministic surge (0-600 s)
 A_t6 = bl_make_arrivals(s6, p, 0);
 
-ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
+ctrls = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'SOTL', 'CycleMP', 'CapBP', 'ICTMTetris'};
 nC = numel(ctrls);
 
 avgQ       = zeros(nC, 1);

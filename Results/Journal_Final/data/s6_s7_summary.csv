@@ -1,0 +1,3 @@
+Controller,T6_Delay_s,ESR_Nom_mV,ESR_EoL_mV,CompError_V,FalseTrig_Raw,FalseTrig_Comp,Loss_Active_mW,Loss_Max_mW,Esw_uJ,Tj_Peak_40C,Delay_ns,Margin_V
+ICTMTetris,14.7620,3.2500,6.5000,4.441e-16,9,0,24.9480,24.9480,0.6600,40.9007,175.00,16.00
+SOTL,16.3361,3.2500,6.5000,4.441e-16,9,0,24.9480,24.9480,0.6600,40.9007,175.00,16.00

@@ -396,6 +396,8 @@ Table 10.4: Simulink Part D 5-controller integrated electrical validation (`SITR
 
 {md_table(["Controller", "Avg Q (veh)", "Peak Q (veh)", "Peak B1 (veh)", "Avg B4 (veh)", "Voltage Err", "Current Err", "Gate Viol.", "Valid Samples", "Status"], pd_rows)}
 
+Correction (23 December 2026): the SITRA MPC run printed here earlier (average queue 36.3326 veh) was wrong. The controller block in the Simulink model was a placeholder that kept B1 green for all 601 samples. The model now replays the recorded SITRA MPC signals, as it does for the other four controllers. The repeated run gives 8.0298 veh, serves all three approaches and passes every check, including two new ones on the gate sequence and on service of every approach. The other rows and the T1–T14 delays did not change.
+
 ---
 
 ## 10.9 Result R9: Power-Electronics Electrical-Domain Characterization (PE1–PE7)

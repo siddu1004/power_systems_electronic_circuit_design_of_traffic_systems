@@ -1,0 +1,143 @@
+{
+  "circuit": {
+    "equivalence_error_veh": 0,
+    "kcl_residual_A": 1.4988010832439613E-15,
+    "deadtime_max_simultaneous_on": 1
+  },
+  "simscape": {
+    "runs": 64,
+    "tracking_error_uV": {
+      "min": 1.2999984146944144,
+      "max": 8.699965830416545,
+      "T6_ictm": 1.4999983456442934
+    },
+    "clearance_agree_all": true
+  },
+  "power_path": {
+    "dc_link_V": 47.073447687839376,
+    "bus_mean_V": 23.98971319620977,
+    "bus_min_V": 22.252270959330961,
+    "bus_max_V": 25.936179472599274,
+    "dual_conduction_samples": 0
+  },
+  "power_electronics_T6": {
+    "SITRA": {
+      "peak_sumVc_V": 14.79,
+      "mean_sumVc_V": 6.958,
+      "peak_energy_J": 77.282,
+      "switch_events": 91,
+      "conduction_loss_J": 0.81103,
+      "mean_queue_veh": 6.9579866888519151,
+      "mean_queue_simulink_5ctrl_veh": 36.332612312812145,
+      "valid_samples": 601
+    },
+    "Webster": {
+      "peak_sumVc_V": 24.12,
+      "mean_sumVc_V": 9.974,
+      "peak_energy_J": 253.102,
+      "switch_events": 66,
+      "conduction_loss_J": 0.82034,
+      "mean_queue_veh": 9.9742762063228216,
+      "mean_queue_simulink_5ctrl_veh": 10.924991680532472,
+      "valid_samples": 601
+    },
+    "Actuated": {
+      "peak_sumVc_V": 13.74,
+      "mean_sumVc_V": 4.938,
+      "peak_energy_J": 73.206,
+      "switch_events": 76,
+      "conduction_loss_J": 0.79168,
+      "mean_queue_veh": 4.9383028286189727,
+      "mean_queue_simulink_5ctrl_veh": 6.0367221297836942,
+      "valid_samples": 601
+    },
+    "MaxPressure": {
+      "peak_sumVc_V": 11.24,
+      "mean_sumVc_V": 5.745,
+      "peak_energy_J": 31.93,
+      "switch_events": 88,
+      "conduction_loss_J": 0.79775,
+      "mean_queue_veh": 5.7450249584026505,
+      "mean_queue_simulink_5ctrl_veh": 6.418785357737093,
+      "valid_samples": 601
+    },
+    "SOTL": {
+      "peak_sumVc_V": 11.69,
+      "mean_sumVc_V": 4.681,
+      "peak_energy_J": 49.97,
+      "switch_events": 82,
+      "conduction_loss_J": 0.81547,
+      "mean_queue_veh": 4.6812146422628969,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "CycleMP": {
+      "peak_sumVc_V": 12.88,
+      "mean_sumVc_V": 6.241,
+      "peak_energy_J": 59.486,
+      "switch_events": 57,
+      "conduction_loss_J": 0.75729,
+      "mean_queue_veh": 6.2414475873543971,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "CapBP": {
+      "peak_sumVc_V": 31.41,
+      "mean_sumVc_V": 13.236,
+      "peak_energy_J": 165.821,
+      "switch_events": 58,
+      "conduction_loss_J": 0.76998,
+      "mean_queue_veh": 13.235990016638983,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "ICTMTetris": {
+      "peak_sumVc_V": 10.13,
+      "mean_sumVc_V": 4.23,
+      "peak_energy_J": 26.624,
+      "switch_events": 96,
+      "conduction_loss_J": 0.81117,
+      "mean_queue_veh": 4.23014975041597,
+      "mean_queue_simulink_5ctrl_veh": 4.9526123128119766,
+      "valid_samples": 601
+    }
+  },
+  "s6_s7": {
+    "ICTMTetris": {
+      "esr_drop_mV": [
+        3.2500000000000004,
+        6.5000000000000009
+      ],
+      "comp_error_V": 4.4408920985006262E-16,
+      "false_triggers": [
+        9,
+        0
+      ],
+      "loss_mW": 24.947997933993925,
+      "loss_active_mean_mW": 24.947997933993875,
+      "Esw_uJ": 0.65999999999999992,
+      "Tj_peak_C": 40.900666045417182,
+      "delay_ns": 175,
+      "margin_V": 16,
+      "t6_delay_s": 14.762048542561933
+    },
+    "SOTL": {
+      "esr_drop_mV": [
+        3.2500000000000004,
+        6.5000000000000009
+      ],
+      "comp_error_V": 4.4408920985006262E-16,
+      "false_triggers": [
+        9,
+        0
+      ],
+      "loss_mW": 24.947997933993925,
+      "loss_active_mean_mW": 24.947997933993861,
+      "Esw_uJ": 0.65999999999999992,
+      "Tj_peak_C": 40.900666045417182,
+      "delay_ns": 175,
+      "margin_V": 16,
+      "t6_delay_s": 16.336139821159094
+    }
+  }
+}

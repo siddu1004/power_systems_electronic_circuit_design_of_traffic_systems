@@ -19,6 +19,9 @@ switch lower(ctrlName)
     case 'maxpressure', f = @bl_ctrl_maxpressure;
     case {'ictmtetris','ictm-tetris','ictm_tetris'}, f = @bl_ctrl_ictm_tetris;
     case {'ictmcore'}, f = @bl_ctrl_ictm_core;
+    case 'sotl',        f = @bl_ctrl_sotl;      % Gershenson 2005
+    case 'cyclemp',     f = @bl_ctrl_cyclemp;   % Le 2015 / Anderson 2018
+    case 'capbp',       f = @bl_ctrl_capbp;     % Gregoire 2015
     otherwise, error('bl_simulate: unknown controller "%s"', ctrlName);
 end
 

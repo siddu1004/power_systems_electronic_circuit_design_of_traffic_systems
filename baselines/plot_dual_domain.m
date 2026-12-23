@@ -27,7 +27,7 @@ allScn = bl_scenarios(p);
 
 try set(groot, 'defaultFigureTheme', 'light'); catch; end
 targetScns = {'T6', 'T9'};
-controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'ICTMTetris'};
+controllers = {'SITRA', 'Webster', 'Actuated', 'MaxPressure', 'SOTL', 'CycleMP', 'CapBP', 'ICTMTetris'};
 
 for sIdx = 1:numel(targetScns)
     sId = targetScns{sIdx};
@@ -104,5 +104,5 @@ for sIdx = 1:numel(targetScns)
         fprintf('Saved dual-domain figure: %s\n', fileName);
     end
 end
-fprintf('All 8 dual-domain figures saved successfully.\n');
+fprintf('All %d dual-domain figures saved successfully.\n', numel(targetScns) * numel(controllers));
 end
