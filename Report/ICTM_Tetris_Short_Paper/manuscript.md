@@ -12,7 +12,9 @@ The aim of this work is a controller for one real junction that keeps delay low 
 
 FIG flow flow_approach 6.7 :: Method of approach. Each version of ICTM-Tetris goes back to the same fourteen tests.
 
-# 2. System considered
+# 2. System Considered
+
+## 2.1 The junction
 
 The first box of {F:flow} is the junction itself. SITRA Junction ({F:map}) lies on Avinashi Road, where the Kalapatti side road and the airport road join the main road. We model the surface signal, not the flyover above it.
 
@@ -20,9 +22,9 @@ The three approaches in {F:map} share one signal and one exit, so only one of th
 
 FIG map map_sitra 5.0 :: SITRA Junction, redrawn from OpenStreetMap [@haklay2008osm]. Three approaches (B1 Hope College, B2 Kalapatti, B3 Airport Road) share one exit, B4 towards Goldwins.
 
-# 3. Mathematical model
+## 2.2 Mathematical model
 
-To treat this junction as electrical engineers, we translate each traffic quantity into a circuit quantity, as in the table below. Circuit models of road traffic exist [@tolmachev2019circuits]; here the same circuit is also used to judge the controllers.
+To treat this junction as electrical engineers, we translate each traffic quantity into a circuit quantity, as in {T:lang}. Circuit models of road traffic exist [@tolmachev2019circuits]; here the same circuit is also used to judge the controllers.
 
 | Traffic | Circuit | Scale |
 |---|---|---|
@@ -31,7 +33,7 @@ To treat this junction as electrical engineers, we translate each traffic quanti
 | Green signal | Closed switch (MOSFET) | gate = 1 |
 | Yellow | Dead time | all gates = 0 for 3 s |
 
-: The same junction in the two languages.
+TAB lang :: The same junction in the two languages.
 
 With this table, the queue of approach $i$ follows Kirchhoff's current law, {E:kcl}. The exit collects whatever the three approaches release, {E:exit}:
 
@@ -47,53 +49,11 @@ A controller only chooses $g_i$. We judge it by the mean delay in {E:delay}, the
 
 EQ delay :: D=\frac{1}{N}\int_0^{T}\left(v_1+v_2+v_3\right)dt
 
-# 4. Simulation
+# 3. Proposed Approach
 
-{E:kcl} to {E:excl} were built as a physical circuit in Simscape with two layers. The first layer is the traffic itself ({F:traffic}). Each arrival source charges its capacitor, and each departure source moves charge to the B4 node when its gate is on. The lower part computes the departures from {E:kcl}, and the interlock enforces {E:excl}.
+## 3.1 First approach: SITRA MPC
 
-FIG traffic schematic_traffic 6.3 :: Traffic equivalent circuit, redrawn from the Simscape model `SITRA_S5_Physical.slx`. Orange tags with the same name are connected. The clamp on the exit queue, not active by default, is left out.
-
-The gates in {F:traffic} are only numbers. In a signal cabinet they must switch real lamps, and that is the second layer ({F:power}). It takes 230 V mains down to a 24 V bus with a rectifier and a buck converter [@erickson2020], and three MOSFETs feed the signal heads. The gates pass three protections before they reach a MOSFET.
-
-The two layers do what the equations say. All eight controllers of this paper were played through the circuit of {F:traffic} in eight of the tests, 64 runs in total, and the capacitor voltages followed the calculated queues within 8.7 µV. The controllers decide in MATLAB, and the circuit replays their gates. For these runs, the calculated queues and the circuit therefore give the same result.
-
-FIG power schematic_power 6.7 :: Power path from the mains to the signal heads, redrawn from the same model. The bleed resistor, the minimum load and the two voltmeters are left out. Component values are design placeholders.
-
-# 5. The fourteen tests
-
-With the model trusted, we need fair conditions. The tests move from normal days to broken equipment. Every graph in this section shows only what is done to the junction, not how a controller reacts. Except in T6, arrivals are random; five patterns were used to tune the controllers and ten unseen patterns to check them. Delays are quoted for the unseen patterns unless stated otherwise.
-
-**Normal traffic (T1 to T5).** The first question is simply how much traffic the junction can take. T1 and T2 stay far below the exit capacity ({F:t1}, {F:t2}).
-
-PAIR t1 test_T01 t2 test_T02 :: T1, low demand: 0.15 vehicles/s, one third of the exit capacity. || T2, moderate demand: 0.25 vehicles/s, an ordinary day.
-
-T3 comes close to the limit and T4 crosses it ({F:t3}, {F:t4}). In T4 more vehicles arrive than can leave, so no controller can win; it can only lose slowly.
-
-PAIR t3 test_T03 t4 test_T04 :: T3, high demand: 0.35 vehicles/s, 78% of the exit capacity. || T4, oversaturated: 0.50 vehicles/s, 111% of the exit capacity.
-
-**Sudden changes (T5 to T8).** Real demand does not stay constant. T5 steps between the levels above ({F:t5}), and T6 triples the traffic on B1 alone for 200 s ({F:t6}).
-
-PAIR t5 test_T05 t6 test_T06 :: T5, step demand: 0.15, 0.35 and 0.25 vehicles/s, 300 s each. || T6, surge on B1 with fixed arrivals, from 0.10 to 0.30 vehicles/s.
-
-T7 repeats this surge with random arrivals, to see whether a good T6 was luck ({F:t7}). T8 begins after the damage is done, with 50 vehicles already waiting ({F:t8}).
-
-PAIR t7 test_T07 t8 test_T08 :: T7, the same surge with random arrivals (one run, 45 s mean). || T8, congested start: queues at time zero.
-
-**Problems on the road (T9 to T11).** From here on the demand is moderate, as in T2, and something else goes wrong. Half of B1 is blocked in T9 ({F:t9}), and the common exit almost closes in T10 ({F:t10}).
-
-PAIR t9 test_T09 t10 test_T10 :: T9, incident on B1: half of its capacity is lost for 200 s. || T10, exit blocked: B4 keeps 20% of its capacity for 150 s.
-
-In T11 the vehicles on B2 come in groups, as from an upstream signal ({F:t11}). The last three tests leave the road alone and attack the equipment, beginning with a camera that keeps showing an old number ({F:t12}).
-
-PAIR t11 test_T11 t12 test_T12 :: T11, platoons on B2: eight vehicles every 60 s. || T12, frozen camera on B1: it shows 2 vehicles for 300 s, whatever the true queue is.
-
-**Broken equipment (T12 to T14).** After the frozen camera of {F:t12}, T13 makes every reading wrong by about two vehicles ({F:t13}), and T14 switches off the B3 lamp although the controller asks for green ({F:t14}).
-
-PAIR t13 test_T13 t14 test_T14 :: T13, camera noise with a standard deviation of 2 vehicles. || T14, B3 lamp off for 60 s: the queue waits until the green returns.
-
-# 6. First approach: SITRA MPC
-
-The first controller to face these tests was our own. SITRA MPC works in a cycle of 63 s. After three yellows, 54 s of green remain, and they are shared within the limits of {E:mpcc}:
+Our first controller, SITRA MPC, works in a cycle of 63 s. After three yellows, 54 s of green remain, and they are shared within the limits of {E:mpcc}:
 
 EQ mpcc :: G_1+G_2+G_3=54\ \mathrm{s},\qquad 12\le G_i\le 30\ \mathrm{s}
 
@@ -101,17 +61,35 @@ Each approach first receives 12 s. The other 18 s are given out one by one to th
 
 EQ mpcs :: \sigma_i=v_i+10\,\hat a_i+b_i,\qquad \sigma_i\leftarrow 0.985\,\sigma_i\text{  after each second received}
 
-{F:scar} puts its fourteen tests into one picture. SITRA MPC survives most of them: the dark patches after an event fade again. T3 and T4 do not fade. T4 cannot, but T3 is below the exit capacity, so there the controller wastes green.
+## 3.2 From SITRA MPC to ICTM-Tetris
 
-FIG scar sitra_carpet 6.7 :: SITRA MPC in all fourteen tests: total queue on B1 to B3 over time (mean of the tuning runs). Darker is longer. T6 and T7 last 600 s.
+In our tests SITRA MPC was slower than a common actuated signal in thirteen of fourteen cases (Section 4.3). Two faults explain this. It divides a fixed cycle, so even an empty road gets its 12 s, and it believes every camera reading. More tuning would not remove either of them. We kept what had worked, that is the junction, the circuit, the interlock and the tests, and replaced only the way of deciding. SITRA MPC asks "how do I divide this cycle?". ICTM-Tetris asks "which approach fits best right now?". There is no cycle any more. Vehicles are weighted blocks, a green is the placement of a piece, and the exit road is the space that must not fill up. ICTM stands for Intra-City Traffic Management.
 
-Whether that is good depends on the rival. {F:sact} compares it with an actuated signal, which simply leaves a green when the road is empty. SITRA MPC is slower in thirteen tests, by 29 to 59%. It wins only T13, where noise makes the actuated signal wait for vehicles that are not there.
+## 3.3 The fourteen versions
 
-FIG sact sitra_vs_actuated 6.7 :: Mean delay of SITRA MPC and of the actuated signal in each test. The label is the extra delay of SITRA MPC; red marks the one test it wins.
+ICTM-Tetris grew in fourteen versions. {T:ver} gives the main change of each one, and Section 4.4 shows what each change was worth.
 
-# 7. From SITRA MPC to ICTM-Tetris
+| Version | Main change |
+|---|---|
+| v1 | Vehicles become weighted blocks, a green becomes a piece |
+| v2 | Eleven repairs, among them blocks that release step by step |
+| v3 | Decides by how fast an approach empties |
+| v4 | Prediction with a Kalman filter and a look at the next roads |
+| v5 | Rebuilds the queue of a junction without camera |
+| v6 | Real camera range of 60 m |
+| v7 | City rules: nobody waits over 120 s, police officers on call |
+| v8 | Back-pressure from the exit road |
+| v9 | Green time from queue statistics, rerouting |
+| v10 | Minimum green adjusts itself, blocks by road area |
+| v11 | All parts together |
+| v12 | Statistical green removed, discharge rate learned |
+| v13 | Rules of v3 combined with the best city parts |
+| v14 | Learns arrivals and camera noise, extends a green that will clear |
+| Final | Longest green 50 s, lower limit for an empty road |
 
-{F:sact} told us what to change. SITRA MPC divides a fixed cycle, so even an empty road gets its 12 s, and it believes every camera reading. More tuning would not remove either fault. We kept what had worked, that is the junction, the circuit, the interlock and the fourteen tests, and replaced only the way of deciding. SITRA MPC asks "how do I divide this cycle?". ICTM-Tetris asks "which approach fits best right now?". There is no cycle any more. Vehicles are weighted blocks, a green is the placement of a piece, and the exit road is the space that must not fill up. ICTM stands for Intra-City Traffic Management.
+TAB ver :: The versions of ICTM-Tetris.
+
+## 3.4 The final version
 
 {F:algo} shows the final algorithm, which runs once per second. The left side finds out what is true, and the right side decides.
 
@@ -127,9 +105,97 @@ EQ gain :: K=\frac{\sqrt{Q^2+4Q\hat R}-Q}{2\hat R},\qquad 0.15\le K\le 0.6
 
 EQ clr :: T_c=\frac{v_i}{\hat s_i-\hat a_i}
 
-# 8. Fourteen versions in fourteen tests
+{T:set} lists the final settings and the version that brought each of them.
 
-The algorithm of {F:algo} was not designed in one step. Here every version takes the same fourteen tests, and SITRA MPC stays in each graph as the reference. Versions 1 to 12 were made for road networks, so we rebuilt their decision rules for this junction; versions 3, 13, 14 and the final one agree with the earlier MATLAB results. Parts that need neighbouring junctions have nothing to act on here.
+| Setting | Final value | Came from |
+|---|---|---|
+| Minimum green | 10 s, shrinks to 7 s if wasted | v3, v10 |
+| Maximum green | 50 s, up to 75 s if the queue will clear | final, v14 |
+| Yellow | 3 s | SITRA MPC |
+| Longest wait before being next | 120 s | v7 |
+| Exit alarm | on at 80%, off at 60% | v2 |
+| Frozen camera | same value for 8 s | v3 |
+| Trust in the camera | 0.15 to 0.6, learned | v14 |
+| Weight of a car | 0.4 | v1 |
+
+TAB set :: Main settings of the final controller.
+
+# 4. Results and Discussions
+
+## 4.1 Circuit simulation
+
+{E:kcl} to {E:excl} were built as a physical circuit in Simscape with two layers. The first layer is the traffic itself ({F:traffic}). Each arrival source charges its capacitor, and each departure source moves charge to the B4 node when its gate is on. The lower part computes the departures from {E:kcl}, and the interlock enforces {E:excl}.
+
+FIG traffic schematic_traffic 6.3 :: Traffic equivalent circuit, redrawn from the Simscape model `SITRA_S5_Physical.slx`. Orange tags with the same name are connected. The clamp on the exit queue, not active by default, is left out.
+
+The gates in {F:traffic} are only numbers. In a signal cabinet they must switch real lamps, and that is the second layer ({F:power}). It takes 230 V mains down to a 24 V bus with a rectifier and a buck converter [@erickson2020], and three MOSFETs feed the signal heads. The gates pass three protections before they reach a MOSFET.
+
+The two layers do what the equations say. All eight controllers of this paper were played through the circuit of {F:traffic} in eight of the tests, 64 runs in total, and the capacitor voltages followed the calculated queues within 8.7 µV. The controllers decide in MATLAB, and the circuit replays their gates. For these runs, the calculated queues and the circuit therefore give the same result.
+
+FIG power schematic_power 6.7 :: Power path from the mains to the signal heads, redrawn from the same model. The bleed resistor, the minimum load and the two voltmeters are left out. Component values are design placeholders.
+
+## 4.2 The fourteen tests
+
+With the model trusted, we need fair conditions. The tests move from normal days to broken equipment. Every graph in this section shows only what is done to the junction, not how a controller reacts. Except in T6, arrivals are random; five patterns were used to tune the controllers and ten unseen patterns to check them. Delays are quoted for the unseen patterns unless stated otherwise.
+
+{T:cases} lists all cases. Field counts are not available, so the arrivals are generated; B1, B2 and B3 share the demand roughly as 10:7:5.
+
+| Group | Case | What happens |
+|---|---|---|
+| Steady demand | T1 to T4 | 0.15, 0.25, 0.35 and 0.50 vehicles/s |
+| Congestion | T5 | Demand steps 0.15, 0.35, 0.25 vehicles/s |
+| | T6, T7 | B1 surge from 0.10 to 0.30 vehicles/s, 200 to 400 s |
+| | T8 | Start with 50 vehicles in the queue |
+| Disturbance or fault | T9 | B1 capacity halved, 200 to 400 s |
+| | T10 | Exit capacity reduced by 80%, 200 to 350 s |
+| | T11 | Eight vehicles on B2 every 60 s, 200 to 500 s |
+| | T12 | B1 camera frozen, 200 to 500 s |
+| | T13 | Noise on all cameras, whole run |
+| | T14 | B3 lamp off, 300 to 360 s |
+
+TAB cases :: The fourteen cases.
+
+**Steady demand (T1 to T4).** The first question is simply how much traffic the junction can take. T1 and T2 stay far below the exit capacity ({F:t1}, {F:t2}).
+
+PAIR t1 test_T01 t2 test_T02 :: T1, low demand: 0.15 vehicles/s, one third of the exit capacity. || T2, moderate demand: 0.25 vehicles/s, an ordinary day.
+
+T3 comes close to the limit and T4 crosses it ({F:t3}, {F:t4}). In T4 more vehicles arrive than can leave, so no controller can win; it can only lose slowly.
+
+PAIR t3 test_T03 t4 test_T04 :: T3, high demand: 0.35 vehicles/s, 78% of the exit capacity. || T4, oversaturated: 0.50 vehicles/s, 111% of the exit capacity.
+
+**Congestion (T5 to T8).** Real demand does not stay constant. T5 steps between the levels above ({F:t5}), and T6 triples the traffic on B1 alone for 200 s ({F:t6}).
+
+PAIR t5 test_T05 t6 test_T06 :: T5, step demand: 0.15, 0.35 and 0.25 vehicles/s, 300 s each. || T6, surge on B1 with fixed arrivals, from 0.10 to 0.30 vehicles/s.
+
+T7 repeats this surge with random arrivals, to see whether a good T6 was luck ({F:t7}). T8 begins after the damage is done, with 50 vehicles already waiting ({F:t8}).
+
+PAIR t7 test_T07 t8 test_T08 :: T7, the same surge with random arrivals (one run, 45 s mean). || T8, congested start: queues at time zero.
+
+**Disturbances on the road (T9 to T11).** From here on the demand is moderate, as in T2, and something else goes wrong. Half of B1 is blocked in T9 ({F:t9}), and the common exit almost closes in T10 ({F:t10}).
+
+PAIR t9 test_T09 t10 test_T10 :: T9, incident on B1: half of its capacity is lost for 200 s. || T10, exit blocked: B4 keeps 20% of its capacity for 150 s.
+
+In T11 the vehicles on B2 come in groups, as from an upstream signal ({F:t11}). The last three tests leave the road alone and attack the equipment, beginning with a camera that keeps showing an old number ({F:t12}).
+
+PAIR t11 test_T11 t12 test_T12 :: T11, platoons on B2: eight vehicles every 60 s. || T12, frozen camera on B1: it shows 2 vehicles for 300 s, whatever the true queue is.
+
+**Faulty equipment (T12 to T14).** After the frozen camera of {F:t12}, T13 makes every reading wrong by about two vehicles ({F:t13}), and T14 switches off the B3 lamp although the controller asks for green ({F:t14}).
+
+PAIR t13 test_T13 t14 test_T14 :: T13, camera noise with a standard deviation of 2 vehicles. || T14, B3 lamp off for 60 s: the queue waits until the green returns.
+
+## 4.3 SITRA MPC in the fourteen tests
+
+The first controller to face these cases is SITRA MPC. {F:scar} puts its fourteen tests into one picture. SITRA MPC survives most of them: the dark patches after an event fade again. T3 and T4 do not fade. T4 cannot, but T3 is below the exit capacity, so there the controller wastes green.
+
+FIG scar sitra_carpet 6.7 :: SITRA MPC in all fourteen tests: total queue on B1 to B3 over time (mean of the tuning runs). Darker is longer. T6 and T7 last 600 s.
+
+Whether that is good depends on the rival. {F:sact} compares it with an actuated signal, which simply leaves a green when the road is empty. SITRA MPC is slower in thirteen tests, by 29 to 59%. It wins only T13, where noise makes the actuated signal wait for vehicles that are not there.
+
+FIG sact sitra_vs_actuated 6.7 :: Mean delay of SITRA MPC and of the actuated signal in each test. The label is the extra delay of SITRA MPC; red marks the one test it wins.
+
+## 4.4 Fourteen versions in fourteen tests
+
+With this reference known, every version of {T:ver} takes the same fourteen tests. SITRA MPC stays in each graph for comparison. Versions 1 to 12 were made for road networks, so we rebuilt their decision rules for this junction; versions 3, 13, 14 and the final one agree with the earlier MATLAB results. Parts that need neighbouring junctions have nothing to act on here.
 
 Version 1 already beats SITRA MPC in twelve tests, but it collapses in T8 ({F:v1}): it releases a queue only if all of it fits on the exit road, and 25 vehicles do not fit into 20 places. Version 2 repairs this and ten other faults ({F:v2}), yet it changes too often and becomes slower at high demand.
 
@@ -169,7 +235,7 @@ FIG vheat heat_versions 6.7 :: All versions in all tests: mean delay in seconds.
 
 FIG vmat version_matrix 6.2 :: Every version against every other: number of tests, out of 14, that the version in the row wins against the version in the column. Pairs that do not add up to 14 have ties.
 
-# 9. Results of the fourteen tests
+## 4.5 ICTM-Tetris against seven controllers
 
 The final version now meets seven other controllers: SITRA MPC, Webster [@webster1958], Actuated [@fhwa2008timing], Max-Pressure [@varaiya2013maxpressure], SOTL [@gershenson2005sotl], Cycle MP [@anderson2018cycle] and capacity-aware back-pressure [@gregoire2015capacity]. For each test, the left graph shows the queue over time (mean of the tuning runs) and the right graph the delay that results from it. Beige marks the event.
 
@@ -179,7 +245,7 @@ RES 2 :: T2. Moderate demand :: On an ordinary day the order stays the same. {F:
 
 RES 3 :: T3. High demand :: Close to capacity the field splits. In {F:q3} SITRA MPC and four others build up long queues, while Actuated, SOTL and ICTM-Tetris stay lower. The lead over SOTL shrinks to 1.3 s ({F:d3}).
 
-RES 4 :: T4. Oversaturated demand :: Here every line in {F:q4} climbs to the end, as Section 5 predicted. ICTM-Tetris climbs most slowly, but 103 s per vehicle is still a jam ({F:d4}). Only less traffic or more road would solve this test.
+RES 4 :: T4. Oversaturated demand :: Here every line in {F:q4} climbs to the end, as Section 4.2 predicted. ICTM-Tetris climbs most slowly, but 103 s per vehicle is still a jam ({F:d4}). Only less traffic or more road would solve this test.
 
 RES 5 :: T5. Step demand :: The step up at 300 s separates the controllers in {F:q5}, and the step down at 600 s shows who recovers. ICTM-Tetris keeps the lowest peak, with 18.8 s against 20.3 s for SOTL ({F:d5}).
 
@@ -201,7 +267,7 @@ RES 13 :: T13. Camera noise :: This was the only win of SITRA MPC over Actuated.
 
 RES 14 :: T14. Lamp off on B3 :: The B3 green has no effect for 60 s. ICTM-Tetris sees that nothing moves, serves the others and returns to B3 later, so the bump in {F:q14} is small. It also has the fastest recovery of all eight controllers ({F:d14}).
 
-# 10. The complete picture
+## 4.6 The complete picture
 
 Test by test the lead was sometimes large and sometimes one second. {F:rank} shows that it never disappears: ICTM-Tetris holds rank 1 from T1 to T14, while every other controller changes places. SOTL falls in T12 and Actuated in T13, both because of a camera.
 
@@ -223,7 +289,7 @@ One junction is not a city. The city form of the controller (version 13) was the
 
 FIG net networks 6.7 :: ICTM-Tetris (version 13) against the best rival on each road network. In the corridor and city rows the controller can call police officers, except where noted. In the full city, rivals that ended in gridlock are not counted.
 
-# 11. Limitations
+## 4.7 Limitations
 
 1. All results come from simulation. Demand and capacities are assumed, so counts at SITRA Junction are the first thing to do next.
 2. The bench has one lane group per approach, no pedestrians and no start-up loss.
@@ -232,7 +298,7 @@ FIG net networks 6.7 :: ICTM-Tetris (version 13) against the best rival on each 
 5. Versions 1 to 12 were rebuilt for one junction, so their results here do not describe how they behave on a network.
 6. Versions 14 and final have not yet been tested in SUMO.
 
-# 12. Conclusion
+# 5. Conclusions
 
 We modelled SITRA Junction as a circuit, fixed fourteen tests and let the controllers compete. Our first one, SITRA MPC, lost to a simple actuated signal, because it was tied to a cycle and trusted its cameras. ICTM-Tetris removed both weaknesses. It took fourteen versions, and several of them were steps back. The final controller is the best of the eight in all fourteen tests, with 38% less delay than SITRA MPC and 15% less than the best rival, and it keeps this place when a camera freezes, a lamp fails or an exit is blocked. The limits above are real, but they concern what has not been measured yet. The next step is to count the traffic at SITRA Junction, repeat the fourteen tests with those numbers and prepare a trial on the road.
 

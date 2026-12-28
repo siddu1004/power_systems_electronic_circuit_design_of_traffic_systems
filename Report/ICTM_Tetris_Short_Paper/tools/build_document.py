@@ -9,14 +9,15 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(H); B 
 TITLE = "ICTM-Tetris: A Circuit-Based Traffic Signal Controller for SITRA Junction, Tested in Fourteen Conditions"
 AUTH = "Sai Siddardh, Sreedev, R. R. Lekshmi, Dr. S. Sampath Kumar"; W = 6.7; NAVY = RGBColor(0x12, 0x3C, 0x74); INK = RGBColor(0x33, 0x33, 0x33)
 t = open("manuscript.md").read()
-t = re.sub(r"^RES (\d+) :: (.+?) :: (.+)$", lambda m: f"## {m[2]}\n\n{m[3]}\n\nPAIR q{m[1]} queue_T{int(m[1]):02d} d{m[1]} bar_T{int(m[1]):02d} :: {m[2].split('. ')[0]}: queue over time. || {m[2].split('. ')[0]}: mean delay of the eight controllers.", t, flags=re.M)
-F, Q, P = {}, {}, []
+t = re.sub(r"^RES (\d+) :: (.+?) :: (.+)$", lambda m: f"### {m[2]}\n\n{m[3]}\n\nPAIR q{m[1]} queue_T{int(m[1]):02d} d{m[1]} bar_T{int(m[1]):02d} :: {m[2].split('. ')[0]}: queue over time. || {m[2].split('. ')[0]}: mean delay of the eight controllers.", t, flags=re.M)
+F, Q, P, T = {}, {}, [], {}
 for l in t.split("\n"):
     a = l.split()
+    if l.startswith("TAB "): T[a[1]] = len(T) + 1
     if l.startswith("EQ "): Q[a[1]] = len(Q) + 1
     if l.startswith(("FIG ", "PAIR ")): F[a[1]] = len(F) + 1
     if l.startswith("PAIR "): F[a[3]] = len(F) + 1
-for d, k in ((F, "F"), (Q, "E")):
+for d, k in ((F, "F"), (Q, "E"), (T, "T")):
     use = set(re.findall(r"\{%s:(\w+)\}" % k, t)); assert use == set(d), (k, use ^ set(d))
 body = "\n".join(l for l in t.split("\n") if not l.startswith(("FIG", "PAIR"))); seen = list(dict.fromkeys(re.findall(r"\{F:(\w+)\}", body))); print("first mention out of order:", [a for i, a in enumerate(seen) if i and F[a] < F[seen[i - 1]]])
 
@@ -27,7 +28,7 @@ def pair(m): P.append([(F[m[1]], m[2], 3.25, m[5]), (F[m[3]], m[4], 3.25, m[6])]
 
 t = re.sub(r"^FIG (\S+) (\S+) (\S+) :: (.+)$", fig, t, flags=re.M); t = re.sub(r"^PAIR (\S+) (\S+) (\S+) (\S+) :: (.+?) \|\| (.+)$", pair, t, flags=re.M)
 t = re.sub(r"^EQ (\S+) :: (.+)$", lambda m: "$$" + m[2].replace(r",\qquad", "\\text{,\u2003\u2003}") + "$$", t, flags=re.M)
-t = re.sub(r"^: The same", ": **Table 1.** The same", t, flags=re.M).replace("as in the table below", "as in Table\u00a01"); assert "**Table 1.**" in t
+t = re.sub(r"^TAB (\S+) :: (.+)$", lambda m: f": **Table {T[m[1]]}.** {m[2]}", t, flags=re.M); t = re.sub(r"\{T:(\w+)\}", lambda m: f"Table\u00a0{T[m[1]]}", t)
 t = re.sub(r"^ZZFIG(\d+)$", lambda m: f"ZZFIG{m[1]}\n\n" + "\n\n".join(f"ZZCAP {c}" for *_, c in P[int(m[1])]), t, flags=re.M)
 t = re.sub(r"\{F:(\w+)\}", lambda m: f"Fig.\u00a0{F[m[1]]}", t); t = re.sub(r"\{E:(\w+)\}", lambda m: f"Eq.\u00a0({Q[m[1]]})", t)
 open(f"{B}/m.md", "w").write(t)
@@ -36,7 +37,7 @@ d = Document(f"{B}/raw.docx"); s = d.sections[0]; s.page_width, s.page_height = 
 for st in d.styles:
     if st.type == 1:
         st.font.name = "Times New Roman"; rf = st.element.get_or_add_rPr().find(qn("w:rFonts")); [rf.attrib.pop(a) for a in list(rf.attrib) if "Theme" in a]; [rf.set(qn(a), "Times New Roman") for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia")]
-for n, z, b, a in (("Heading 1", 15, 14, 5), ("Heading 2", 11.5, 9, 2)):
+for n, z, b, a in (("Heading 1", 15, 14, 5), ("Heading 2", 12.5, 10, 3), ("Heading 3", 11, 8, 2)):
     q = next(x for x in d.styles if x.name == n and x.type == 1); q.font.size, q.font.bold, q.font.color.rgb = Pt(z), True, NAVY; q.paragraph_format.space_before, q.paragraph_format.space_after, q.paragraph_format.keep_with_next = Pt(b), Pt(a), True
 
 
@@ -92,16 +93,20 @@ for p in ps:
             e = r.get_or_add_rPr(); z = OxmlElement("w:sz"); z.set(qn("w:val"), "18" if bib else "21"); [e.remove(o) for o in e.findall(qn("w:sz"))]; e.append(z)
     nx = p._p.getnext()
     if nx is not None and nx.tag == qn("w:tbl"): k.keep_with_next = True
-tb = next(x for x in d.tables if x.rows[0].cells[0].text == "Traffic"); bd = OxmlElement("w:tblBorders")
-for e, z, c in (("top", 8, "444444"), ("bottom", 8, "444444"), ("insideH", 4, "CCCCCC")):
-    x = OxmlElement(f"w:{e}"); bd.append(x)
-    for k, v in (("val", "single"), ("sz", z), ("color", c)): x.set(qn("w:" + k), str(v))
-add(tb, bd); widths(tb, (2.2, 2.4, 2.1))
-for i, r in enumerate(tb.rows):
-    for c in r.cells:
-        for p in c.paragraphs:
-            p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2); p.paragraph_format.keep_with_next = i < len(tb.rows) - 1
-            for q in p.runs: q.font.size = Pt(10); q.bold = i == 0
+WS = {"Traffic": (2.2, 2.4, 2.1), "Version": (.9, 5.8), "Setting": (2.3, 3.1, 1.3), "Group": (1.7, .9, 4.1)}; todo = [x for x in d.tables if x.rows[0].cells[0].text in WS]; assert len(todo) == len(T)
+for tb in todo:
+    bd = OxmlElement("w:tblBorders")
+    for e, z, c in (("top", 8, "444444"), ("bottom", 8, "444444"), ("insideH", 4, "CCCCCC")):
+        x = OxmlElement(f"w:{e}"); bd.append(x)
+        for k, v in (("val", "single"), ("sz", z), ("color", c)): x.set(qn("w:" + k), str(v))
+    add(tb, bd); widths(tb, WS[tb.rows[0].cells[0].text])
+    for i, r in enumerate(tb.rows):
+        for c in r.cells:
+            for p in c.paragraphs:
+                p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(1.5); p.paragraph_format.keep_with_next = i < len(tb.rows) - 1
+                for q in p.runs: q.font.size = Pt(9.5); q.bold = i == 0
+    nx = tb._tbl.getnext()
+    if nx.tag == qn("w:p"): d_p = next(p for p in d.paragraphs if p._p is nx); d_p.paragraph_format.space_before = Pt(8)
 dis = [p for p in d.paragraphs if p._p.findall(qn("m:oMathPara"))]; assert len(dis) == len(Q)
 for i, p in enumerate(dis, 1):
     e = d.add_table(1, 3); p._p.addprevious(e._tbl); widths(e, (.5, 5.7, .5)); c = e.rows[0].cells

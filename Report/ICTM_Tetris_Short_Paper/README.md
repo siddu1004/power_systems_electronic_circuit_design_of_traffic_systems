@@ -1,6 +1,6 @@
 # ICTM-Tetris journal paper (short version)
 
-- `ICTM_Tetris_Journal_Paper.docx` / `.pdf`: the paper, 21 pages, 71 figures.
+- `ICTM_Tetris_Journal_Paper.docx` / `.pdf`: the paper, 22 pages, 71 figures, 4 tables.
 - `manuscript.md`: the text. `figures/`: every graph as a separate PNG.
 - `drawio/`: flowcharts, open them at app.diagrams.net.
 - `data/`: results behind the graphs. All fourteen versions: `python -m blocktetris.bench_versions OUT.npz` from the repository root.
