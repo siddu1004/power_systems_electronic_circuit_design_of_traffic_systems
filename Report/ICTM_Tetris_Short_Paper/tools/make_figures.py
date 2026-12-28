@@ -173,17 +173,17 @@ def results():
     for i in range(1, 15):
         ym = max(Z[f"ONE_{i}_{c}"][:, :3].max() for c in ("SITRA", "ICTMTetris")) * 1.06
         for c in ("SITRA", "ICTMTetris"):
-            f, a = fig(S, 1.72); o = Z[f"ONE_{i}_{c}"]; n = len(o); t = np.arange(n); lo = -ym * .17
+            f, a = fig(S, 1.6); o = Z[f"ONE_{i}_{c}"]; n = len(o); t = np.arange(n); lo = -ym * .17
             if i in WIN: shade(a, i)
             for b in range(3): a.plot(t, o[:, b], color=BR[b], lw=1.25); a.fill_between(t, lo, lo * .35, where=o[:, 4 + b] > .5, color=BR[b], lw=0, step="post")
             tax(a, n); a.set_ylim(lo * 1.08, ym); a.yaxis.set_major_locator(plt.MaxNLocator(4, integer=True)); a.set_yticks([y for y in a.get_yticks() if 0 <= y <= ym]); a.set_ylim(lo * 1.08, ym); a.set_ylabel("Queue (veh)"); a.legend(handles=[Line2D([], [], color=BR[b], lw=2.5, label=BN[b]) for b in range(3)], loc="lower right", bbox_to_anchor=(1.01, .985), ncol=3, borderaxespad=.1); a.text(0, 1.03, LB[c], transform=a.transAxes, va="bottom", fontsize=8.5, fontweight="bold"); save(f, f"switch_T{i:02d}_{c}")
-        f, a = fig(S, 2.1); Q = {c: Z[f"ONE_{i}_{c}"][:, :3].sum(1) for c in C8}; od = np.argsort(UN8[i - 1])
+        f, a = fig(S, 1.98); Q = {c: Z[f"ONE_{i}_{c}"][:, :3].sum(1) for c in C8}; od = np.argsort(UN8[i - 1])
         if i in WIN: shade(a, i)
         for y, j in enumerate(od):
             q = Q[C8[j]]; x = np.arange(len(q)); b0 = 7 - y; yy = b0 + .86 * q / q.max(); up = np.diff(smooth(q, 9), prepend=0) > 1e-6; [a.fill_between(x, b0, yy, where=w | np.r_[False, w[:-1]], color=c, lw=0, zorder=3) for w, c in ((~up, DOWN), (up, UP))]; a.text(1.01 * len(q), b0 + .4, f"{q.max():.0f}", fontsize=7, color=SUB, va="center")
         tax(a, len(q)); a.set_ylim(-.12, 8.05); a.set_yticks([7.3 - y for y in range(8)], [LB[C8[j]] for j in od]); a.tick_params(axis="y", labelcolor=INK, labelsize=7.2); a.grid(False); a.text(1.01 * len(q), 8.12, "Peak", fontsize=7, color=SUB, va="bottom")
         a.legend(handles=[Line2D([], [], color=UP, lw=2, label="Filling"), Line2D([], [], color=DOWN, lw=2, label="Emptying")], loc="lower left", bbox_to_anchor=(-.02, .985), ncol=2, borderaxespad=.1); save(f, f"slope_T{i:02d}")
-        f, a = fig(S, 2.1); u = UN8[i - 1]; o = np.argsort(u); m = u.max()
+        f, a = fig(S, 1.98); u = UN8[i - 1]; o = np.argsort(u); m = u.max()
         a.barh(range(8), u[o], .68, color=[CO[C8[j]] for j in o]); a.set_yticks(range(8), [LB[C8[j]] for j in o]); a.tick_params(axis="y", labelcolor=INK, labelsize=7.2); a.invert_yaxis(); a.grid(axis="y", visible=False); a.grid(axis="x", visible=False)
         [a.text(u[j] + m * .02, y, f"{u[j]:.1f}", va="center", fontsize=8, fontweight="bold" if C8[j] == "ICTMTetris" else "normal") for y, j in enumerate(o)]; a.set_xlim(0, m * 1.13); a.set_xlabel("Mean delay (s/veh)"); save(f, f"bar_T{i:02d}")
 
