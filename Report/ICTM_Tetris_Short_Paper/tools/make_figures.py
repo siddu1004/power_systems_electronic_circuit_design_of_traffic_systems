@@ -4,6 +4,7 @@ import numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, FancyBboxPatch
 from matplotlib.ticker import FixedLocator, NullLocator, FuncFormatter
@@ -14,7 +15,7 @@ C8 = ["SITRA", "Webster", "Actuated", "MaxPressure", "SOTL", "CycleMP", "CapBP",
 LB = dict(SITRA="SITRA MPC", Webster="Webster", Actuated="Actuated", MaxPressure="Max-Pressure", SOTL="SOTL", CycleMP="Cycle MP", CapBP="Cap.-aware BP", ICTMTetris="ICTM-Tetris")
 BLUE, ORA, AQ, INK, SUB, GRID, GREY, RED = "#2a78d6", "#eb6834", "#1baf7a", "#1b1b1b", "#5c5c5c", "#e6e6e6", "#b9bdc4", "#c62f35"
 CO = {**{c: GREY for c in C8}, "SITRA": BLUE, "Actuated": AQ, "ICTMTetris": ORA}
-SHADE = "#f4f0e6"; W, S = 6.7, 3.25
+BR = ["#4a3aa7", "#d98a00", "#d6558f"]; BN = ["B1", "B2", "B3"]; UP, DOWN = "#d03b3b", "#2a78d6"; SHADE = "#f4f0e6"; W, S = 6.7, 3.25
 WIN = {6: (200, 400), 7: (200, 400), 9: (200, 400), 10: (200, 350), 11: (200, 500), 12: (200, 500), 14: (300, 360)}
 TN = ["Low demand", "Moderate demand", "High demand", "Oversaturated", "Step demand", "B1 surge, fixed", "B1 surge, random", "Congested start", "B1 incident",
       "B4 exit blocked", "B2 platoons", "B1 camera frozen", "Camera noise", "B3 lamp off"]
@@ -24,6 +25,8 @@ plt.rcParams.update({"font.family": "Inter", "font.size": 8, "axes.labelsize": 8
     "grid.color": GRID, "grid.linewidth": .6, "axes.axisbelow": True, "legend.frameon": False, "legend.handlelength": 1.3, "legend.columnspacing": 1.1, "legend.handletextpad": .5,
     "xtick.major.size": 0, "ytick.major.size": 0, "lines.linewidth": 1.6, "lines.solid_capstyle": "round", "savefig.dpi": 300, "axes.unicode_minus": True})
 SEQ = LinearSegmentedColormap.from_list("s", ["#f3f7fc", "#cfe0f5", "#94bbe9", "#4d8edb", "#1f5fb0", "#123c74"])
+
+DIV = LinearSegmentedColormap.from_list("d", ["#0f6b48", "#1baf7a", "#a9dfc7", "#f4f4f2", "#f0b9b9", "#d9595c", "#8f1f26"])
 
 
 def fig(w=S, h=2.0):
@@ -54,30 +57,67 @@ def shade(a, i, lab="Event"):
     return a.axvspan(*WIN[i], color=SHADE, lw=0, zorder=0, label=lab)
 
 
+def model():
+    """Evidence that the circuit behaves like the traffic: recorded Simscape voltages, charge balance, single vehicles in SUMO."""
+    import csv
+    from PIL import Image
+    from scipy.io import loadmat
+    S5 = f"{ROOT}/Results/S5_physical"
+    for n, o in (("schematic_traffic_circuit", "real_traffic"), ("schematic_power_path", "real_power")):
+        im = Image.open(f"{S5}/{n}.png").convert("RGB"); im.resize((im.width * 2, im.height * 2), Image.LANCZOS).save(f"{OUT}/{o}.png")      # the MATLAB export itself, only enlarged
+    f = plt.figure(figsize=(W, 5.4)); a = f.add_axes((0, 0, 1, 1)); a.set_xlim(0, 67); a.set_ylim(0, 54); a.axis("off")
+    def box(x, y, w, h, fc, ec, t="", s="", ty=None): a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=.7", fc=fc, ec=ec, lw=1.1)); a.text(x + w / 2, ty or y + h / 2 + (.75 if s else 0), t, ha="center", va="center", fontsize=8, fontweight="semibold"); s and a.text(x + w / 2, y + h / 2 - 1.05, s, ha="center", va="center", fontsize=7, color=SUB)
+    def arr(x0, y, x1): a.annotate("", (x1, y), (x0, y), arrowprops=dict(arrowstyle="-|>,head_width=.13,head_length=.28", lw=1, color=INK, shrinkA=0, shrinkB=0))
+    for y, t, u in ((44, "S5.arrivals", "vehicles per second"), (36.6, "S5.gates", "one green at most"), (29.2, "S5.capB", "capacity of each road")): box(1, y, 15, 4.2, "#eaf2fc", BLUE, t, u); arr(16, y + 2.1, 21)
+    box(1, 8, 15, 4.2, "#fdeee7", ORA, "S5.hwGates", "gates for the lamps"); arr(16, 10.1, 21)
+    for y, h, t, u, n, c in ((23, 30.4, "Layer A: traffic equivalent circuit", "", "real_traffic", BLUE), (.6, 20.6, "Layer B: power path", "", "real_power", ORA)):
+        box(21, y, 45.4, h, "white", c, t, "", y + h - 1.3); im = plt.imread(f"{OUT}/{n}.png"); hh = h - 3.2; ww = min(44, hh * im.shape[1] / im.shape[0]); hh = ww * im.shape[0] / im.shape[1]; a.imshow(im, extent=(43.7 - ww / 2, 43.7 + ww / 2, y + .5, y + .5 + hh), aspect="auto", zorder=3, interpolation="lanczos")
+    a.set_xlim(0, 67); a.set_ylim(0, 54); save(f, "model_top")
+    R = loadmat(f"{S5}/S5_physical_results.mat", squeeze_me=True, struct_as_record=False)["PhysCtrl"].SITRA; t = R.t.astype(int); v, q = R.vC, R.qRef; e = abs(v - q).max(1) * 1e6; print("largest circuit error uV", e.max())
+    C4 = BR + ["#7d838c"]; f, a = fig(W, 2.5); a.axvspan(200, 400, color=SHADE, lw=0, zorder=0)
+    for b in range(4): a.plot(t, v[:, b], color=C4[b], lw=1.7); a.plot(t[::12], q[::12, b], "o", ms=3.6, mfc="white", mec=C4[b], mew=1, zorder=4)
+    a.set_xlim(0, 600); a.set_ylim(0, 14); a.set_xlabel("Time (s)"); a.set_ylabel("Volt = vehicles"); a.legend(handles=[Line2D([], [], color=c, lw=2, label=f"Voltage {n}") for c, n in zip(C4, BN + ["B4 exit"])] + [Line2D([], [], ls="", marker="o", ms=4, mfc="white", mec=INK, label="Queue, traffic model"), Patch(color=SHADE, label="Surge")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=6, columnspacing=.9); save(f, "proof_voltage")
+    f, a = fig(S, 2.05); a.fill_between(t, e, color=BLUE, alpha=.18, lw=0); a.plot(t, e, color=BLUE, lw=1.1); a.set_xlim(0, 600); a.set_ylim(0, 1.6); a.set_xticks(range(0, 601, 200)); a.set_xlabel("Time (s)"); a.set_ylabel("Largest error (µV)"); save(f, "proof_error")
+    r = {}; [r.setdefault(x["Controller"], []).append(float(x["MaxErr_V"]) * 1e6) for x in csv.DictReader(open(f"{ROOT}/Results/Journal_Final/data/controller_clearance_physical_8ctrl.csv"))]; TT = ["T5", "T6", "T7", "T8", "T9", "T10", "T11", "T14"]
+    X = np.array([r[c] for c in C8]); f, a = fig(S, 2.05); a.imshow(X, cmap=SEQ, vmin=0, vmax=10, aspect="auto"); [a.text(j, i, f"{X[i, j]:.1f}", ha="center", va="center", fontsize=6.8, color="white" if X[i, j] > 5.5 else INK) for i in range(8) for j in range(8)]; a.set_xticks(range(8), TT); a.set_yticks(range(8), [LB[c] for c in C8]); a.tick_params(axis="y", labelcolor=INK, labelsize=7); gaps(a, 8, 8); save(f, "proof_runs"); print("64 runs", X.size, X.min(), X.max())
+    k = slice(222, 283); f, a = fig(S, 2.15); x = t[k]; y = v[k, 0]; g = R.gates[k, 0] > 0; seg = np.stack([np.c_[x[:-1], y[:-1]], np.c_[x[1:], y[1:]]], 1); a.add_collection(LineCollection(seg, colors=[UP if d > 0 else DOWN for d in np.diff(y)], lw=2.4)); a.set_xlim(222, 282); a.set_ylim(0, 13); a.set_xlabel("Time (s)"); a.set_ylabel("Voltage on B1 (V)")
+    a.legend(handles=[Line2D([], [], color=UP, lw=2.4, label="Signal red: fills"), Line2D([], [], color=DOWN, lw=2.4, label="Signal green: empties")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); a.text(223.5, 8.2, "slope +0.30 V/s\n= arrivals", fontsize=7.5, color=INK, ha="left"); a.text(264, 9.3, "slope −0.35 V/s\n= arrivals − 0.65", fontsize=7.5, color=INK, ha="left"); save(f, "proof_slope"); print("slopes", np.unique(np.diff(y).round(3), return_counts=True))
+    A = np.r_[0, np.cumsum(R.arr[:-1].sum(1))]; O = R.exitQ; st = v.sum(1); print("charge balance", abs(A - O - st).max()); f, a = fig(S, 2.15); a.fill_between(t, O, O + st, color=ORA, alpha=.45, lw=0, label="Stored (queue)"); a.plot(t, A, color=INK, lw=1.6, label="In"); a.plot(t, O, color=DOWN, lw=1.6, label="Out"); a.set_xlim(0, 600); a.set_ylim(0, 180); a.set_xticks(range(0, 601, 200)); a.set_xlabel("Time (s)"); a.set_ylabel("Charge (C) = vehicles"); top(a, 3); save(f, "proof_charge")
+    M = np.load(f"{H}/data/sumo_replay_sitra_junction.npz"); f, a = fig(S, 2.25); a.axvspan(200, 400, color=SHADE, lw=0, zorder=0); a.plot(M["SITRA_6_0_sumo"].sum(1), color=GREY, lw=1.6, label="SUMO, single vehicles"); a.plot(M["SITRA_6_0_circuit"].sum(1), color=BLUE, lw=1.4, label="Circuit"); a.set_xlim(0, 600); a.set_xticks(range(0, 601, 200)); a.set_ylim(0, None); a.set_xlabel("Time (s)"); a.set_ylabel("Queue, B1 to B3 (veh)"); top(a, 2); save(f, "proof_sumo_time")
+    f, a = fig(S, 2.25); K = [x[:-8] for x in M.files if x.endswith("_circuit")]; a.plot([.8, 100], [.8, 100], color=SUB, lw=1, ls=(0, (5, 3)))
+    for c, l, co in (("SITRA", "SITRA MPC", BLUE), ("ICTM", "ICTM-Tetris", ORA)): a.plot([M[x + "_circuit"].sum(1).mean() for x in K if x.startswith(c)], [M[x + "_sumo"].sum(1).mean() for x in K if x.startswith(c)], "o", ms=5.5, color=co, mec="white", mew=.8, label=l)
+    a.set_xscale("log"); a.set_yscale("log"); tk = [1, 3, 10, 30, 100]
+    for ax in (a.xaxis, a.yaxis): ax.set_major_locator(FixedLocator(tk)); ax.set_minor_locator(NullLocator()); ax.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
+    a.set_xlim(.8, 110); a.set_ylim(.8, 110); a.grid(axis="x"); a.set_xlabel("Mean queue, circuit (veh)"); a.set_ylabel("Mean queue, SUMO (veh)"); top(a, 2); save(f, "proof_sumo_scatter")
+    p = np.genfromtxt(f"{ROOT}/Results/Journal_Final/data/fig_s4_power_path_transient.csv", delimiter=",", names=True); f, a = fig(S, 2.0); a.axhline(24, color=SUB, lw=1.1, ls=(0, (5, 3)), label="24 V"); a.plot(1e3 * p["Time_s"], p["Vbus_V"], color=ORA, lw=1.3, label="Bus voltage"); a.set_xlim(0, 700); a.set_ylim(0, 36); a.set_xlabel("Time (ms)"); a.set_ylabel("Voltage (V)"); top(a, 2); save(f, "power_bus")
+    f, a = fig(S, 2.0); [a.plot(1e3 * p["Time_s"], p[f"iCh{b + 1}_A"], color=BR[b], lw=1.4, label=f"Lamp {BN[b]}") for b in range(3)]; a.set_xlim(0, 700); a.set_ylim(0, None); a.set_xlabel("Time (ms)"); a.set_ylabel("Current (A)"); top(a, 3); save(f, "power_lamps")
+
+
 def tests():
     for i in range(1, 15):
         f, a = fig(S, 1.95); n = len(Z[f"CNT_{i}"]); t = np.arange(n); cnt = Z[f"CNT_{i}"]; rate = Z[f"RATE_{i}"]; one = Z[f"ONE_{i}_ICTMTetris"]; tax(a, n)
-        if i <= 5:
-            tot = rate.sum(1); a.fill_between(t, flow(cnt.sum(1), 60), color=BLUE, alpha=.16, lw=0, label="One run"); a.plot(t, tot, color=BLUE, label="Mean demand")
-            a.axhline(.45, color=SUB, lw=1.2, ls=(0, (5, 3)), label="Exit capacity"); a.set_ylim(0, .8); a.set_ylabel("Vehicles per second"); top(a, 3)
-        elif i in (6, 7):
-            shade(a, i); y = rate if i == 6 else np.stack([flow(cnt[:, b], 45) for b in range(3)], 1)
-            for b, c in ((1, GREY), (2, "#7d838c"), (0, BLUE)): a.plot(t, y[:, b], color=c, label=f"B{b + 1}", lw=2 if b == 0 else 1.4)
-            a.set_ylim(0, .5); a.set_ylabel("Vehicles per second"); top(a, 4)
+        if i <= 7:
+            if i > 5: shade(a, i, None)
+            if i == 6: a.stackplot(t, rate.T, colors=BR, alpha=.85, labels=BN, lw=0)
+            else:
+                k = np.arange(0, n - 1, 30); y0 = np.zeros(len(k))
+                for b in range(3): y = np.array([cnt[q:q + 30, b].sum() / 30 for q in k]); a.bar(k + 15, y, 26, bottom=y0, color=BR[b], alpha=.85, label=BN[b]); y0 += y
+                a.plot(t, rate.sum(1), color=INK, lw=1.6, label="Mean demand")
+            a.axhline(.45, color=INK, lw=1.1, ls=(0, (4, 3)), label="Exit limit"); a.set_ylim(0, 1 if i == 4 else .8 if i != 6 else .6); a.set_ylabel("Arrivals (veh/s)"); h, l = a.get_legend_handles_labels(); o = sorted(range(len(l)), key=lambda q: l[q][0] != "B")
+            a.legend([h[q] for q in o], [l[q] for q in o], loc="lower left", bbox_to_anchor=(-.02, .985), ncol=5, borderaxespad=.1, columnspacing=.7, handlelength=.9, fontsize=7.2)
         elif i == 8:
-            a.set_xlim(-.6, 2.6); a.bar(range(3), [25, 15, 10], .34, color=BLUE, label="T8"); a.plot(range(3), [0, 0, 0], "o", color=SUB, ms=6, clip_on=False, zorder=5, label="All other tests"); a.set_xticks(range(3), ["B1", "B2", "B3"])
-            [a.text(x, v + 1, v, ha="center", fontsize=8) for x, v in enumerate((25, 15, 10))]; a.set_ylim(0, 30); a.set_xlabel("Approach"); a.set_ylabel("Queue at 0 s (veh)"); top(a, 2)
+            a.set_xlim(-.6, 2.6); a.bar(range(3), [25, 15, 10], .5, color=BR); a.set_xticks(range(3), ["B1 Hope College", "B2 Kalapatti", "B3 Airport Road"])
+            [a.text(x, v + .8, v, ha="center", fontsize=8, fontweight="semibold") for x, v in enumerate((25, 15, 10))]; a.set_ylim(0, 30); a.set_xlabel("Approach"); a.set_ylabel("Queue at 0 s (veh)")
         elif i in (9, 10):
-            full, br, who = (.65, .5, "B1") if i == 9 else (.45, .2, "B4 exit"); shade(a, i); lo, hi = WIN[i]; y = np.where((t >= lo) & (t < hi), full * br, full)
-            a.axhline(full, color=SUB, lw=1.2, ls=(0, (5, 3)), label="Normal"); a.step(t, y, color=BLUE, where="post", label=f"{who} capacity"); a.set_ylim(0, .8); a.set_ylabel("Vehicles per second"); a.text((lo + hi) / 2, full * br + .04, f"{full * br:.3f}".rstrip("0"), ha="center"); top(a, 3)
+            full, br, who, co = (.65, .5, "B1", BR[0]) if i == 9 else (.45, .2, "B4 exit", "#7d838c"); shade(a, i); lo, hi = WIN[i]; y = np.where((t >= lo) & (t < hi), full * br, full); a.fill_between(t, y, step="post", color=co, alpha=.18, lw=0)
+            a.step(t, y, color=co, lw=2, where="post", label=f"{who} capacity"); a.set_ylim(0, .8); a.set_ylabel("Capacity (veh/s)"); a.text((lo + hi) / 2, full * br + .04, f"{full * br:.3f}".rstrip("0"), ha="center", fontweight="semibold"); a.text(600, full + .04, f"{full:.2f}", ha="center"); top(a, 3)
         elif i == 11:
-            shade(a, i); b = cnt[:, 1]; a.plot(t, np.cumsum(b), color=BLUE, label="B2 arrivals"); ev = np.flatnonzero(b >= 8); a.plot(ev, np.cumsum(b)[ev], "o", ms=5.5, color=BLUE, mec="white", mew=1, label="Platoon of 8")
-            a.set_ylabel("Vehicles arrived"); a.set_ylim(0, 120); top(a, 3)
+            shade(a, i); b = cnt[:, 1]; a.vlines(np.flatnonzero(b), 0, b[b > 0], color=BR[1], lw=1.3); ev = np.flatnonzero(b >= 8); a.plot(ev, b[ev], "o", ms=5, color=BR[1], mec="white", mew=.8, label="Platoon on B2"); a.set_ylabel("Vehicles arriving"); a.set_ylim(0, 11); top(a, 3)
         elif i in (12, 13):
-            if i == 12: shade(a, i, "Frozen")
-            a.plot(t, one[:, 7], color=GREY, lw=1.1, label="Camera"); a.plot(t, one[:, 0], color=BLUE, lw=1.3, label="True queue"); a.set_ylabel("B1 queue (veh)"); a.set_ylim(0, 12 if i == 13 else None); top(a, 3)
+            if i == 12: shade(a, i, "Camera frozen")
+            a.plot(t, one[:, 7], color="#8a9099", lw=1.4 if i == 12 else .8, label="Camera", zorder=4 if i == 12 else 2); a.plot(t, one[:, 0], color=BR[0], lw=1.3, label="True queue"); a.set_ylabel("B1 queue (veh)"); a.set_ylim(0, 13 if i == 13 else None); top(a, 3)
         else:
-            shade(a, i, "Lamp off"); a.plot(t, one[:, 2], color=BLUE, label="B3 queue"); g = one[:, 6] > .5; a.fill_between(t, -1.0, -.25, where=g, color=AQ, lw=0, label="B3 green", step="post"); a.set_ylim(-1.2, 9); a.set_yticks([0, 3, 6, 9]); a.set_ylabel("Vehicles"); top(a, 3)
+            shade(a, i, "Lamp off"); a.plot(t, one[:, 2], color=BR[2], label="B3 queue"); g = one[:, 6] > .5; a.fill_between(t, -1.1, -.3, where=g, color=BR[2], alpha=.55, lw=0, label="B3 green", step="post"); a.set_ylim(-1.3, 9); a.set_yticks([0, 3, 6, 9]); a.set_ylabel("Vehicles"); top(a, 3)
         save(f, f"test_T{i:02d}")
 
 
@@ -95,7 +135,7 @@ def sitra():
     for i in range(14): a.text(908, i, f"{np.nanmax(Q[i]):.0f}", va="center", fontsize=8)
     a.text(908, -.72, "Peak", va="bottom", fontsize=8, color=SUB); a.set_yticks(range(14), [f"T{i + 1}  {TN[i]}" for i in range(14)]); a.tick_params(axis="y", labelcolor=INK); a.grid(False); a.spines["bottom"].set_visible(False); a.set_xticks(range(0, 901, 150)); a.set_xlabel("Time (s)")
     cb = f.colorbar(im, ax=a, fraction=.03, pad=.055, ticks=[1, 3, 10, 30, 100]); cb.ax.minorticks_off(); cb.ax.set_yticklabels(["1", "3", "10", "30", "100"]); cb.outline.set_visible(False); cb.set_label("Queue on B1 to B3 (veh)")
-    a.legend(handles=[Line2D([], [], color=ORA, lw=2.4, label="Event")], loc="lower left", bbox_to_anchor=(-.01, .985)); save(f, "sitra_carpet")
+    a.legend(handles=[Line2D([], [], color=ORA, lw=2.4, label="Event")], loc="lower left", bbox_to_anchor=(-.01, .985)); save(f, "sitra_carpet"); cells(UN8[:, :7], [LB[c].replace(" ", "\n").replace("x-P", "x-\nP") for c in C8[:7]], UN8[:, :7] / UN8[:, :1], "heat_rivals", "Delay ÷ SITRA MPC", sep=[.5], bold=UN8[:, :7] == UN8[:, :7].min(1, keepdims=True), div=True, h=3.7)
 
 
 VG = [("v1", "v1"), ("v2", "v2"), ("v3", "v3"), ("v4", "v4, v5, v6"), ("v7", "v7"), ("v8", "v8"), ("v9", "v9"), ("v10", "v10"), ("v11", "v11"), ("v12", "v12"), ("v13", "v13"), ("v14", "v14"), ("final", "Final")]
@@ -104,18 +144,12 @@ VG = [("v1", "v1"), ("v2", "v2"), ("v3", "v3"), ("v4", "v4, v5, v6"), ("v7", "v7
 def versions():
     s = UN8[:, 0]; x = np.arange(14)
     for k, l in VG:
-        f, a = fig(S, 1.95); v = VU[:, VN.index(k)]
-        for i in x: a.plot([i, i], [s[i], v[i]], color="#d5d8dc" if v[i] <= s[i] else "#efb3b5", lw=3.4, zorder=1)
-        a.plot(x, s, "o", ms=5.6, color=BLUE, mec="white", mew=.9, label="SITRA MPC"); a.plot(x, v, "o", ms=5.6, color=ORA, mec="white", mew=.9, label=l)
-        a.set_yscale("log"); a.yaxis.set_major_locator(FixedLocator([10, 20, 50, 100])); a.yaxis.set_minor_locator(NullLocator()); a.yaxis.set_major_formatter(FuncFormatter(lambda q, _: f"{q:.0f}")); a.set_ylim(7.5, 210)
-        a.set_xticks(x, [str(i + 1) for i in x]); a.set_xlabel("Test T1 to T14"); a.set_ylabel("Delay (s/veh)"); top(a, 2)
-        a.text(1, 1.03, f"mean {v.mean():.1f} s", transform=a.transAxes, ha="right", va="bottom", fontsize=8, fontweight="semibold"); save(f, f"version_{k}")
+        f, a = fig(S, 1.7); v = VU[:, VN.index(k)]; r = 100 * (v / s - 1); c = [ORA if q < 0 else RED for q in r]; h = np.minimum(r, 32); a.vlines(x, 0, h, color=c, lw=5, alpha=.4); a.scatter(x, h, s=34, color=c, ec="white", lw=.8, zorder=3); a.axhline(0, color=BLUE, lw=1.8)
+        for q in x:
+            if r[q] > 32: a.text(q + .45, 27, f"+{r[q]:.0f}%", fontsize=7.5, va="center", color=INK, fontweight="semibold")
+        a.set_ylim(-58, 38); a.set_yticks([-50, -25, 0, 25], ["−50%", "−25%", "0", "+25%"]); a.set_xticks(x, [str(q + 1) for q in x]); a.set_xlabel("Test T1 to T14"); a.set_ylabel("Delay against SITRA")
+        a.text(0, 1.03, l, transform=a.transAxes, va="bottom", fontsize=9, fontweight="bold"); a.text(1, 1.03, f"mean {v.mean():.1f} s   SITRA MPC {s.mean():.1f} s", transform=a.transAxes, ha="right", va="bottom", fontsize=7.5, color=SUB); save(f, f"version_{k}")
     M = np.column_stack([s, VU]); cells(M, ["SITRA\nMPC"] + VN, M / VU.min(1, keepdims=True), "heat_versions", "Delay ÷ best version", sep=[.5], bold=np.column_stack([np.zeros(14, bool), VU == VU.min(1, keepdims=True)]))
-    cols = [k for k, _ in VG]; X = VU[:, [VN.index(k) for k in cols]]; n = len(cols); Wn = np.array([[(X[:, i] < X[:, j] - 1e-3).sum() for j in range(n)] for i in range(n)])
-    f, a = fig(W, 3.9); im = a.imshow(np.ma.masked_array(Wn, np.eye(n, dtype=bool)), cmap=SEQ, vmin=0, vmax=14, aspect="auto")
-    for i in range(n):
-        for j in range(n): a.text(j, i, "·" if i == j else Wn[i, j], ha="center", va="center", fontsize=8, color="white" if Wn[i, j] > 8 and i != j else INK)
-    lab = ["v4–6" if k == "v4" else k for k in cols]; a.set_xticks(range(n), lab); a.set_yticks(range(n), lab); a.set_xlabel("Tests won against this version"); a.set_ylabel("Version"); gaps(a, n, n); cb = f.colorbar(im, ax=a, fraction=.035, pad=.015); cb.outline.set_visible(False); cb.set_label("Tests won (of 14)"); save(f, "version_matrix")
     f, a = fig(W, 2.6); k = ["SITRA\nMPC"] + VN; u = np.r_[s.mean(), VU.mean(0)]; tt = np.r_[TU8[:, 0].mean(), VT.mean(0)]; x = np.arange(len(k))
     a.bar(x, u, .8, color=[BLUE] + ["#f2b394"] * (len(VN) - 1) + [ORA]); a.plot(x, tt, "o", ms=6, mfc="white", mec=INK, mew=1.2, label="Tuning seeds"); h, l = a.get_legend_handles_labels()
     act = UN8[:, 2].mean(); a.axhline(act, color=SUB, lw=1.3, ls=(0, (5, 3)), zorder=3); a.text(len(k) - .45, act + .7, f"Actuated {act:.1f}", ha="right", fontsize=8)
@@ -127,27 +161,61 @@ def gaps(a, nx, ny):
     a.grid(False); a.set_xticks(np.arange(-.5, nx), minor=True); a.set_yticks(np.arange(-.5, ny), minor=True); a.grid(which="minor", color="white", lw=2); a.tick_params(which="both", length=0); [q.set_visible(False) for q in a.spines.values()]
 
 
-def cells(M, cols, R, name, cl, sep=(), bold=None, rows=None):
-    f, a = fig(W, 4.25); im = a.imshow(R, cmap=SEQ, norm=LogNorm(1, 3), aspect="auto")
+def cells(M, cols, R, name, cl, sep=(), bold=None, div=False, h=4.0, rows=None, hi=3):
+    rows = rows or [f"T{i + 1}  {TN[i]}" for i in range(14)]; f, a = fig(W, h); im = a.imshow(R, cmap=DIV if div else SEQ, norm=LogNorm(1 / 2.2, 2.2) if div else LogNorm(1, hi), aspect="auto")
     for i in range(M.shape[0]):
-        for j in range(M.shape[1]): a.text(j, i, f"{M[i, j]:.1f}" if M[i, j] < 99.95 else f"{M[i, j]:.0f}", ha="center", va="center", fontsize=7.4, color="white" if R[i, j] > 2.05 else INK, fontweight="bold" if bold is not None and bold[i, j] else "normal")
-    a.set_xticks(range(len(cols)), cols); a.set_yticks(range(14), [f"T{i + 1}  {TN[i]}" for i in range(14)]); a.xaxis.tick_top(); a.tick_params(axis="x", labelcolor=INK); a.tick_params(axis="y", labelcolor=INK); gaps(a, len(cols), 14); [a.axvline(q, color="white", lw=7) for q in sep]
-    cb = f.colorbar(im, ax=a, fraction=.03, pad=.012, extend="max", ticks=[1, 1.5, 2, 3]); cb.ax.minorticks_off(); cb.ax.set_yticklabels(["1", "1.5", "2", "3"]); cb.outline.set_visible(False); cb.set_label(cl); save(f, name)
+        for j in range(M.shape[1]): a.text(j, i, f"{M[i, j]:.1f}" if M[i, j] < 99.95 else f"{M[i, j]:.0f}", ha="center", va="center", fontsize=7.4, color="white" if (R[i, j] > 2.05 * hi / 3 if not div else abs(np.log(R[i, j])) > .6) else INK, fontweight="bold" if bold is not None and bold[i, j] else "normal")
+    a.set_xticks(range(len(cols)), cols); a.set_yticks(range(len(rows)), rows); a.xaxis.tick_top(); a.tick_params(axis="x", labelcolor=INK); a.tick_params(axis="y", labelcolor=INK); gaps(a, len(cols), len(rows)); [a.axvline(q, color="white", lw=7) for q in sep]
+    tk = [.5, .7, 1, 1.4, 2] if div else [1, 1.5, 2, 3][:4 if hi == 3 else 3]; cb = f.colorbar(im, ax=a, fraction=.03, pad=.012, extend="neither" if div else "max", ticks=tk); cb.ax.minorticks_off(); cb.ax.set_yticklabels([f"{q:g}" for q in tk]); cb.outline.set_visible(False); cb.set_label(cl); save(f, name)
 
 
 def results():
     for i in range(1, 15):
-        f, a = fig(S, 2.12)
+        ym = max(Z[f"ONE_{i}_{c}"][:, :3].max() for c in ("SITRA", "ICTMTetris")) * 1.06
+        for c in ("SITRA", "ICTMTetris"):
+            f, a = fig(S, 1.72); o = Z[f"ONE_{i}_{c}"]; n = len(o); t = np.arange(n); lo = -ym * .17
+            if i in WIN: shade(a, i)
+            for b in range(3): a.plot(t, o[:, b], color=BR[b], lw=1.25); a.fill_between(t, lo, lo * .35, where=o[:, 4 + b] > .5, color=BR[b], lw=0, step="post")
+            tax(a, n); a.set_ylim(lo * 1.08, ym); a.yaxis.set_major_locator(plt.MaxNLocator(4, integer=True)); a.set_yticks([y for y in a.get_yticks() if 0 <= y <= ym]); a.set_ylim(lo * 1.08, ym); a.set_ylabel("Queue (veh)"); a.legend(handles=[Line2D([], [], color=BR[b], lw=2.5, label=BN[b]) for b in range(3)], loc="lower right", bbox_to_anchor=(1.01, .985), ncol=3, borderaxespad=.1); a.text(0, 1.03, LB[c], transform=a.transAxes, va="bottom", fontsize=8.5, fontweight="bold"); save(f, f"switch_T{i:02d}_{c}")
+        f, a = fig(S, 2.1); Q = {c: Z[f"ONE_{i}_{c}"][:, :3].sum(1) for c in C8}; od = np.argsort(UN8[i - 1])
         if i in WIN: shade(a, i)
-        for c in C8:
-            hi = c in ("SITRA", "Actuated", "ICTMTetris"); q = smooth(Z[f"TR_{i}_{c}"]); a.plot(q, color=CO[c], lw=2 if c == "ICTMTetris" else 1.5 if hi else .8, zorder=4 if c == "ICTMTetris" else 3 if hi else 2, alpha=1 if hi else .75)
-        tax(a, len(q)); a.set_ylim(0, None); a.set_ylabel("Queue, B1 to B3 (veh)")
-        hs = [Line2D([], [], color=BLUE, label="SITRA MPC"), Line2D([], [], color=AQ, label="Actuated"), Line2D([], [], color=ORA, lw=2.2, label="ICTM-Tetris"), Line2D([], [], color=GREY, lw=1, label="Others")]
-        a.legend(handles=hs, loc="lower left", bbox_to_anchor=(-.02, .985), ncol=4, borderaxespad=.1, fontsize=7, columnspacing=.8, handlelength=1); save(f, f"queue_T{i:02d}")
-        f, a = fig(S, 2.12); u, t = UN8[i - 1], TU8[i - 1]; o = np.argsort(u); m = max(u.max(), t.max())
-        a.barh(range(8), u[o], .6, color=[CO[C8[j]] for j in o]); a.plot(t[o], range(8), "o", ms=4.6, mfc="white", mec=INK, mew=1); a.set_yticks(range(8), [LB[C8[j]] for j in o]); a.tick_params(axis="y", labelcolor=INK); a.invert_yaxis(); a.grid(axis="y", visible=False); a.grid(axis="x", visible=True)
-        [a.text(max(u[j], t[j]) + m * .03, y, f"{u[j]:.1f}", va="center", fontsize=7.5) for y, j in enumerate(o)]; a.set_xlim(0, m * 1.14); a.set_xlabel("Mean delay (s/veh)")
-        a.legend(handles=[Patch(color=GREY, label="Unseen seeds" if i != 6 else "Fixed arrivals"), Line2D([], [], ls="", marker="o", mfc="white", mec=INK, ms=4.6, label="Tuning seeds" if i != 6 else "Same run")], loc="lower left", bbox_to_anchor=(-.02, .985), ncol=2, borderaxespad=.1); save(f, f"bar_T{i:02d}")
+        for y, j in enumerate(od):
+            q = Q[C8[j]]; x = np.arange(len(q)); b0 = 7 - y; yy = b0 + .86 * q / q.max(); up = np.diff(smooth(q, 9), prepend=0) > 1e-6; [a.fill_between(x, b0, yy, where=w | np.r_[False, w[:-1]], color=c, lw=0, zorder=3) for w, c in ((~up, DOWN), (up, UP))]; a.text(1.01 * len(q), b0 + .4, f"{q.max():.0f}", fontsize=7, color=SUB, va="center")
+        tax(a, len(q)); a.set_ylim(-.12, 8.05); a.set_yticks([7.3 - y for y in range(8)], [LB[C8[j]] for j in od]); a.tick_params(axis="y", labelcolor=INK, labelsize=7.2); a.grid(False); a.text(1.01 * len(q), 8.12, "Peak", fontsize=7, color=SUB, va="bottom")
+        a.legend(handles=[Line2D([], [], color=UP, lw=2, label="Filling"), Line2D([], [], color=DOWN, lw=2, label="Emptying")], loc="lower left", bbox_to_anchor=(-.02, .985), ncol=2, borderaxespad=.1); save(f, f"slope_T{i:02d}")
+        f, a = fig(S, 2.1); u = UN8[i - 1]; o = np.argsort(u); m = u.max()
+        a.barh(range(8), u[o], .68, color=[CO[C8[j]] for j in o]); a.set_yticks(range(8), [LB[C8[j]] for j in o]); a.tick_params(axis="y", labelcolor=INK, labelsize=7.2); a.invert_yaxis(); a.grid(axis="y", visible=False); a.grid(axis="x", visible=False)
+        [a.text(u[j] + m * .02, y, f"{u[j]:.1f}", va="center", fontsize=8, fontweight="bold" if C8[j] == "ICTMTetris" else "normal") for y, j in enumerate(o)]; a.set_xlim(0, m * 1.13); a.set_xlabel("Mean delay (s/veh)"); save(f, f"bar_T{i:02d}")
+
+
+def bars_h(name, rows, h=2.3, xl="Mean time loss (s/veh)"):
+    f, a = fig(S, h); rows = sorted(rows, key=lambda r: r[1]); m = max(r[1] for r in rows); a.barh(range(len(rows)), [r[1] for r in rows], .68, color=[r[2] for r in rows]); a.set_yticks(range(len(rows)), [r[0] for r in rows]); a.tick_params(axis="y", labelcolor=INK, labelsize=7.2); a.invert_yaxis(); a.grid(False)
+    [a.text(r[1] + m * .02, y, f"{r[1]:.0f}", va="center", fontsize=8, fontweight="bold" if r[2] == ORA else "normal") for y, r in enumerate(rows)]; a.set_xlim(0, m * 1.13); a.set_xlabel(xl); save(f, name)
+
+
+def city_map():
+    """Coimbatore network of the SUMO runs, drawn from the stored OpenStreetMap extract"""
+    pc, pp = (f"{ROOT}/data/osm/coimbatore_{n}.json" for n in ("city", "peelamedu")); D = json.load(open(pc))["elements"]; N = {e["id"]: (e["lon"], e["lat"]) for e in D if e["type"] == "node"}; cor = {e["id"] for e in json.load(open(pp))["elements"] if e["type"] == "way"}
+    x0, y0 = min(v[0] for v in N.values()), min(v[1] for v in N.values()); kx = 111.32 * np.cos(np.radians(11.02)); km = lambda q: ((q[0] - x0) * kx, (q[1] - y0) * 110.6)
+    f, a = plt.subplots(figsize=(W, 3.9), layout="constrained"); a.set_aspect("equal"); big = ("motorway", "trunk", "primary")
+    for e in D:
+        if e["type"] != "way": continue
+        c = np.array([km(N[i]) for i in e["nodes"] if i in N]); on = e["id"] in cor; m = e.get("tags", {}).get("highway", "").startswith(big); a.plot(*c.T, color=ORA if on else "#a9b0b8" if m else "#d5d9dd", lw=(2.1 if m else 1.4) if on else (1.5 if m else .8), zorder=2 if on else 1, solid_capstyle="round")
+    G = np.load(f"{H}/data/sumo_city_signals.npz"); P = np.array([km(q) for q in G["lonlat"]]); tg = G["near_osm_signal"]; sg = np.ones(len(P), bool); assert len(P) == 333
+    a.scatter(*P[sg & ~tg].T, s=9, color="#5b86b8", ec="white", lw=.4, zorder=3); a.scatter(*P[sg & tg].T, s=20, color="#12305c", ec="white", lw=.5, zorder=4); j = km((77.0374, 11.0381)); a.plot(*j, "*", ms=15, color=RED, mec="white", mew=1, zorder=6); a.annotate("SITRA Junction", j, (j[0] + 4.3, j[1] - 1.9), fontsize=8.5, fontweight="semibold", bbox=dict(fc="white", ec="none", pad=1.5), arrowprops=dict(arrowstyle="-", color=INK, lw=.8), zorder=7)
+    a.set_xlabel("East (km)"); a.set_ylabel("North (km)"); a.grid(False); a.legend(handles=[Line2D([], [], color=ORA, lw=2.5, label="Avinashi Road corridor"), Line2D([], [], color="#a9b0b8", lw=2, label="Other roads"), Line2D([], [], ls="", marker="o", ms=5.5, color="#12305c", label=f"Signal in OpenStreetMap ({int((sg & tg).sum())})"), Line2D([], [], ls="", marker="o", ms=4, color="#5b86b8", label=f"Signal assumed ({int((sg & ~tg).sum())})")], loc="lower left", bbox_to_anchor=(-.01, 1.0), ncol=4, fontsize=7.5, columnspacing=1); save(f, "map_sumo")
+
+
+def networks():
+    import csv
+    D = f"{ROOT}/Results/Journal_Final/data"; L = np.load(f"{H}/data/sumo_live_sitra_junction.npz"); ts = L["tests"]; X = L["delay"][ts - 1].mean(2); print("live SUMO means", dict(zip(C8, X.mean(0).round(1)))); assert list(L["names"]) == C8
+    cells(X, [LB[c].replace(" ", "\n").replace("-T", "-\nT").replace("x-P", "x-\nP") for c in C8], X / X.min(1, keepdims=True), "heat_live", "Delay ÷ best controller", sep=[6.5], bold=X == X.min(1, keepdims=True), rows=[f"T{i}  {TN[i - 1]}" for i in ts], h=3.45)
+    f, a = fig(W, 2.35); x = np.arange(8); o = np.argsort(X.mean(0)); cm = UN8[ts - 1].mean(0); a.bar(x - .2, cm[o], .36, color=[CO[C8[j]] for j in o], alpha=.38); a.bar(x + .2, X.mean(0)[o], .36, color=[CO[C8[j]] for j in o]); [(a.text(k - .2, cm[j] + .8, f"{cm[j]:.1f}", ha="center", fontsize=7.5, color=SUB), a.text(k + .2, X.mean(0)[j] + .8, f"{X.mean(0)[j]:.1f}", ha="center", fontsize=7.5, fontweight="semibold")) for k, j in enumerate(o)]
+    a.set_xticks(x, [LB[C8[j]] for j in o]); a.tick_params(axis="x", labelcolor=INK); a.set_ylim(0, 58); a.set_ylabel("Mean delay (s/veh)"); a.legend(handles=[Patch(color="#7d838c", alpha=.38, label="Circuit model"), Patch(color="#7d838c", label="SUMO, single vehicles")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); save(f, "bar_live")
+    for fn, nm in (("fig_s7_sumo_corridor", "net_corridor"), ("fig_s7_sumo_city", "net_city")):
+        r = {x["Event"]: x for x in csv.DictReader(open(f"{D}/{fn}.csv"))}["Mean"]; lab = {"Fixed-40": ("Fixed time", GREY), "SITRA-MPC": ("SITRA MPC", BLUE), "SCOOT-like": ("SCOOT-like", GREY), "SCATS-like": ("SCATS-like", GREY), "Actuated": ("Actuated", AQ), "MaxPressure": ("Max-Pressure", GREY), "Block-TetrisV13-final-noPolice-": ("ICTM, no police", "#f2b394"), "Block-TetrisV13-final": ("ICTM-Tetris", ORA)}
+        bars_h(nm, [(l, float(r[k]), c) for k, (l, c) in lab.items() if k in r])
+    RS = json.load(open(f"{ROOT}/Results/BlockTetris/resco/results.json"))["table"]; cs = ["SUMO-static", "Actuated", "MaxPressure", "ICTM-Tetris"]; Y = np.array([[RS[m][c]["mean"] for c in cs] for m in RS]); cells(Y, ["Fixed time", "Actuated", "Max-Pressure", "ICTM-Tetris"], Y / Y.min(1, keepdims=True), "heat_resco", "Delay ÷ best", sep=[2.5], bold=Y == Y.min(1, keepdims=True), rows=list(RS), h=2.7)
 
 
 def overall():
@@ -165,19 +233,14 @@ def overall():
     for y, j in enumerate(o): a.plot([u[j], t[j]], [y, y], color=CO[C8[j]], alpha=.35, lw=6); a.plot(u[j], y, "o", ms=10, color=CO[C8[j]], mec="white", mew=1.3); a.plot(t[j], y, "o", ms=7.5, mfc="white", mec=CO[C8[j]] if CO[C8[j]] != GREY else "#7d838c", mew=1.8); a.text(max(u[j], t[j]) + 1.6, y, f"{u[j]:.1f} / {t[j]:.1f}", va="center", fontsize=8)
     a.set_yticks(range(8), [LB[C8[j]] for j in o]); a.tick_params(axis="y", labelcolor=INK); a.invert_yaxis(); a.grid(axis="y", visible=False); a.grid(axis="x", visible=True); a.set_xlim(24, 63); a.set_xlabel("Mean delay (s/veh), axis starts at 24")
     a.legend(handles=[Line2D([], [], ls="", marker="o", ms=8, color="#7d838c", label="Unseen seeds"), Line2D([], [], ls="", marker="o", ms=6.5, mfc="white", mec="#7d838c", mew=1.6, label="Tuning seeds")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); save(f, "overall_dumbbell")
-    f, a = fig(W, 1.75); g = [Z["ONE_6_SITRA"][:, 4:7], Z["ONE_6_ICTMTetris"][:, 4:7]]; bc = [BLUE, "#8fb9ea", "#143f75"]; a.axvspan(200, 400, color=SHADE, lw=0, zorder=0)
-    for y, G in enumerate(g):
-        for b in range(3):
-            on = np.flatnonzero(np.diff(np.r_[0, G[:, b] > .5, 0])); a.broken_barh([(p, q - p) for p, q in on.reshape(-1, 2)], (y - .34, .68), color=bc[b], lw=0)
-    a.set_yticks([0, 1], ["SITRA MPC", "ICTM-Tetris"]); a.tick_params(axis="y", labelcolor=INK); a.invert_yaxis(); a.grid(False); a.set_xlim(0, 600); a.set_xlabel("Time (s)"); a.legend(handles=[Patch(color=c, label=f"B{i + 1} green") for i, c in enumerate(bc)] + [Patch(color=SHADE, label="Surge on B1")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=4); save(f, "green_barcode")
-    for n_, G in zip(("SITRA", "ICTM"), g): print(n_, "greens in T6", [int((np.diff(np.r_[0, G[:, b] > .5]) == 1).sum()) for b in range(3)], "green s", G.sum(0))
-    B = f"{ROOT}/Results/BlockTetris"; RS = json.load(open(f"{B}/resco/results.json"))["table"]
-    P = [("Corridor, peak (no police)", 100 * (452 / 487 - 1)), ("Corridor, heavy (no police)", 100 * (807 / 878 - 1)), ("Corridor, peak", 100 * (423 / 487 - 1)), ("Corridor, heavy", 100 * (785 / 878 - 1)), ("Full city", 100 * (283 / 417 - 1))]
-    P += [("RESCO " + m, 100 * (RS[m]["ICTM-Tetris"]["mean"] / min(RS[m][c]["mean"] for c in ("SUMO-static", "Actuated", "MaxPressure")) - 1)) for m in RS]; print([(p, round(v, 1)) for p, v in P])
-    f, a = fig(W, 3.1); y = np.arange(len(P)); v = np.array([p[1] for p in P]); [a.plot([0, q], [i, i], color=ORA if q < 0 else GREY, alpha=.45, lw=5) for i, q in enumerate(v)]; a.scatter(v, y, s=75, color=[ORA if q < 0 else "#7d838c" for q in v], ec="white", lw=1.2, zorder=3); a.axvline(0, color=INK, lw=1)
-    [a.text(q + (2.4 if q >= 0 else -2.4), i, ("0%" if abs(q) < .5 else f"{q:+.0f}%".replace("-", "−")), va="center", ha="left" if q >= 0 else "right", fontsize=8) for i, q in enumerate(v)]; a.set_yticks(y, [p[0] for p in P]); a.tick_params(axis="y", labelcolor=INK); a.invert_yaxis(); a.grid(axis="y", visible=False); a.grid(axis="x"); a.set_xlim(min(v) - 14, max(v) + 14); a.set_xlabel("Change against the best rival (%), negative is better for ICTM-Tetris")
-    a.legend(handles=[Line2D([], [], ls="", marker="o", ms=8, color=ORA, label="ICTM-Tetris better"), Line2D([], [], ls="", marker="o", ms=8, color="#7d838c", label="Rival better or equal")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); save(f, "networks")
+    f, a = fig(W, 2.75); x = np.arange(14); o = np.argsort(UN8.mean(0)); wd = .105
+    pal = {**CO, "SOTL": "#8d939c", "MaxPressure": "#a5abb3", "Webster": "#bcc1c8", "CycleMP": "#d0d4d9", "CapBP": "#e2e5e8"}
+    for k, j in enumerate(o): a.bar(x + (k - 3.5) * wd, UN8[:, j], wd * .92, color=pal[C8[j]], label=LB[C8[j]])
+    a.set_xticks(x, [f"T{i + 1}" for i in x]); a.set_xlim(-.55, 13.55); a.set_ylabel("Mean delay (s/veh)"); a.set_xlabel("Test"); a.legend(loc="lower left", bbox_to_anchor=(-.01, .985), ncol=8, columnspacing=.8, handlelength=.8, fontsize=7); save(f, "bar_all")
 
 
 if __name__ == "__main__":
-    tests(); sitra(); versions(); results(); overall(); print(len(os.listdir(OUT)), "figures")
+    import sys
+    for g in (model, tests, sitra, versions, results, overall, networks, city_map):       # name one or more groups to redraw only those
+        if len(sys.argv) < 2 or g.__name__ in sys.argv: g()
+    print(len(os.listdir(OUT)), "figures")

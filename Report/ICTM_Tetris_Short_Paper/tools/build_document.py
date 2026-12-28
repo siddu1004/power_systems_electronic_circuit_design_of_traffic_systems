@@ -9,40 +9,45 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(H); B 
 TITLE = "ICTM-Tetris: A Circuit-Based Traffic Signal Controller for SITRA Junction, Tested in Fourteen Conditions"
 AUTH = "Sai Siddardh, Sreedev, R. R. Lekshmi, Dr. S. Sampath Kumar"; W = 6.7; NAVY = RGBColor(0x12, 0x3C, 0x74); INK = RGBColor(0x33, 0x33, 0x33)
 t = open("manuscript.md").read()
-t = re.sub(r"^RES (\d+) :: (.+?) :: (.+)$", lambda m: f"### {m[2]}\n\n{m[3]}\n\nPAIR q{m[1]} queue_T{int(m[1]):02d} d{m[1]} bar_T{int(m[1]):02d} :: {m[2].split('. ')[0]}: queue over time. || {m[2].split('. ')[0]}: mean delay of the eight controllers.", t, flags=re.M)
+def res(m):
+    n, k = m[1], int(m[1])
+    return f"### {m[2]}\n\n{m[3]}\n\nPAIR a{n} switch_T{k:02d}_ICTMTetris b{n} switch_T{k:02d}_SITRA :: T{n}: switching of ICTM-Tetris. || T{n}: switching of SITRA MPC.\n\nPAIR c{n} slope_T{k:02d} d{n} bar_T{k:02d} :: T{n}: filling and emptying, eight controllers. || T{n}: mean delay."
+
+
+t = re.sub(r"^RES (\d+) :: (.+?) :: (.+)$", res, t, flags=re.M)
 F, Q, P, T = {}, {}, [], {}
 for l in t.split("\n"):
     a = l.split()
     if l.startswith("TAB "): T[a[1]] = len(T) + 1
     if l.startswith("EQ "): Q[a[1]] = len(Q) + 1
-    if l.startswith(("FIG ", "PAIR ")): F[a[1]] = len(F) + 1
+    if l.startswith(("FIG ", "LAND ", "PAIR ")): F[a[1]] = len(F) + 1
     if l.startswith("PAIR "): F[a[3]] = len(F) + 1
 for d, k in ((F, "F"), (Q, "E"), (T, "T")):
     use = set(re.findall(r"\{%s:(\w+)\}" % k, t)); assert use == set(d), (k, use ^ set(d))
-body = "\n".join(l for l in t.split("\n") if not l.startswith(("FIG", "PAIR"))); seen = list(dict.fromkeys(re.findall(r"\{F:(\w+)\}", body))); print("first mention out of order:", [a for i, a in enumerate(seen) if i and F[a] < F[seen[i - 1]]])
+body = "\n".join(l for l in t.split("\n") if not l.startswith(("FIG", "LAND", "PAIR"))); seen = list(dict.fromkeys(re.findall(r"\{F:(\w+)\}", body))); print("first mention out of order:", [a for i, a in enumerate(seen) if i and F[a] < F[seen[i - 1]]])
 
 
 def fig(m): P.append([(F[m[1]], m[2], float(m[3]), m[4])]); return f"ZZFIG{len(P) - 1}"
 def pair(m): P.append([(F[m[1]], m[2], 3.25, m[5]), (F[m[3]], m[4], 3.25, m[6])]); return f"ZZFIG{len(P) - 1}"
 
 
-t = re.sub(r"^FIG (\S+) (\S+) (\S+) :: (.+)$", fig, t, flags=re.M); t = re.sub(r"^PAIR (\S+) (\S+) (\S+) (\S+) :: (.+?) \|\| (.+)$", pair, t, flags=re.M)
+LANDS = {m[1] for m in re.finditer(r"^LAND (\S+)", t, re.M)}; LN = {F[k] for k in LANDS}; t = re.sub(r"^(?:FIG|LAND) (\S+) (\S+) (\S+) :: (.+)$", fig, t, flags=re.M); t = re.sub(r"^PAIR (\S+) (\S+) (\S+) (\S+) :: (.+?) \|\| (.+)$", pair, t, flags=re.M)
 t = re.sub(r"^EQ (\S+) :: (.+)$", lambda m: "$$" + m[2].replace(r",\qquad", "\\text{,\u2003\u2003}") + "$$", t, flags=re.M)
 t = re.sub(r"^TAB (\S+) :: (.+)$", lambda m: f": **Table {T[m[1]]}.** {m[2]}", t, flags=re.M); t = re.sub(r"\{T:(\w+)\}", lambda m: f"Table\u00a0{T[m[1]]}", t)
 t = re.sub(r"^ZZFIG(\d+)$", lambda m: f"ZZFIG{m[1]}\n\n" + "\n\n".join(f"ZZCAP {c}" for *_, c in P[int(m[1])]), t, flags=re.M)
 t = re.sub(r"\{F:(\w+)\}", lambda m: f"Fig.\u00a0{F[m[1]]}", t); t = re.sub(r"\{E:(\w+)\}", lambda m: f"Eq.\u00a0({Q[m[1]]})", t)
 open(f"{B}/m.md", "w").write(t)
 subprocess.run(["pandoc", f"{B}/m.md", "-o", f"{B}/raw.docx", "--citeproc", "--csl", "tools/ieee.csl", "--bibliography", "../IEEE_Conference_Paper/refs.bib", "-f", "markdown"], check=True)
-d = Document(f"{B}/raw.docx"); s = d.sections[0]; s.page_width, s.page_height = Inches(8.27), Inches(11.69); s.left_margin = s.right_margin = Inches(.785); s.top_margin = s.bottom_margin = Inches(.75)
+d = Document(f"{B}/raw.docx"); s = d.sections[0]; s.page_width, s.page_height = Inches(8.27), Inches(11.69); s.left_margin = s.right_margin = Inches(.785); s.top_margin, s.bottom_margin, s.footer_distance = Inches(.65), Inches(.65), Inches(.35)
 for st in d.styles:
     if st.type == 1:
         st.font.name = "Times New Roman"; rf = st.element.get_or_add_rPr().find(qn("w:rFonts")); [rf.attrib.pop(a) for a in list(rf.attrib) if "Theme" in a]; [rf.set(qn(a), "Times New Roman") for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia")]
-for n, z, b, a in (("Heading 1", 15, 14, 5), ("Heading 2", 12.5, 10, 3), ("Heading 3", 11, 8, 2)):
+for n, z, b, a in (("Heading 1", 15, 14, 5), ("Heading 2", 12.5, 10, 3), ("Heading 3", 11, 6, 1)):
     q = next(x for x in d.styles if x.name == n and x.type == 1); q.font.size, q.font.bold, q.font.color.rgb = Pt(z), True, NAVY; q.paragraph_format.space_before, q.paragraph_format.space_after, q.paragraph_format.keep_with_next = Pt(b), Pt(a), True
 
 
 def caption(p, no, runs):
-    f = p.paragraph_format; p.alignment = AL.LEFT; f.space_before, f.space_after, f.line_spacing, f.right_indent = Pt(1), Pt(5), 1.0, Inches(.12); p.add_run(f"Fig. {no}. ").bold = True; [p._p.append(x) for x in runs]
+    f = p.paragraph_format; p.alignment = AL.LEFT; f.space_before, f.space_after, f.line_spacing, f.right_indent = Pt(1), Pt(3), 1.0, Inches(.12); p.add_run(f"Fig. {no}. ").bold = True; [p._p.append(x) for x in runs]
     for r in p.runs: r.font.size = Pt(9); r.font.color.rgb = INK
 
 
@@ -65,7 +70,7 @@ def widths(tb, ws):
         for c, w in zip(r.cells, ws): c.width = Inches(w)
 
 
-ps = list(d.paragraphs)
+ps = list(d.paragraphs); lands = []
 for i, p in enumerate(ps):
     m = re.fullmatch(r"ZZFIG(\d+)", p.text.strip())
     if not m: continue
@@ -73,10 +78,10 @@ for i, p in enumerate(ps):
     for c in cp:
         assert c.text.startswith("ZZCAP"), c.text; rr = [x for x in c._p if x.tag != qn("w:pPr")]; tx = next(x for x in c._p.iter(qn("w:t"))); assert tx.text.startswith("ZZCAP"); tx.text = tx.text[5:].lstrip(); runs.append(rr)
     if len(it) == 1:
-        no, f, w, _ = it[0]; p.clear(); p.add_run().add_picture(f"figures/{f}.png", width=Inches(min(w, 6.5))); p.alignment = AL.CENTER; k = p.paragraph_format; k.keep_with_next, k.space_before, k.space_after = True, Pt(3), Pt(0); q = cp[0].insert_paragraph_before(""); caption(q, no, runs[0])
+        no, f, w, _ = it[0]; p.clear(); p.add_run().add_picture(f"figures/{f}.png", width=Inches(w if no in LN else min(w, 6.5))); p.alignment = AL.CENTER; k = p.paragraph_format; k.keep_with_next, k.space_before, k.space_after = True, Pt(3), Pt(0); q = cp[0].insert_paragraph_before(""); caption(q, no, runs[0]); no in LN and lands.append((p, q))
     else:
         tb = d.add_table(1, 2); nobord(tb); p._p.addprevious(tb._tbl); widths(tb, (W / 2, W / 2)); tb.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-        for cell, (no, f, w, _), rr in zip(tb.rows[0].cells, it, runs): a = cell.paragraphs[0]; a.add_run().add_picture(f"figures/{f}.png", width=Inches(w)); k = a.paragraph_format; k.space_after, k.space_before, k.keep_with_next = Pt(0), Pt(2), True; caption(cell.add_paragraph(), no, rr)
+        for cell, (no, f, w, _), rr in zip(tb.rows[0].cells, it, runs): a = cell.paragraphs[0]; a.add_run().add_picture(f"figures/{f}.png", width=Inches(w)); k = a.paragraph_format; k.space_after, k.space_before, k.keep_with_next = Pt(0), Pt(2), False; caption(cell.add_paragraph(), no, rr)
         p._p.getparent().remove(p._p)
     for x in cp: x._p.getparent().remove(x._p)
 for p in ps:
@@ -86,11 +91,12 @@ for p in ps:
         k.keep_with_next, k.space_before, k.space_after = True, Pt(4), Pt(3)
         for r in p.runs: r.italic = False; r.font.size = Pt(9.5)
         continue
-    bib = p.style.name == "Bibliography"; k.space_before, k.space_after, k.line_spacing, k.widow_control = Pt(0), Pt(2 if bib else 6), 1.0 if bib else 1.08, True; p.alignment = AL.LEFT if bib else AL.JUSTIFY
+    bib = p.style.name == "Bibliography"; k.space_before, k.space_after, k.line_spacing, k.widow_control = Pt(0), Pt(2 if bib else 5), 1.0 if bib else 1.05, True; p.alignment = AL.LEFT if bib else AL.JUSTIFY
     for r in p.runs: r.font.size = Pt(9 if bib else 10.5)
     for r in p._p.iter(qn("w:r")):
         if r.getparent().tag == qn("w:hyperlink"):
             e = r.get_or_add_rPr(); z = OxmlElement("w:sz"); z.set(qn("w:val"), "18" if bib else "21"); [e.remove(o) for o in e.findall(qn("w:sz"))]; e.append(z)
+    if p._p.pPr is not None and p._p.pPr.numPr is not None: k.space_after = Pt(1)
     nx = p._p.getnext()
     if nx is not None and nx.tag == qn("w:tbl"): k.keep_with_next = True
 WS = {"Traffic": (2.2, 2.4, 2.1), "Version": (.9, 5.8), "Setting": (2.3, 3.1, 1.3), "Group": (1.7, .9, 4.1)}; todo = [x for x in d.tables if x.rows[0].cells[0].text in WS]; assert len(todo) == len(T)
@@ -121,5 +127,14 @@ for k, x in (("begin", None), (None, "PAGE"), ("end", None)):
     r = fp.add_run(); r.font.size = Pt(9); e = OxmlElement("w:fldChar" if k else "w:instrText"); r._r.append(e)
     if k: e.set(qn("w:fldCharType"), k)
     else: e.text = x
+if lands:                                       # the landscape pages form one section of their own
+    import copy
+    base = d.element.body.sectPr
+    def close(before, land):
+        x = copy.deepcopy(base); z = x.find(qn("w:pgSz"))
+        if land: w, h = z.get(qn("w:w")), z.get(qn("w:h")); z.set(qn("w:w"), h); z.set(qn("w:h"), w); z.set(qn("w:orient"), "landscape")
+        before._p.get_or_add_pPr().append(x)
+    prev = lands[0][0]._p.getprevious(); close(next(p for p in d.paragraphs if p._p is prev), False); close(lands[-1][1], True)
+    for p, _ in lands[1:]: p.paragraph_format.page_break_before = True
 d.core_properties.title, d.core_properties.author = TITLE, AUTH; d.save(f"{NAME}.docx")
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", f"{NAME}.docx"], check=True, stdout=subprocess.DEVNULL); print(len(F), "figures,", len(Q), "equations;", subprocess.check_output(["pdfinfo", f"{NAME}.pdf"], text=True).split("Pages:")[1].split()[0], "pages; words", len(t.split()))
