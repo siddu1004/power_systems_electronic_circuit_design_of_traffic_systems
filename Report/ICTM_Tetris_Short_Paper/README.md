@@ -1,12 +1,13 @@
 # ICTM-Tetris journal paper (short version)
 
-- `ICTM_Tetris_Journal_Paper.docx` / `.pdf`: the paper, 30 pages, 115 figures, 4 tables.
-- `manuscript.md`: the text. `figures/`: every graph as a separate PNG.
+- `ICTM_Tetris_Journal_Paper.docx` / `.pdf`: the paper, 27 pages, 63 figures, 16 equations, 5 tables.
+- `reports/Revision_Report.docx`: change summary, points to confirm, figure mapping, abbreviations, equation table.
+- `manuscript.md`: the text. `figures/originals/`: 53 untouched files from the ZIP of 120 figures. `figures/`: ten graphs and drawings without a match in the ZIP.
+- `spice/`: netlists of both circuit layers, written by `tools/make_spice.py` and run in ngspice 42. LTspice was not run.
 - `drawio/`: flowcharts, open them at app.diagrams.net.
 - `data/`: results behind the graphs. All fourteen versions: `python -m blocktetris.bench_versions OUT.npz` from the repository root.
 - SUMO checks of SITRA Junction: `python -m blocktetris.micro_check OUT.npz` replays the same arrivals and greens with single vehicles, `python -m blocktetris.micro_live OUT.npz` lets all eight controllers decide live (T9 and T10 left out).
-- `real_traffic.png` and `real_power.png` are the original Simscape diagrams from `Results/S5_physical/`, only enlarged. The voltage graphs use `S5_physical_results.mat` (SITRA MPC, T6).
-- `tools/`: `make_figures.py`, `make_flowcharts.py`, `make_schematics.py`, then `build_document.py BUILD_DIR`.
+- `tools/`: `make_figures.py`, `make_flowcharts.py`, `make_schematics.py`, then `build_document.py BUILD_DIR` and `make_reports.py BUILD_DIR`. `make_figures.py` also draws graphs of earlier paper versions.
 
 Versions 1 to 12 were made for road networks. Here their decision rules were rebuilt for one junction, so versions 4, 5 and 6 are identical.
 

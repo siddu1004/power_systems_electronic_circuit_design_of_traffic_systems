@@ -93,6 +93,16 @@ def model():
     f, a = fig(S, 2.0); [a.plot(1e3 * p["Time_s"], p[f"iCh{b + 1}_A"], color=BR[b], lw=1.4, label=f"Lamp {BN[b]}") for b in range(3)]; a.set_xlim(0, 700); a.set_ylim(0, None); a.set_xlabel("Time (ms)"); a.set_ylabel("Current (A)"); top(a, 3); save(f, "power_lamps")
 
 
+def spice():
+    """SPICE netlists (run in ngspice by make_spice.py) against the stored Simscape results."""
+    A = np.load(f"{H}/data/spice_layer_a.npz"); P = np.load(f"{H}/data/spice_layer_b.npz"); C4 = BR + ["#7d838c"]; f, a = fig(S, 2.3); v, q = A["A_ICTMTetris"], A["A_ICTMTetris_simscape"]; t = np.arange(len(v))
+    for b in range(4): a.plot(t, v[:, b], color=C4[b], lw=1.2, label=(BN + ["B4"])[b]); a.plot(t[b * 3::14], q[b * 3::14, b], "o", ms=2.8, mfc="white", mec=C4[b], mew=.8, zorder=4)
+    tax(a, len(v)); a.set_ylim(0, 8); a.set_ylabel("Voltage (V)"); a.legend(loc="lower left", bbox_to_anchor=(-.02, .985), ncol=4, borderaxespad=.1, columnspacing=.9); save(f, "spice_layer_a")
+    f, a = fig(S, 2.3); t = 1e3 * P["t"]
+    for k, c, n in (("dc", BLUE, "DC link"), ("bus", ORA, "24 V bus")): a.plot(t, P[k + "_simscape"], color=c, alpha=.35, lw=3, label=f"{n}, Simscape"); a.plot(t, P[k], color=c, lw=1, label=f"{n}, SPICE")
+    a.set_xlim(0, 700); a.set_ylim(0, 60); a.set_xlabel("Time (ms)"); a.set_ylabel("Voltage (V)"); a.legend(loc="lower left", bbox_to_anchor=(-.02, .985), ncol=2, borderaxespad=.1, columnspacing=.9); save(f, "spice_layer_b")
+
+
 def tests():
     for i in range(1, 15):
         f, a = fig(S, 1.95); n = len(Z[f"CNT_{i}"]); t = np.arange(n); cnt = Z[f"CNT_{i}"]; rate = 3600 * Z[f"RATE_{i}"]; one = Z[f"ONE_{i}_ICTMTetris"]; tax(a, n)
@@ -241,6 +251,6 @@ def overall():
 
 if __name__ == "__main__":
     import sys
-    for g in (model, tests, sitra, versions, results, overall, networks, city_map):       # name one or more groups to redraw only those
+    for g in (model, spice, tests, sitra, versions, results, overall, networks, city_map):       # name one or more groups to redraw only those
         if len(sys.argv) < 2 or g.__name__ in sys.argv: g()
     print(len(os.listdir(OUT)), "figures")

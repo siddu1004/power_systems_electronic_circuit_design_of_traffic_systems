@@ -1,0 +1,54 @@
+* Layer B, power path of SITRA Junction: 230 V mains, 36 V transformer, bridge, DC link, 24 V buck converter, three signal heads
+* Left out: over-current latch and under-voltage trip (neither acts in this test)
+.model MOS SW(Ron=0.01 Roff=1e7 Vt=5 Vh=0)
+Vac p 0 SIN(0 325.269 50)
+Rp p 0 1e6
+Et s1 s2 p 0 0.156522
+Rs s1 s3 0.2
+Ls s3 s4 0.5m
+Rref s2 0 1e7
+* numerical damping only, not in the Simscape model
+Rsn s4 sn 100
+Csn sn s2 10n
+Rsw sw sm 100
+Csw sm 0 10n
+BD1 s4 dc I=(V(s4,dc)-0.6+sqrt((V(s4,dc)-0.6)*(V(s4,dc)-0.6)+4e-4))/0.6+1e-8*V(s4,dc)
+BD2 s2 dc I=(V(s2,dc)-0.6+sqrt((V(s2,dc)-0.6)*(V(s2,dc)-0.6)+4e-4))/0.6+1e-8*V(s2,dc)
+BD3 0 s4 I=(V(0,s4)-0.6+sqrt((V(0,s4)-0.6)*(V(0,s4)-0.6)+4e-4))/0.6+1e-8*V(0,s4)
+BD4 0 s2 I=(V(0,s2)-0.6+sqrt((V(0,s2)-0.6)*(V(0,s2)-0.6)+4e-4))/0.6+1e-8*V(0,s2)
+Resr dc dcc 0.05
+Cdc dcc 0 2200u IC=0
+Rbleed dc 0 10k
+S0 dc sw gb 0 MOS
+BD5 0 sw I=(V(0,sw)-0.6+sqrt((V(0,sw)-0.6)*(V(0,sw)-0.6)+4e-4))/0.6+1e-8*V(0,sw)
+Lb sw bus 2m IC=0
+Cb bus 0 3300u IC=0
+Rd bus dm 1
+Cd dm 0 4.7m IC=0
+Rmin bus 0 240
+* PI controller with feed-forward and 10 kHz PWM
+Be e 0 V=24-V(bus)
+Bi 0 i I=25*V(e)*(1-u(0.03*V(e)+V(i)-0.5)*u(V(e))-u(-0.5-0.03*V(e)-V(i))*u(-V(e)))
+Ci i 0 1 IC=0
+Ri i 0 1e9
+Bdu d 0 V=min(0.95,max(0,max(-0.5,min(0.5,0.03*V(e)+V(i)))+24/max(V(dc),1)))
+Bc c 0 V=time*1e4-floor(time*1e4)
+Bg gb 0 V=10*u(V(d)-V(c))
+* one-green interlock and three channels
+Vg1 g1 0 PWL(0 0 0.2499995 0 0.2500005 1 0.3499995 1 0.3500005 0 0.6199995 0
++ 0.6200005 1 0.6399995 1 0.6400005 0 1.7 0)
+Bk1 k1 0 V=10*V(g1)*u(1.5-V(g1)-V(g2)-V(g3))
+SQ1 bus l1 k1 0 MOS
+RL1 l1 0 24
+Vg2 g2 0 PWL(0 0 0.3699995 0 0.3700005 1 0.4699995 1 0.4700005 0 0.6199995 0
++ 0.6200005 1 0.6399995 1 0.6400005 0 1.7 0)
+Bk2 k2 0 V=10*V(g2)*u(1.5-V(g1)-V(g2)-V(g3))
+SQ2 bus l2 k2 0 MOS
+RL2 l2 0 24
+Vg3 g3 0 PWL(0 0 0.4899995 0 0.4900005 1 0.5899995 1 0.5900005 0 1.7 0)
+Bk3 k3 0 V=10*V(g3)*u(1.5-V(g1)-V(g2)-V(g3))
+SQ3 bus l3 k3 0 MOS
+RL3 l3 0 24
+.options reltol=0.002 abstol=1e-6 vntol=1e-4 method=gear itl4=200
+.tran 10u 0.7 0 1u uic
+.end

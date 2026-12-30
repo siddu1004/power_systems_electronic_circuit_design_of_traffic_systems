@@ -39,7 +39,7 @@ def algorithm():
     d.box("w", "dec", C, 346, 210, 80, "Another road waiting<br>over 120 s?"); d.box("e", "dec", C, 452, 210, 84, "Green empty, blocked<br>or without flow?")
     d.box("g", "dec", C, 562, 210, 84, "50 s reached and<br>no extension?"); d.box("gb", "proc", R, 580, 136, 48, "Keep the green"); d.box("pick", "key", C, 680, 210, 58, "Choose: longest wait over<br>120 s first, otherwise<br>the best score")
     d.box("same", "dec", C, 768, 210, 80, "Same approach?"); d.box("sb", "proc", R, 784, 136, 48, "Keep the green"); d.box("yel", "proc", C, 880, 180, 36, "Start 3 s of yellow")
-    d.box("out", "io", L, 852, 250, 48, "Drive the MOSFET gates<br>(one green at most)"); d.box("fin", "dec", L, 720, 200, 84, "Run finished?"); d.box("end", "term", L, 640, 120, 34, "End")
+    d.box("out", "io", L, 852, 250, 48, "Send the gate command<br>(one green at most)"); d.box("fin", "dec", L, 720, 200, 84, "Run finished?"); d.box("end", "term", L, 640, 120, 34, "End")
     for a, b in (("start", "read"), ("read", "pred"), ("pred", "frz"), ("learn", "score"), ("pick", "same")): d.edge(a, b)
     d.edge("frz", "cnt", "L", "T", [(35, 270), (35, 336), (78, 336)], "Yes", -.35, 0, 0); d.edge("frz", "cor", "R", "T", [(265, 270), (265, 336), (222, 336)], "No", -.35)
     d.edge("cnt", "learn", "B", (.223, 0)); d.edge("cor", "learn", "B", (.777, 0)); d.edge("score", "y", "R", "T", [(305, 545), (305, 10), (455, 10)])
@@ -52,12 +52,14 @@ def algorithm():
     return d.write("ictm_tetris_algorithm", 765, 945)
 
 
-def approach():
-    d = D(); X = [62, 187, 312, 437, 562, 687]
-    T = [("base", "SITRA Junction", "One signal,<br>three approaches"), ("base", "Circuit model", "Queue = voltage<br>on a capacitor"), ("base", "Simulation", "Traffic circuit and<br>power path"), ("base", "14 tests", "Normal, surge,<br>road and sensor"), ("lose", "SITRA MPC", "Loses to Actuated<br>in 13 of 14 tests"), ("key", "ICTM-Tetris", "14 versions, first<br>in all 14 tests")]
-    for i, (k, a, b) in enumerate(T): d.box(f"b{i}", k, X[i], 10, 112, 74, f"<b>{a}</b><br><font style='font-size:10.5px'>{b}</font>")
-    for i in range(5): d.edge(f"b{i}", f"b{i + 1}", "R", "L")
-    d.edge("b5", "b3", "B", "B", [(687, 104), (437, 104)], "every version runs the same tests again", 0); return d.write("method_of_approach", 750, 116)
+def framework():
+    d = D(); X = [75, 232, 389, 546, 690]; b = lambda a, c: f"<b>{a}</b><br><font style='font-size:10.5px'>{c}</font>"
+    d.box("dem", "io", X[0], 10, 140, 66, b("Demand", "14 tests with<br>events and faults")); d.box("sen", "io", X[1], 10, 136, 66, b("Sensors", "Camera queues,<br>detector counts")); d.box("ctl", "key", X[2], 10, 148, 66, b("Controller (one of 8)", "ICTM-Tetris or SITRA-MPC<br>or one of six baselines"))
+    d.box("ilk", "proc", X[3], 10, 130, 66, b("Signal rules", "One green at most,<br>3 s of yellow")); d.box("gat", "io", X[4], 10, 120, 66, b("Gates", "g1, g2, g3<br>(0 or 1)"))
+    d.box("pla", "base", X[2], 122, 200, 62, b("Traffic model, closed loop", "Queue model in MATLAB, or<br>single vehicles in SUMO")); d.box("eva", "lose", X[0] + 30, 236, 180, 62, b("Evaluation", "Mean delay, queues,<br>recovery time")); d.box("la", "base", X[2], 236, 200, 62, b("Layer A: traffic circuit", "Simscape and SPICE,<br>recorded gates replayed")); d.box("lb", "base", 640, 236, 190, 62, b("Layer B: power path", "Simscape and SPICE,<br>separate 0.7 s gate test"))
+    for p, q in (("dem", "sen"), ("sen", "ctl"), ("ctl", "ilk"), ("ilk", "gat")): d.edge(p, q, "R", "L")
+    d.edge("gat", "pla", "B", "R", [(690, 153)], "green or red", .1, 0, -9); d.edge("dem", "pla", "B", (0, .75), [(75, 168.5)], "arrivals", .15, 0, 10); d.edge("pla", "sen", (0, .25), "B", [(232, 137.5)], "queues", -.3, 0, -9)
+    d.edge("pla", "la", "B", "T", t="arrivals and gates", lx=0, ox=56); d.edge("pla", "eva", (.08, 1), "T", [(305, 210), (105, 210)]); d.edge("la", "eva", "L", "R", t="voltages", lx=0, oy=-9); return d.write("framework", 760, 308)
 
 
 HTML = """<body style="margin:0;background:#fff"><div id="c"></div><script>mxBasePath='src';mxLoadResources=false;mxLoadStylesheets=false</script><script src="mxClient.min.js"></script>
@@ -69,6 +71,6 @@ if __name__ == "__main__":
     mx = os.path.abspath(sys.argv[1]); open(f"{mx}/r.html", "w").write(HTML)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium" if os.path.exists("/opt/pw-browsers/chromium") else None)
-        for name, (g, w, h) in (("algorithm", algorithm()), ("approach", approach())):
+        for name, (g, w, h) in (("algorithm", algorithm()), ("framework", framework())):
             q = b.new_page(viewport=dict(width=w, height=h), device_scale_factor=3); q.on("console", lambda m: print(m.text)); q.on("pageerror", lambda e: print("ERR", e)); q.goto(f"file://{mx}/r.html")
             fit = q.evaluate("x=>draw(x)", g); print(name, "largest use of a shape:", max(fit, key=lambda z: z[1]), "outside:", [z for z in fit if z[1] > 1]); q.wait_for_timeout(300); q.screenshot(path=f"{H}/figures/flow_{name}.png")
