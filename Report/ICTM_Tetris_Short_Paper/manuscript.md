@@ -32,9 +32,9 @@ Two gaps motivate this work. First, these methods are often judged by their dela
 
 The paper makes four contributions: (1) an equivalent circuit of a real junction, verified against its equations and against single vehicles; (2) SITRA-MPC, a cyclic controller for this junction; (3) ICTM-Tetris, a controller without a cycle that estimates its own queues and detects faulty sensors, where ICTM stands for Intra-City Traffic Management; and (4) a comparison of eight controllers in fourteen tests, in single-vehicle simulation and on public networks.
 
-{F:flow} shows the complete framework. A test supplies the arrivals and the events. The sensors pass queues and counts to one controller, which decides every second. Its decision becomes three gate signals under two fixed rules: one green at most, and 3 s of yellow. The traffic model answers with new queues, and this closes the loop. ICTM-Tetris and SITRA-MPC are therefore two alternatives in the same place, not two steps in series. The recorded arrivals and gates are then replayed in the circuit of Layer A. Layer B, the power path to the lamps, is tested separately with a short gate sequence.
+{F:flow} shows the complete framework. A test supplies the arrivals and the events. The sensors pass queues and counts to one controller, which decides every second. Its decision becomes three gate signals under two fixed rules: one green at most, and 3 s of yellow. The traffic model answers with new queues, and this closes the loop. ICTM-Tetris and SITRA-MPC are therefore two alternatives in the same place, not two steps in series. The recorded arrivals and gates are then replayed in the circuit of Layer A. Layer B, the power path to the lamps, is tested separately with a scripted 0.7 s gate sequence. Evaluation spans three test beds: SITRA Junction in the MATLAB queue model (fourteen tests with circuit verification), SUMO microscopic simulation (SITRA Junction, the Avinashi Road corridor and the 333-signal Coimbatore city network), and the eight public RESCO benchmark networks. Outputs from all three test beds feed into the final comparative evaluation and conclusions.
 
-FIG flow flow_framework 6.6 :: Framework as implemented. SUMO is Simulation of Urban MObility; SPICE is Simulation Program with Integrated Circuit Emphasis.
+FIG flow flow_framework 6.6 :: Framework as implemented, including the closed-loop control cycle, the two-layer electrical twin, and the three evaluation test beds (SITRA Junction, SUMO and RESCO). SUMO is Simulation of Urban MObility; SPICE is Simulation Program with Integrated Circuit Emphasis; RESCO denotes the public benchmark suite [@ault2021resco].
 
 # 2. System Considered
 
@@ -85,7 +85,7 @@ EQ delay :: D=\frac{1}{N}\int_0^{T}\left(v_1+v_2+v_3\right)dt
 
 EQ energy :: E=\frac{1}{2}\,C\sum_{i=1}^{3}v_i^2
 
-PAIR top Z025 traffic schematic_traffic :: Top level of the Simscape model (MATLAB export). || Simple equivalent of Layer A. Tags with the same name are connected.
+PAIR top model_top traffic schematic_traffic :: Top level of the Simscape model SITRA_S5_Physical.slx (Layer A traffic circuit and Layer B power path). || Simple equivalent of Layer A. Tags with the same name are connected.
 
 FIG rt Z026 6.7 :: Simscape diagram of Layer A, the traffic circuit (MATLAB export).
 

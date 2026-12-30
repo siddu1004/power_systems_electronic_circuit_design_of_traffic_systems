@@ -1,5 +1,5 @@
 """Builds the short paper (Word + PDF) from manuscript.md. Usage: python3 tools/build_document.py BUILD_DIR"""
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH as AL
 from docx.oxml import OxmlElement
@@ -44,7 +44,8 @@ t = re.sub(r"^TAB (\S+) :: (.+)$", lambda m: f": **Table {T[m[1]]}.** {m[2]}", t
 t = re.sub(r"^ZZFIG(\d+)$", lambda m: f"ZZFIG{m[1]}\n\n" + "\n\n".join(f"ZZCAP {c}" for *_, c in P[int(m[1])]), t, flags=re.M)
 t = re.sub(r"\{F:(\w+)\}", lambda m: f"Fig.\u00a0{F[m[1]]}", t); t = re.sub(r"\{E:(\w+)\}", lambda m: f"Eq.\u00a0({Q[m[1]]})", t)
 json.dump([dict(no=n, file=os.path.basename(png(f)), caption=c) for it in P for n, f, _, c in it], open(f"{B}/figures.json", "w")); open(f"{B}/m.md", "w").write(t)
-subprocess.run(["pandoc", f"{B}/m.md", "-o", f"{B}/raw.docx", "--citeproc", "--csl", "tools/ieee.csl", "--bibliography", "../IEEE_Conference_Paper/refs.bib", "-f", "markdown"], check=True)
+pandoc_bin = shutil.which("pandoc") or r"C:\Users\saisi\AppData\Local\Pandoc\pandoc.exe"
+subprocess.run([pandoc_bin, f"{B}/m.md", "-o", f"{B}/raw.docx", "--citeproc", "--csl", "tools/ieee.csl", "--bibliography", "../IEEE_Conference_Paper/refs.bib", "-f", "markdown"], check=True)
 d = Document(f"{B}/raw.docx"); s = d.sections[0]; s.page_width, s.page_height = Inches(8.27), Inches(11.69); s.left_margin = s.right_margin = Inches(.785); s.top_margin, s.bottom_margin, s.footer_distance = Inches(.65), Inches(.65), Inches(.35)
 for st in d.styles:
     if st.type == 1:
@@ -163,4 +164,26 @@ if lands:                                       # the landscape pages form one s
     prev = lands[0][0]._p.getprevious(); close(next(p for p in d.paragraphs if p._p is prev), False); close(lands[-1][1], True)
     for p, _ in lands[1:]: p.paragraph_format.page_break_before = True
 d.core_properties.title, d.core_properties.author = TITLE, AUTH; d.save(f"{NAME}.docx")
-subprocess.run(["soffice", "--headless", "--convert-to", "pdf", f"{NAME}.docx"], check=True, stdout=subprocess.DEVNULL); print(len(F), "figures,", len(Q), "equations;", subprocess.check_output(["pdfinfo", f"{NAME}.pdf"], text=True).split("Pages:")[1].split()[0], "pages; words", len(t.split()))
+if shutil.which("soffice") and shutil.which("pdfinfo"):
+    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", f"{NAME}.docx"], check=True, stdout=subprocess.DEVNULL)
+    pages = subprocess.check_output(["pdfinfo", f"{NAME}.pdf"], text=True).split("Pages:")[1].split()[0]
+else:
+    abs_docx = os.path.abspath(f"{NAME}.docx")
+    abs_pdf = os.path.abspath(f"{NAME}.pdf")
+    ps = (
+        f"$word = $null; $doc = $null; "
+        f"try {{ "
+        f"$word = New-Object -ComObject Word.Application; "
+        f"$word.Visible = $false; $word.DisplayAlerts = 0; "
+        f"$doc = $word.Documents.Open('{abs_docx}', $false, $true); "
+        f"$pages = $doc.ComputeStatistics(2); "
+        f"$doc.ExportAsFixedFormat('{abs_pdf}', 17); "
+        f"Write-Output $pages "
+        f"}} finally {{ "
+        f"if ($doc -ne $null) {{ $doc.Close(0) }}; "
+        f"if ($word -ne $null) {{ $word.Quit() }} "
+        f"}}"
+    )
+    pages = subprocess.check_output(["powershell", "-NoProfile", "-Command", ps], text=True).strip().splitlines()[-1]
+json.dump({"pages": int(pages), "figures": len(F), "equations": len(Q), "tables": len(T), "words": len(t.split())}, open(f"{B}/meta.json", "w"))
+print(len(F), "figures,", len(Q), "equations;", pages, "pages; words", len(t.split()))
