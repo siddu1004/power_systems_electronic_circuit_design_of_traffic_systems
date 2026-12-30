@@ -81,7 +81,7 @@ def model():
     r = {}; [r.setdefault(x["Controller"], []).append(float(x["MaxErr_V"]) * 1e6) for x in csv.DictReader(open(f"{ROOT}/Results/Journal_Final/data/controller_clearance_physical_8ctrl.csv"))]; TT = ["T5", "T6", "T7", "T8", "T9", "T10", "T11", "T14"]
     X = np.array([r[c] for c in C8]); f, a = fig(S, 2.05); a.imshow(X, cmap=SEQ, vmin=0, vmax=10, aspect="auto"); [a.text(j, i, f"{X[i, j]:.1f}", ha="center", va="center", fontsize=6.8, color="white" if X[i, j] > 5.5 else INK) for i in range(8) for j in range(8)]; a.set_xticks(range(8), TT); a.set_yticks(range(8), [LB[c] for c in C8]); a.tick_params(axis="y", labelcolor=INK, labelsize=7); gaps(a, 8, 8); save(f, "proof_runs"); print("64 runs", X.size, X.min(), X.max())
     k = slice(222, 283); f, a = fig(S, 2.15); x = t[k]; y = v[k, 0]; g = R.gates[k, 0] > 0; seg = np.stack([np.c_[x[:-1], y[:-1]], np.c_[x[1:], y[1:]]], 1); a.add_collection(LineCollection(seg, colors=[UP if d > 0 else DOWN for d in np.diff(y)], lw=2.4)); a.set_xlim(222, 282); a.set_ylim(0, 13); a.set_xlabel("Time (s)"); a.set_ylabel("Voltage on B1 (V)")
-    a.legend(handles=[Line2D([], [], color=UP, lw=2.4, label="Signal red: fills"), Line2D([], [], color=DOWN, lw=2.4, label="Signal green: empties")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); a.text(223.5, 8.2, "slope +0.30 V/s\n= arrivals", fontsize=7.5, color=INK, ha="left"); a.text(264, 9.3, "slope −0.35 V/s\n= arrivals − 0.65", fontsize=7.5, color=INK, ha="left"); save(f, "proof_slope"); print("slopes", np.unique(np.diff(y).round(3), return_counts=True))
+    a.legend(handles=[Line2D([], [], color=UP, lw=2.4, label="Signal red: fills"), Line2D([], [], color=DOWN, lw=2.4, label="Signal green: empties")], loc="lower left", bbox_to_anchor=(-.01, .985), ncol=2); a.text(223.5, 8.2, "+0.30 V/s =\n1080 veh/h in", fontsize=7.5, color=INK, ha="left"); a.text(264, 9.3, "−0.35 V/s =\n1260 veh/h out", fontsize=7.5, color=INK, ha="left"); save(f, "proof_slope"); print("slopes", np.unique(np.diff(y).round(3), return_counts=True))
     A = np.r_[0, np.cumsum(R.arr[:-1].sum(1))]; O = R.exitQ; st = v.sum(1); print("charge balance", abs(A - O - st).max()); f, a = fig(S, 2.15); a.fill_between(t, O, O + st, color=ORA, alpha=.45, lw=0, label="Stored (queue)"); a.plot(t, A, color=INK, lw=1.6, label="In"); a.plot(t, O, color=DOWN, lw=1.6, label="Out"); a.set_xlim(0, 600); a.set_ylim(0, 180); a.set_xticks(range(0, 601, 200)); a.set_xlabel("Time (s)"); a.set_ylabel("Charge (C) = vehicles"); top(a, 3); save(f, "proof_charge")
     M = np.load(f"{H}/data/sumo_replay_sitra_junction.npz"); f, a = fig(S, 2.25); a.axvspan(200, 400, color=SHADE, lw=0, zorder=0); a.plot(M["SITRA_6_0_sumo"].sum(1), color=GREY, lw=1.6, label="SUMO, single vehicles"); a.plot(M["SITRA_6_0_circuit"].sum(1), color=BLUE, lw=1.4, label="Circuit"); a.set_xlim(0, 600); a.set_xticks(range(0, 601, 200)); a.set_ylim(0, None); a.set_xlabel("Time (s)"); a.set_ylabel("Queue, B1 to B3 (veh)"); top(a, 2); save(f, "proof_sumo_time")
     f, a = fig(S, 2.25); K = [x[:-8] for x in M.files if x.endswith("_circuit")]; a.plot([.8, 100], [.8, 100], color=SUB, lw=1, ls=(0, (5, 3)))
@@ -95,22 +95,22 @@ def model():
 
 def tests():
     for i in range(1, 15):
-        f, a = fig(S, 1.95); n = len(Z[f"CNT_{i}"]); t = np.arange(n); cnt = Z[f"CNT_{i}"]; rate = Z[f"RATE_{i}"]; one = Z[f"ONE_{i}_ICTMTetris"]; tax(a, n)
+        f, a = fig(S, 1.95); n = len(Z[f"CNT_{i}"]); t = np.arange(n); cnt = Z[f"CNT_{i}"]; rate = 3600 * Z[f"RATE_{i}"]; one = Z[f"ONE_{i}_ICTMTetris"]; tax(a, n)
         if i <= 7:
             if i > 5: shade(a, i, None)
             if i == 6: a.stackplot(t, rate.T, colors=BR, alpha=.85, labels=BN, lw=0)
             else:
                 k = np.arange(0, n - 1, 30); y0 = np.zeros(len(k))
-                for b in range(3): y = np.array([cnt[q:q + 30, b].sum() / 30 for q in k]); a.bar(k + 15, y, 26, bottom=y0, color=BR[b], alpha=.85, label=BN[b]); y0 += y
+                for b in range(3): y = np.array([cnt[q:q + 30, b].sum() * 120 for q in k]); a.bar(k + 15, y, 26, bottom=y0, color=BR[b], alpha=.85, label=BN[b]); y0 += y
                 a.plot(t, rate.sum(1), color=INK, lw=1.6, label="Mean demand")
-            a.axhline(.45, color=INK, lw=1.1, ls=(0, (4, 3)), label="Exit limit"); a.set_ylim(0, 1 if i == 4 else .8 if i != 6 else .6); a.set_ylabel("Arrivals (veh/s)"); h, l = a.get_legend_handles_labels(); o = sorted(range(len(l)), key=lambda q: l[q][0] != "B")
+            a.axhline(1620, color=INK, lw=1.1, ls=(0, (4, 3)), label="Exit limit"); a.set_ylim(0, 3000 if i != 6 else 2000); a.yaxis.set_major_locator(plt.MultipleLocator(1000 if i != 6 else 500)); a.set_ylabel("Arrivals (veh/h)"); h, l = a.get_legend_handles_labels(); o = sorted(range(len(l)), key=lambda q: l[q][0] != "B")
             a.legend([h[q] for q in o], [l[q] for q in o], loc="lower left", bbox_to_anchor=(-.02, .985), ncol=5, borderaxespad=.1, columnspacing=.7, handlelength=.9, fontsize=7.2)
         elif i == 8:
             a.set_xlim(-.6, 2.6); a.bar(range(3), [25, 15, 10], .5, color=BR); a.set_xticks(range(3), ["B1 Hope College", "B2 Kalapatti", "B3 Airport Road"])
             [a.text(x, v + .8, v, ha="center", fontsize=8, fontweight="semibold") for x, v in enumerate((25, 15, 10))]; a.set_ylim(0, 30); a.set_xlabel("Approach"); a.set_ylabel("Queue at 0 s (veh)")
         elif i in (9, 10):
-            full, br, who, co = (.65, .5, "B1", BR[0]) if i == 9 else (.45, .2, "B4 exit", "#7d838c"); shade(a, i); lo, hi = WIN[i]; y = np.where((t >= lo) & (t < hi), full * br, full); a.fill_between(t, y, step="post", color=co, alpha=.18, lw=0)
-            a.step(t, y, color=co, lw=2, where="post", label=f"{who} capacity"); a.set_ylim(0, .8); a.set_ylabel("Capacity (veh/s)"); a.text((lo + hi) / 2, full * br + .04, f"{full * br:.3f}".rstrip("0"), ha="center", fontweight="semibold"); a.text(600, full + .04, f"{full:.2f}", ha="center"); top(a, 3)
+            full, br, who, co = (2340, .5, "B1", BR[0]) if i == 9 else (1620, .2, "B4 exit", "#7d838c"); shade(a, i); lo, hi = WIN[i]; y = np.where((t >= lo) & (t < hi), full * br, full); a.fill_between(t, y, step="post", color=co, alpha=.18, lw=0)
+            a.step(t, y, color=co, lw=2, where="post", label=f"{who} capacity"); a.set_ylim(0, 3000); a.set_yticks([0, 1000, 2000, 3000]); a.set_ylabel("Capacity (veh/h)"); a.text((lo + hi) / 2, full * br + 120, f"{full * br:.0f}", ha="center", fontweight="semibold"); a.text(600, full + 120, f"{full}", ha="center"); top(a, 3)
         elif i == 11:
             shade(a, i); b = cnt[:, 1]; a.vlines(np.flatnonzero(b), 0, b[b > 0], color=BR[1], lw=1.3); ev = np.flatnonzero(b >= 8); a.plot(ev, b[ev], "o", ms=5, color=BR[1], mec="white", mew=.8, label="Platoon on B2"); a.set_ylabel("Vehicles arriving"); a.set_ylim(0, 11); top(a, 3)
         elif i in (12, 13):

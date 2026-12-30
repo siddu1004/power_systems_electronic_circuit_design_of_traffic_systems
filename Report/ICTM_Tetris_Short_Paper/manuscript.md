@@ -18,7 +18,7 @@ FIG flow flow_approach 6.7 :: Method of approach. Each version of ICTM-Tetris go
 
 The work starts from the junction in the first box of {F:flow}. SITRA Junction ({F:map}) is on Avinashi Road, where the Kalapatti side road and the airport road meet the main road. We model only the signal at ground level and not the flyover above it.
 
-The three approaches in {F:map} share one signal and one exit, so only one of them can be green at a time, and each change costs 3 s of yellow. We took the capacities as 0.65, 0.35 and 0.25 vehicles per second for B1, B2 and B3, and 0.45 for the exit B4. These are assumed values, as we have no counts from the site. With these numbers the exit is the bottleneck, because a long green on B1 can fill it faster than it empties.
+The three approaches in {F:map} share one signal and one exit, so only one of them can be green at a time, and each change costs 3 s of yellow. We took the capacities as 2340, 1260 and 900 vehicles per hour for B1, B2 and B3, and 1620 for the exit B4. These are assumed values, as we have no counts from the site. With these numbers the exit is the bottleneck, because a long green on B1 can fill it faster than it empties.
 
 FIG map map_sitra 5.0 :: SITRA Junction, redrawn from OpenStreetMap [@haklay2008osm]. Three approaches (B1 Hope College, B2 Kalapatti, B3 Airport Road) share one exit, B4 towards Goldwins.
 
@@ -29,7 +29,7 @@ To work on this junction as electrical engineers, we replaced each traffic quant
 | Traffic | Circuit | Scale |
 |---|---|---|
 | Queue on an approach | Voltage of a capacitor | 1 vehicle = 1 V on 1 F |
-| Arriving vehicles | Current source | 1 vehicle/s = 1 A |
+| Arriving vehicles | Current source | 3600 vehicles/h = 1 A |
 | Green signal | Closed switch (MOSFET) | gate = 1 |
 | Yellow | Dead time | all gates = 0 for 3 s |
 
@@ -41,7 +41,7 @@ EQ kcl :: C\,\frac{dv_i}{dt}=a_i-g_i\,d_i,\qquad d_i=\mathrm{min}\left(s_i,\frac
 
 EQ exit :: C\,\frac{dv_4}{dt}=\sum_{i=1}^{3} g_i\,d_i-d_4
 
-Here $v_i$ is the queue, $a_i$ the arrival rate, $s_i$ the capacity and $g_i$ the gate, which is 1 for green. Two greens at the same time would correspond to a short circuit, so {E:excl} has to hold at every instant:
+Here $v_i$ is the queue, $a_i$ the arrival rate, $s_i$ the capacity and $g_i$ the gate, which is 1 for green. The equations work with rates per second, while in the text we give them in vehicles per hour, as is common in traffic engineering. Since charge is continuous, the model can also hold a fraction of a vehicle. Two greens at the same time would correspond to a short circuit, so {E:excl} has to hold at every instant:
 
 EQ excl :: g_1+g_2+g_3\le 1
 
@@ -85,9 +85,9 @@ The difference, plotted in {F:pe}, stays below 1.3 µV, which corresponds to abo
 
 PAIR pe proof_error pr proof_runs :: Largest error of the four capacitors in the run of {F:pv}. || Largest error in µV of 64 Simscape runs: eight controllers in eight tests.
 
-**Step 2: the circuit against the logic of a queue.** {F:ps} zooms into one red and one green of {F:pv}. During red the voltage rises by 0.30 V per second, which is exactly the 0.30 vehicles per second that arrive. During green it falls by 0.35 V per second, since 0.65 leave while 0.30 still arrive. So a rising line means that traffic is coming in, and a falling line means that it is going out. {F:pc} shows that no vehicle gets lost on the way, because the charge that came in equals the charge that left plus the charge that is still stored.
+**Step 2: the circuit against the logic of a queue.** {F:ps} zooms into one red and one green of {F:pv}. During red the voltage rises by 0.30 V per second, which corresponds exactly to the 1080 vehicles per hour that arrive. During green it falls by 0.35 V per second, or 1260 vehicles per hour, since 2340 leave while 1080 still arrive. So a rising line means that traffic is coming in, and a falling line means that it is going out. {F:pc} shows that no vehicle gets lost on the way, because the charge that came in equals the charge that left plus the charge that is still stored.
 
-PAIR ps proof_slope pc proof_charge :: One red and one green on B1. The slope is the net flow of vehicles. || Charge balance of the whole circuit. 172 vehicles come in, 167.6 leave, 4.4 are still waiting.
+PAIR ps proof_slope pc proof_charge :: One red and one green on B1. The slope is the net flow of vehicles. || Charge balance of the whole circuit. 172 C come in, 167.6 C leave and 4.4 C are still stored (1 C is one vehicle).
 
 **Step 3: the circuit against single vehicles.** We have no field counts, so for an independent check we used SUMO [@lopez2018sumo], which moves every vehicle with its own driver. Both models were given the same arrivals and the same greens, and we adjusted only the discharge rate of the drivers to match our capacities. As {F:pt} shows, the queue rises and falls together in the two models.
 
@@ -105,9 +105,9 @@ With the model checked, we needed test conditions that are fair to every control
 
 | Group | Case | What happens |
 |---|---|---|
-| Steady demand | T1 to T4 | 0.15, 0.25, 0.35 and 0.50 vehicles/s |
-| Congestion | T5 | Demand steps 0.15, 0.35, 0.25 vehicles/s |
-| | T6, T7 | B1 surge from 0.10 to 0.30 vehicles/s, 200 to 400 s |
+| Steady demand | T1 to T4 | 540, 900, 1260 and 1800 vehicles/h |
+| Congestion | T5 | Demand steps 540, 1260, 900 vehicles/h |
+| | T6, T7 | B1 surge from 360 to 1080 vehicles/h, 200 to 400 s |
 | | T8 | Start with 50 vehicles in the queue |
 | Disturbance or fault | T9 | B1 capacity halved, 200 to 400 s |
 | | T10 | Exit capacity reduced by 80%, 200 to 350 s |
@@ -120,15 +120,15 @@ TAB cases :: The fourteen cases.
 
 **Steady demand (T1 to T4).** We start with constant demand, to see how much traffic the junction can take. T1 and T2 stay far below the exit capacity ({F:t1}, {F:t2}).
 
-PAIR t1 test_T01 t2 test_T02 :: T1, low demand: 0.15 vehicles/s on average, one third of the exit limit. || T2, moderate demand: 0.25 vehicles/s, an ordinary day.
+PAIR t1 test_T01 t2 test_T02 :: T1, low demand: 540 vehicles/h on average, one third of the exit limit. || T2, moderate demand: 900 vehicles/h, an ordinary day.
 
 T3 comes close to the limit, and T4 goes beyond it ({F:t3}, {F:t4}). In T4 more vehicles arrive than can leave, so the queues will grow with any controller, and the only question is how fast.
 
-PAIR t3 test_T03 t4 test_T04 :: T3, high demand: 0.35 vehicles/s, 78% of the exit capacity. || T4, oversaturated: 0.50 vehicles/s, 111% of the exit capacity.
+PAIR t3 test_T03 t4 test_T04 :: T3, high demand: 1260 vehicles/h, 78% of the exit capacity. || T4, oversaturated: 1800 vehicles/h, 111% of the exit capacity.
 
 **Congestion (T5 to T8).** In practice the demand changes during the day. T5 therefore steps between the levels above ({F:t5}), and T6 triples the traffic on B1 alone for 200 s ({F:t6}).
 
-PAIR t5 test_T05 t6 test_T06 :: T5, step demand: 0.15, 0.35 and 0.25 vehicles/s, 300 s each. || T6, surge on B1 with fixed arrivals, from 0.10 to 0.30 vehicles/s.
+PAIR t5 test_T05 t6 test_T06 :: T5, step demand: 540, 1260 and 900 vehicles/h, 300 s each. || T6, surge on B1 with fixed arrivals, from 360 to 1080 vehicles/h.
 
 T7 repeats this surge with random arrivals, so that we can see whether a good result in T6 was only luck ({F:t7}). In T8 the congestion is already there at the start, with 50 vehicles waiting ({F:t8}).
 
