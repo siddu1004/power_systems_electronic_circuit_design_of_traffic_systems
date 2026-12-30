@@ -163,6 +163,7 @@ if lands:                                       # the landscape pages form one s
         before._p.get_or_add_pPr().append(x)
     prev = lands[0][0]._p.getprevious(); close(next(p for p in d.paragraphs if p._p is prev), False); close(lands[-1][1], True)
     for p, _ in lands[1:]: p.paragraph_format.page_break_before = True
+for e in d.styles.element.iter(qn("w:tblStylePr")): [q.getparent().remove(q) for q in list(e.iter(qn("w:tcBorders")))]   # Word would draw a line under every equation and figure pair
 d.core_properties.title, d.core_properties.author = TITLE, AUTH; d.save(f"{NAME}.docx")
 if shutil.which("soffice") and shutil.which("pdfinfo"):
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf", f"{NAME}.docx"], check=True, stdout=subprocess.DEVNULL)

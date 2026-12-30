@@ -2,7 +2,7 @@
 
 - `ICTM_Tetris_Journal_Paper.docx` / `.pdf`: the paper, 27 pages, 63 figures, 16 equations, 5 tables.
 - `reports/Revision_Report.docx`: change summary, points to confirm, figure mapping, abbreviations, equation table.
-- `manuscript.md`: the text. `figures/originals/`: 53 untouched files from the ZIP of 120 figures. `figures/`: ten graphs and drawings without a match in the ZIP.
+- `manuscript.md`: the text. `figures/originals/`: 53 untouched files from the ZIP of 120 figures, 52 of them used in the paper. `figures/`: eleven other graphs and drawings; `model_top.png` is a redrawn version of Fig_025.
 - `spice/`: netlists of both circuit layers, written by `tools/make_spice.py` and run in ngspice 42. LTspice was not run.
 - `drawio/`: flowcharts, open them at app.diagrams.net.
 - `data/`: results behind the graphs. All fourteen versions: `python -m blocktetris.bench_versions OUT.npz` from the repository root.

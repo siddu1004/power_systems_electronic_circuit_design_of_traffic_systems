@@ -64,7 +64,7 @@ bullets(["SITRA is used as a place name. The project files give no expansion. It
          "The original figures show arrival rates in decimals (0.1 vehicles/s). They were not changed. The captions give the conversion: 0.1 vehicles/s = 360 vehicles/h.",
          "The original figures say SITRA MPC, the text says SITRA-MPC. A caption explains this.", "The originals have several panels. An earlier wish was one graph per figure; the newer instruction to use the originals was followed.",
          "Corridor, city and RESCO results come from version 13, not from the final version.", "The full name of R. R. Lekshmi, and whether the target journal wants a statement on the use of AI tools.",
-         "The Word file was exported to PDF natively in Microsoft Word; please review final page breaks and equation rendering before submission."])
+         "The PDF was made in LibreOffice. An earlier build was opened in Microsoft Word, where page breaks fall differently; please check them once more in Word before submission."])
 d.add_heading("3. Figure mapping and replacement", 1)
 d.add_paragraph("“Identical” means that the file in the paper has the same checksum as the file in all_120_figures_in_timeline_order.zip. Only the printed size differs. Confidence says how sure the match with the earlier figure is.")
 R = []

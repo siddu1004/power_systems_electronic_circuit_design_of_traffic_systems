@@ -42,9 +42,9 @@ FIG flow flow_framework 6.6 :: Framework as implemented, including the closed-lo
 
 SITRA Junction ({F:map}) lies on Avinashi Road in Coimbatore, where the Kalapatti side road and the airport road meet the main road. SITRA is used here as a place name. Only the signal at ground level is modelled, not the flyover above it.
 
-FIG map Z002 3.9 :: SITRA Junction from OpenStreetMap data [@haklay2008osm], with the modelled roads: B1 Hope College, B2 Kalapatti, B3 Airport Road and the common exit B4 towards Goldwins.
-
 The initial model assumes one-way traffic. Vehicles enter only on B1, B2 and B3 and leave only on B4; the opposite direction, turning flows and pedestrians are left out. This assumption is made because the signal has to settle exactly one conflict, three flows that want the same exit. It also gives every road a single direction, so that each flow can become a current. The price is that the model says nothing about the opposite traffic, which also needs green time at the real junction.
+
+FIG map Z002 3.6 :: SITRA Junction from OpenStreetMap data [@haklay2008osm], with the modelled roads: B1 Hope College, B2 Kalapatti, B3 Airport Road and the common exit B4 towards Goldwins.
 
 Each approach has one queue and one signal phase, so three phases share the time, and every change costs 3 s of yellow. The assumed capacities are 2340, 1260 and 900 vehicles per hour for B1, B2 and B3, and 1620 for the exit B4. No counts from the site are available. With these numbers the exit is the bottleneck, because a long green on B1 fills it faster than it empties.
 
@@ -87,7 +87,7 @@ EQ energy :: E=\frac{1}{2}\,C\sum_{i=1}^{3}v_i^2
 
 PAIR top model_top traffic schematic_traffic :: Top level of the Simscape model SITRA_S5_Physical.slx (Layer A traffic circuit and Layer B power path). || Simple equivalent of Layer A. Tags with the same name are connected.
 
-FIG rt Z026 6.7 :: Simscape diagram of Layer A, the traffic circuit (MATLAB export).
+FIG rt Z026 6.3 :: Simscape diagram of Layer A, the traffic circuit (MATLAB export).
 
 ## 2.4 Power-electronics twin, Layer B: the power path
 
