@@ -54,8 +54,16 @@ fprintf(fid, '                    nm = next(n for n in z.namelist() if n.endswit
 fprintf(fid, '                    open(rf, "wb").write(z.read(nm))\n');
 fprintf(fid, 'print("PREP_OK")\n');
 fclose(fid);
-[st0, out0] = system(sprintf('"%s" "%s"', venvPy, prepPy));
-assert(st0 == 0, 'prep_resco failed: %s', out0);
+pe = pyenv;
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
+end
+if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
+    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
+end
+sbHelper = py.importlib.import_module('sumo_bridge_ml');
+out0 = char(sbHelper.run_python_silent(prepPy));
+assert(contains(out0, 'PREP_OK'), 'prep_resco failed: %s', out0);
 
 % Build job list
 jobs = {};
@@ -73,7 +81,7 @@ served = NaN(nJobs, 1);
 walls  = NaN(nJobs, 1);
 
 if isempty(gcp('nocreate'))
-    parpool('Processes', min(6, feature('numcores')));
+    parpool('Processes', min(4, feature('numcores')));
 end
 fprintf('Running %d RESCO jobs live from MATLAB...\n', nJobs);
 tAll = tic;
@@ -93,9 +101,23 @@ parfor j = 1:nJobs
 end
 fprintf('Finished %d RESCO jobs in %.1f s.\n', nJobs, toc(tAll));
 
-% Summarise & compare with stored Python results
+% Save every single run (needed to inspect single-run gridlocks)
+fidR = fopen(fullfile(outData, 'resco_matlab_runs.csv'), 'w');
+fprintf(fidR, 'map,controller,seed,delay_s,served,wall_s\n');
+for j = 1:nJobs
+    fprintf(fidR, '%s,%s,%d,%.3f,%.4f,%.2f\n', jobs{j,1}, jobs{j,2}, jobs{j,3}, delays(j), served(j), walls(j));
+end
+fclose(fidR);
+
+% Load Claude Octave medians for direct comparison if present
+octCsv = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'octave', 'resco_runs.csv');
+octT = [];
+if exist(octCsv, 'file'), octT = readtable(octCsv); end
+octKeyMap = containers.Map(ctrls, {'Fixed','SumoActuated','MaxPressure','ICTM'});
+
+% Summarise (median AND mean) & compare with stored Python v13 and Octave
 fid = fopen(fullfile(outData, 'resco_matlab.csv'), 'w');
-fprintf(fid, 'map,controller,matlab_mean_s,matlab_sd_s,matlab_served,n_seeds,stored_python_s,diff_s,wall_mean_s\n');
+fprintf(fid, 'map,controller,matlab_median_s,matlab_mean_s,matlab_sd_s,matlab_served,n_seeds,octave_median_s,stored_python_s,diff_vs_py_s,wall_mean_s\n');
 tabM = NaN(numel(mapsIn), numel(ctrls));
 tabR = NaN(numel(mapsIn), numel(ctrls));
 refKeyMap = containers.Map(ctrls, {'SUMO_static','Actuated','MaxPressure','ICTM_Tetris'});
@@ -105,14 +127,19 @@ for mi = 1:numel(mapsIn)
         c = ctrls{ci};
         idx = strcmp(jobs(:,1), m) & strcmp(jobs(:,2), c);
         vals = delays(idx); svs = served(idx); ws = walls(idx);
-        mv = mean(vals, 'omitnan'); sdV = std(vals, 'omitnan');
+        medV = median(vals, 'omitnan'); mv = mean(vals, 'omitnan'); sdV = std(vals, 'omitnan');
         refV = NaN;
         if isfield(refJSON.table, m) && isfield(refJSON.table.(m), refKeyMap(c))
             refV = refJSON.table.(m).(refKeyMap(c)).mean;
         end
-        tabM(mi, ci) = mv; tabR(mi, ci) = refV;
-        fprintf(fid, '%s,%s,%.3f,%.3f,%.4f,%d,%.3f,%.3f,%.2f\n', ...
-            m, c, mv, sdV, mean(svs, 'omitnan'), sum(~isnan(vals)), refV, mv - refV, mean(ws, 'omitnan'));
+        octMed = NaN;
+        if ~isempty(octT)
+            om = strcmp(octT.map, m) & strcmp(octT.controller, octKeyMap(c));
+            if any(om), octMed = median(octT.delay_s(om), 'omitnan'); end
+        end
+        tabM(mi, ci) = medV; tabR(mi, ci) = refV;
+        fprintf(fid, '%s,%s,%.3f,%.3f,%.3f,%.4f,%d,%.3f,%.3f,%.3f,%.2f\n', ...
+            m, c, medV, mv, sdV, mean(svs, 'omitnan'), sum(~isnan(vals)), octMed, refV, mv - refV, mean(ws, 'omitnan'));
     end
     fprintf('%-14s | Fixed=%6.1f (ref %6.1f) | Act=%6.1f (ref %6.1f) | MP=%6.1f (ref %6.1f) | ICTM=%6.1f (ref %6.1f)\n', ...
         m, tabM(mi,1), tabR(mi,1), tabM(mi,2), tabR(mi,2), tabM(mi,3), tabR(mi,3), tabM(mi,4), tabR(mi,4));
@@ -125,7 +152,7 @@ try theme(f, 'light'); catch, end
 bar(1:numel(mapsIn), tabM);
 set(gca, 'YScale', 'log');
 xticks(1:numel(mapsIn)); xticklabels(mapsIn); xtickangle(20);
-ylabel('Mean delay: timeLoss + departDelay (s/veh, log)');
+ylabel('Median delay: timeLoss + departDelay (s/veh, log)');
 legend(ctrls, 'Location', 'northwest', 'NumColumns', 4);
 grid on;
 exportgraphics(f, fullfile(outFigs, 'resco_matlab.png'), 'Resolution', 300, 'BackgroundColor', 'white');
@@ -136,8 +163,8 @@ end
 function [delay, srv, wall] = run_one_resco(venvPy, root, rescoDir, workDir, m, ctrl, sd, tBeg, tEnd)
 addpath(root); addpath(fullfile(root, 'sumo_matlab'));
 pe = pyenv;
-if ~strcmpi(string(pe.Executable), string(venvPy))
-    pyenv('Version', venvPy, 'ExecutionMode', 'OutOfProcess');
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
 end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));

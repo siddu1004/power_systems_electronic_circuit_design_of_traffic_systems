@@ -1,16 +1,22 @@
 function out = sumo_link(action, varargin)
 %SUMO_LINK  Connects MATLAB or Octave to sumo_bridge.py.
 %   MATLAB calls the Python module directly (pyenv). Octave uses two named pipes. Both run the same Python code.
-persistent fi fo d oct
+persistent fi fo d oct bMod
 if isempty(oct), oct = exist('OCTAVE_VERSION', 'builtin') > 0; end
 here = fileparts(mfilename('fullpath'));
 if ~oct
-    if count(py.sys.path, here) == 0, insert(py.sys.path, int32(0), here); end
-    b = py.importlib.import_module('sumo_bridge');
+    if isempty(bMod)
+        if count(py.sys.path, here) == 0, insert(py.sys.path, int32(0), here); end
+        bMod = py.importlib.import_module('sumo_bridge');
+    end
     switch action
-        case 'start',  out = jsondecode(char(b.start(varargin{1})));
-        case 'step',   out = sscanf(char(b.step(int32(varargin{1}(:).'))), '%f').';
-        case 'finish', out = jsondecode(char(b.finish()));
+        case 'start',  out = jsondecode(char(bMod.start(varargin{1})));
+        case 'step'
+            cc = int32(varargin{1}(:).');
+            if isscalar(cc), out = sscanf(char(bMod.step(py.list({cc}))), '%f').';
+            else,            out = sscanf(char(bMod.step(cc)), '%f').';
+            end
+        case 'finish', out = jsondecode(char(bMod.finish()));
     end
     return
 end

@@ -26,12 +26,18 @@ fclose(fe);
 fc = fopen(cFile, 'w');
 fprintf(fc, '<connections><connection from="a0" to="d0" fromLane="0" toLane="0"/><connection from="a0" to="d0" fromLane="1" toLane="1"/><connection from="a1" to="d1" fromLane="0" toLane="0"/><connection from="a2" to="d2" fromLane="0" toLane="0"/></connections>');
 fclose(fc);
-buildCmd = sprintf('"%s" -c "import os,subprocess,sumo; subprocess.run([os.path.join(sumo.SUMO_HOME,''bin'',''netconvert.exe''),''-n'',r''%s'',''-e'',r''%s'',''-x'',r''%s'',''-o'',r''%s'',''--no-turnarounds'',''--no-warnings''],check=True)"', venvPy, nFile, eFile, cFile, netFile);
-[st0, out0] = system(buildCmd);
-assert(st0 == 0, 'netconvert failed: %s', out0);
+pe = pyenv;
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
+end
+if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
+    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
+end
+sbInit = py.importlib.import_module('sumo_bridge_ml');
+sbInit.run_netconvert(py.list({'-n', nFile, '-e', eFile, '-x', cFile, '-o', netFile, '--no-turnarounds', '--no-warnings'}));
 
 % Reference headway taus calibrated to [0.65, 0.35, 0.25] veh/s (run calibration once)
-tau = calibrate_taus(venvPy, fullfile(root, 'sumo_matlab'), netFile, workDir);
+tau = calibrate_taus(sbInit, netFile, workDir);
 fprintf('Calibrated 1-way SITRA taus: [%.2f %.2f %.2f] s\n', tau(1), tau(2), tau(3));
 
 p0 = bl_config();
@@ -54,7 +60,7 @@ delays = NaN(nJobs, 1);
 maxCons = zeros(nJobs, 1);
 
 if isempty(gcp('nocreate'))
-    parpool('Processes', min(6, feature('numcores')));
+    parpool('Processes', min(4, feature('numcores')));
 end
 fprintf('Running %d live 1-way SITRA SUMO jobs from MATLAB...\n', nJobs);
 tic;
@@ -116,16 +122,17 @@ savefig(f, fullfile(outFigs, 'accept_b_oneway_sumo.fig'));
 close(f);
 end
 
-function tau = calibrate_taus(venvPy, bridgeDir, netFile, workDir)
+function tau = calibrate_taus(sbInit, netFile, workDir)
 % Calibrate Kraus tau per approach so saturated discharge matches [0.65 0.35 0.25] veh/s
-caps = [0.65 0.35 0.25];
-lanes = [2 1 1];
-tau = [1.5 1.5 1.5];
-cmd = sprintf('"%s" -c "import os,sys,numpy as np,sumo,traci,tempfile; b=os.path.join(sumo.SUMO_HOME,''bin''); caps=[0.65,0.35,0.25]; lanes=[2,1,1]; L=900.; out=[]; \nfor i in range(3):\n best=None\n for tau in np.arange(1.0,4.01,0.1):\n  with tempfile.TemporaryDirectory() as d:\n   rows=[(2.*k/lanes[i],i) for k in range(60)]\n   open(d+''/r.rou.xml'',''w'').write(''<routes><vType id=\"v\" tau=\"''+f''{tau:.2f}''+''\"/><route id=\"r\" edges=\"a''+str(i)+'' d''+str(i)+''\"/>''+''''.join(f''<vehicle id=\"{j}\" type=\"v\" route=\"r\" depart=\"{x:.2f}\" departLane=\"best\" departSpeed=\"max\"/>'' for j,(x,_) in enumerate(rows))+''</routes>'')\n   traci.start([b+''/sumo.exe'',''-n'',r''%s'',''-r'',d+''/r.rou.xml'',''--step-length'',''0.5'',''--seed'',''1'',''--no-step-log'',''--no-warnings'',''--time-to-teleport'',''-1'',''--collision.action'',''none''])\n   links=[int(l[0][0][1]) for l in traci.trafficlight.getControlledLinks(''J'')]\n   st=''''.join(''G'' if k==i else ''r'' for k in links)\n   traci.trafficlight.setRedYellowGreenState(''J'',st)\n   gone=set(); qs=[]\n   for s in range(120+80):\n    if s>=120: qs.append(60-len(gone))\n    traci.simulationStep(); traci.simulationStep()\n    for v in traci.edge.getLastStepVehicleIDs(f''d{i}''): gone.add(v)\n   traci.close()\n   sat=(qs[20]-qs[60])/40.; e=abs(sat-caps[i])\n   if best is None or e<best[0]: best=(e,tau,sat)\n out.append(round(best[1],2))\nprint(''TAUS:'',out[0],out[1],out[2])"', venvPy, netFile);
-% Simpler: run a clean tiny python file instead of escaped one-liner
 calPy = fullfile(workDir, 'cal_tau.py');
 fid = fopen(calPy, 'w');
-fprintf(fid, 'import os, tempfile, numpy as np, sumo, traci\n');
+fprintf(fid, 'import os, subprocess, tempfile, numpy as np, sumo\n');
+fprintf(fid, 'try:\n    import libsumo as traci\nexcept ImportError:\n    import traci\n');
+fprintf(fid, 'if os.name == "nt":\n');
+fprintf(fid, '    _nw = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000); _op = subprocess.Popen\n');
+fprintf(fid, '    class _HP(_op):\n');
+fprintf(fid, '        def __init__(self, *a, **kw): kw["creationflags"] = kw.get("creationflags", 0) | _nw; super().__init__(*a, **kw)\n');
+fprintf(fid, '    subprocess.Popen = _HP\n');
 fprintf(fid, 'b = os.path.join(sumo.SUMO_HOME, "bin")\n');
 fprintf(fid, 'net = r"%s"\n', netFile);
 fprintf(fid, 'caps, lanes = [0.65, 0.35, 0.25], [2, 1, 1]\n');
@@ -153,8 +160,7 @@ fprintf(fid, '            if best is None or e < best[0]: best = (e, float(tau),
 fprintf(fid, '    out.append(best[1])\n');
 fprintf(fid, 'print("TAUS:", out[0], out[1], out[2])\n');
 fclose(fid);
-[st, out] = system(sprintf('"%s" "%s"', venvPy, calPy));
-assert(st == 0, 'cal_tau failed: %s', out);
+out = char(sbInit.run_python_silent(calPy));
 tk = regexp(out, 'TAUS:\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)', 'tokens', 'once');
 tau = [str2double(tk{1}), str2double(tk{2}), str2double(tk{3})];
 end
@@ -162,8 +168,8 @@ end
 function [delay, maxCons] = run_one_job(venvPy, root, netFile, cname, ti, sd, tau, p0, s)
 addpath(root); addpath(fullfile(root, 'baselines')); addpath(fullfile(root, 'sumo_matlab'));
 pe = pyenv;
-if ~strcmpi(string(pe.Executable), string(venvPy))
-    pyenv('Version', venvPy, 'ExecutionMode', 'OutOfProcess');
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
 end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));

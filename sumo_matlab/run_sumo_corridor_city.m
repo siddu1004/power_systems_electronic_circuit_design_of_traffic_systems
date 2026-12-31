@@ -18,7 +18,7 @@ if ~exist(fullfile(root, 'sumo'), 'dir'), mkdir(fullfile(root, 'sumo')); end
 fid = fopen(prepPy, 'w');
 fprintf(fid, 'import os, sys; sys.path.insert(0, r"%s")\n', root);
 fprintf(fid, 'from blocktetris import sumo_experiments as S\n');
-fprintf(fid, 'for name, osm, scale in [("peelamedu", "data/osm/coimbatore_peelamedu.json", 0.08), ("city", "data/osm/coimbatore_city.json", 0.04)]:\n');
+fprintf(fid, 'for name, osm, scale in [("peelamedu", "data/osm/coimbatore_peelamedu.json", 0.07), ("city", "data/osm/coimbatore_city.json", 0.03)]:\n');
 fprintf(fid, '    d = S.prepare(os.path.join(r"%s", osm), name)\n', root);
 fprintf(fid, '    for sd in %s:\n', sprintf('[%s]', strjoin(string(unique([seedsCorridor(:); seedsCity(:)])), ',')));
 fprintf(fid, '        rf = os.path.join(d, f"routes_s{sd}_x{scale:g}.rou.xml")\n');
@@ -26,11 +26,16 @@ fprintf(fid, '        if not os.path.exists(rf):\n');
 fprintf(fid, '            S.make_routes(d, sd, scale)\n');
 fprintf(fid, '    print("READY", name, d)\n');
 fclose(fid);
-[st0, out0] = system(sprintf('"%s" "%s"', venvPy, prepPy));
-fprintf('%s\n', out0);
-if st0 ~= 0
-    warning('Coimbatore network preparation returned non-zero status; check run_log.md');
+pe = pyenv;
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
 end
+if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
+    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
+end
+sbH = py.importlib.import_module('sumo_bridge_ml');
+out0 = char(sbH.run_python_silent(prepPy));
+fprintf('%s\n', out0);
 
 % 2. Run corridor normal-peak (measure wall time) & city normal-peak
 ctrls = {'Fixed','Actuated','MaxPressure','ICTMTetris'};
@@ -38,7 +43,7 @@ rows = {};
 for netTag = {'peelamedu', 'city'}
     nt = netTag{1};
     d = fullfile(root, 'sumo', nt);
-    if strcmp(nt, 'peelamedu'), scale = 0.08; sds = seedsCorridor; else, scale = 0.04; sds = seedsCity; end
+    if strcmp(nt, 'peelamedu'), scale = 0.07; sds = seedsCorridor; else, scale = 0.03; sds = seedsCity; end
     for ci = 1:numel(ctrls)
         c = ctrls{ci};
         for sd = sds(:).'
@@ -83,8 +88,8 @@ end
 function [delay, srv, tel, wall, nTls] = run_one_coimbatore(venvPy, root, d, rf, ctrl, sd)
 addpath(root); addpath(fullfile(root, 'sumo_matlab'));
 pe = pyenv;
-if ~strcmpi(string(pe.Executable), string(venvPy))
-    pyenv('Version', venvPy, 'ExecutionMode', 'OutOfProcess');
+if strcmp(string(pe.Status), 'NotLoaded')
+    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
 end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));

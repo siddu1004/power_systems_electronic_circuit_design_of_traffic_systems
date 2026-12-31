@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 
 # Prevent console / Windows Terminal popups when spawning sumo.exe or netconvert.exe
@@ -33,6 +34,14 @@ def run_netconvert(args) -> int:
     if res.returncode != 0:
         raise RuntimeError(f"netconvert failed ({res.returncode}): {res.stderr.decode(errors='replace')}")
     return 0
+
+
+def run_python_silent(script_path: str) -> str:
+    """Run a helper Python script silently (CREATE_NO_WINDOW) and return stdout."""
+    res = subprocess.run([sys.executable, str(script_path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if res.returncode != 0:
+        raise RuntimeError(f"helper failed ({res.returncode}): {res.stderr.decode(errors='replace')}")
+    return res.stdout.decode(errors="replace")
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
@@ -85,8 +94,13 @@ def _build_ext_view(tc, in_lanes: List[str], view: float = 60.0) -> Dict[str, Li
 
 
 def start(cfg: dict) -> dict:
-    """Start a SUMO instance with TraCI and return topology metadata."""
-    import traci
+    """Start a SUMO instance with libsumo (preferred) or TraCI and return topology metadata."""
+    try:
+        import libsumo as _libsumo
+        use_libsumo = True
+    except ImportError:
+        import traci
+        use_libsumo = False
 
     finish()  # clean up any leftover connection
 
@@ -147,22 +161,26 @@ def start(cfg: dict) -> dict:
 
     # Optional explicit movement definitions (for exact SITRA 1-way / 2-way conservation)
     # Each movement: {"id", "in_lanes": [...], "out_lanes": [...]}
-    # Use unique label and retry traci.start briefly to avoid parallel findFreePort races
+    # Prefer in-process libsumo (no subprocess/socket overhead, zero console windows).
     import time as _time
     label = f"sumo_matlab_{os.getpid()}_{seed}_{int(_time.time()*1000)%100000}"
-    last_exc = None
-    for _att in range(5):
-        try:
-            traci.start(cmd, label=label)
-            last_exc = None
-            break
-        except Exception as _exc:
-            last_exc = _exc
-            _time.sleep(0.25 * (_att + 1))
-            label = f"sumo_matlab_{os.getpid()}_{seed}_{int(_time.time()*1000)%100000}_{_att}"
-    if last_exc is not None:
-        raise last_exc
-    tc = traci.getConnection(label)
+    if use_libsumo:
+        _libsumo.start(cmd)
+        tc = _libsumo
+    else:
+        last_exc = None
+        for _att in range(5):
+            try:
+                traci.start(cmd, label=label)
+                last_exc = None
+                break
+            except Exception as _exc:
+                last_exc = _exc
+                _time.sleep(0.25 * (_att + 1))
+                label = f"sumo_matlab_{os.getpid()}_{seed}_{int(_time.time()*1000)%100000}_{_att}"
+        if last_exc is not None:
+            raise last_exc
+        tc = traci.getConnection(label)
 
     tls_ids = list(tc.trafficlight.getIDList())
     tls_info = {}
@@ -528,9 +546,7 @@ def compute_tripinfo_delay(tripinfo_out: str) -> dict:
 
 
 def finish() -> dict:
-    """Close TraCI cleanly and return tripinfo summary metrics."""
-    import traci
-
+    """Close libsumo/TraCI cleanly and return tripinfo summary metrics."""
     res = {
         "delay": float("nan"),
         "n_vehicles": 0,
@@ -546,10 +562,7 @@ def finish() -> dict:
             if tc is not None:
                 tc.close()
         except Exception:
-            try:
-                traci.close()
-            except Exception:
-                pass
+            pass
     tripinfo_out = _STATE.get("tripinfo_out")
     if tripinfo_out and os.path.exists(tripinfo_out):
         metrics = compute_tripinfo_delay(tripinfo_out)
