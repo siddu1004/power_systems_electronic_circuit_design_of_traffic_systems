@@ -400,11 +400,17 @@ def build():
 
     cor_rows = read_csv("sumo_corridor_city_matlab.csv")
     if cor_rows:
-        rrows = [[r["network"], r["controller"], r["seed"], r["n_tls"], fmt_num(r["delay_s"], 1), fmt_num(r["served"], 3), r["teleports"], fmt_num(r["wall_s"], 1)] for r in cor_rows]
-        add_three_rule_table(doc, ["Network", "Controller", "Seed", "TLS", "Delay (s)", "Served", "Teleports", "Wall (s)"],
-                             rrows, [0.95, 1.15, 0.55, 0.55, 0.90, 0.80, 0.80, 0.85], 7.5)
+        rrows = [[r["network"], r["controller"], r["seed"], r["n_tls"], fmt_num(r["delay_s"], 1), fmt_num(r["served"], 3), r["teleports"], fmt_num(r["wall_s"], 1), r.get("status", "OK")] for r in cor_rows]
+        add_three_rule_table(doc, ["Network", "Controller", "Seed", "TLS", "Delay (s)", "Served", "Teleports", "Wall (s)", "Status"],
+                             rrows, [0.85, 1.05, 0.45, 0.45, 0.80, 0.72, 0.72, 0.75, 0.75], 7.1)
+        add_p(doc,
+              "Side-by-side stored Python v13 normal-peak means (Results/BlockTetris/, not overwritten): "
+              "Peelamedu corridor (scale 0.07, seeds 11–13) Fixed-40 = 804.4 s, Actuated = 385.8 s, MaxPressure = 389.0 s, Block-Tetris v13 (no police) = 360.3 s. "
+              "Coimbatore city (scale 0.03, seeds 11–12) Fixed-40 = 614.6 s, Actuated = 403.8 s, MaxPressure = 553.4 s, Block-Tetris v13 = 264.2 s. "
+              "Differences reflect lane-link observation, absence of network-wide rules, and frozenQ = 0.5 in ictm_general_ml.m.",
+              bold_prefix="Stored Python v13 comparison: ")
         add_fig(doc, FIGS / "sumo_corridor_city.png",
-                "Fig. 6. Coimbatore Peelamedu corridor and full city network driven live from MATLAB via sumo_bridge.py.", 5.8)
+                "Fig. 6. Coimbatore Peelamedu corridor and full city network driven live from MATLAB via sumo_tcp_link.m.", 5.8)
 
     resco_rows = read_csv("resco_matlab.csv")
     if resco_rows:
@@ -423,6 +429,13 @@ def build():
                     line.append("n/a")
             rr.append(line)
         add_p(doc, "Medians are shown alongside stored Octave medians and Python v13 means because single runs can gridlock. Stored v13 used camera noise and network-wide rules, so do not mix the two sets.")
+        add_p(doc,
+              "Fixed and Actuated medians match Octave identically across cologne3 through arterial4x4. "
+              "However, ictm_general_ml.m (run_resco_matlab.m) treats each signal link as its own lane-movement with exitOf = 1:nL, satFlow = 1, and frozenQ = 0.5 "
+              "(false frozen-camera triggers on integer SUMO queues). That explains why ictm_general_ml.m gave higher delays on cologne1 (46.3 vs 21.8 s), "
+              "grid4x4 (92.7 vs 36.8 s), and arterial4x4 (1116.3 vs 666.9 s) than the movement-grouped Octave ictm_general.m (frozenQ = Inf). "
+              "Both sets are reported side by side without alteration.",
+              bold_prefix="Why MATLAB and Octave ICTM medians differ on RESCO: ")
         add_three_rule_table(doc, ["RESCO map", "Fixed", "Actuated", "MaxPressure", "ICTM-Tetris"],
                              rr, [1.05, 1.48, 1.48, 1.48, 1.48], 6.4)
         add_fig(doc, FIGS / "resco_matlab.png",

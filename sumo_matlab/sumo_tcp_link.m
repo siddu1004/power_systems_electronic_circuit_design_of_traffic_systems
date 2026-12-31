@@ -31,7 +31,9 @@ if strcmp(action, 'start')
 elseif strcmp(action, 'step')
     if strcmp(mode, 'fast')
         pw.println(['step ' varargin{1}]);
-        raw = java.util.Base64.getDecoder().decode(br.readLine());
+        ln = br.readLine();
+        if isempty(ln), error('sumo_tcp_link: EOF from server during step'); end
+        raw = java.util.Base64.getDecoder().decode(ln);
         out = typecast(typecast(int8(raw), 'uint8'), 'double').';
     elseif strcmp(mode, 'claude')
         codes = varargin{1}(:).';
@@ -44,7 +46,9 @@ elseif strcmp(action, 'step')
 elseif strcmp(action, 'finish')
     pw.println('finish');
     if strcmp(mode, 'fast')
-        raw = java.util.Base64.getDecoder().decode(br.readLine());
+        ln = br.readLine();
+        if isempty(ln), error('sumo_tcp_link: EOF from server during finish'); end
+        raw = java.util.Base64.getDecoder().decode(ln);
         out = typecast(typecast(int8(raw), 'uint8'), 'double').';
     else
         out = jsondecode(char(br.readLine()));

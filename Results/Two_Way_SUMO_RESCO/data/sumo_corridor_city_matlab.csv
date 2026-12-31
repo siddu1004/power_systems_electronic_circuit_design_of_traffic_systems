@@ -1,0 +1,17 @@
+network,controller,seed,n_tls,delay_s,served,teleports,wall_s,status
+peelamedu,Fixed,11,31,850.316,0.5806,44,87.53,OK
+peelamedu,Fixed,12,31,780.218,0.6100,14,78.10,OK
+peelamedu,Fixed,13,31,824.447,0.5924,47,73.81,OK
+peelamedu,Actuated,11,31,367.534,0.7733,8,56.59,OK
+peelamedu,Actuated,12,31,408.604,0.7525,11,62.25,OK
+peelamedu,Actuated,13,31,381.563,0.7609,18,59.08,OK
+peelamedu,MaxPressure,11,31,599.003,0.6935,78,72.77,OK
+peelamedu,MaxPressure,12,31,679.355,0.6698,85,74.18,OK
+peelamedu,MaxPressure,13,31,649.121,0.6753,74,77.03,OK
+peelamedu,ICTMTetris,11,31,601.024,0.6724,46,165.22,OK
+peelamedu,ICTMTetris,12,31,500.747,0.7173,9,85.45,OK
+peelamedu,ICTMTetris,13,31,575.085,0.6832,49,78.59,OK
+city,Fixed,11,333,632.157,0.4583,27,164.87,OK
+city,Actuated,11,333,408.990,0.5285,26,169.04,OK
+city,MaxPressure,11,333,817.301,0.3999,651,218.15,OK
+city,ICTMTetris,11,333,NaN,NaN,NaN,300.49,TIMEOUT
