@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-31T14:11:21+00:00",
-  "git_commit_before_final": "be6ae87",
+  "generated": "2026-12-31T16:02:49+00:00",
+  "git_commit_before_final": "6edfbfa",
   "unified_sumo_pipeline": "sumo_matlab/sumo_bridge.py + sumo_matlab/sumo_run.m + sumo_matlab/ictm_general.m + sumo_matlab/simple_controllers.m",
   "invalid_archive": "Results/Two_Way_SUMO_RESCO/invalid/ (superseded sumo_bridge_ml.py / ictm_general_ml.m outputs)",
   "versions": {
@@ -3829,7 +3829,9 @@
         "inductor_ripple_A": "NaN",
         "duty_mean_1lamp": "0.3898",
         "startup_95pct_s": "0.0072",
-        "simultaneous_lamps_max": "1"
+        "simultaneous_lamps_max": "1",
+        "bus_peak_all_V": "31.5758",
+        "bus_peak_all_t_s": "0.00980"
       },
       {
         "supply": "DC48_softstart_0p1ohm",
@@ -3843,7 +3845,76 @@
         "inductor_ripple_A": "0.7219",
         "duty_mean_1lamp": "0.3988",
         "startup_95pct_s": "0.0112",
-        "simultaneous_lamps_max": "1"
+        "simultaneous_lamps_max": "1",
+        "bus_peak_all_V": "33.5715",
+        "bus_peak_all_t_s": "0.01534"
+      }
+    ],
+    "dc_vs_ac_window_note": "bus_mean_V, bus_min_V, bus_max_V, and dc_link_min/max_V are computed for t >= 0.25 s only; bus_peak_all_V and bus_peak_all_t_s report the full-run peak including startup.",
+    "softstart_sweep": [
+      {
+        "case": "AC230_transformer_bridge",
+        "t_ramp_ms": "NaN",
+        "bus_peak_all_V": "31.5758",
+        "bus_peak_all_t_s": "0.00980",
+        "bus_peak_0p03s_V": "31.5758",
+        "startup_95pct_s": "0.0072",
+        "bus_mean_0p25_V": "23.9855",
+        "bus_min_0p25_V": "22.2523",
+        "bus_max_0p25_V": "25.9362",
+        "dc_link_min_0p25_V": "43.1293",
+        "dc_link_max_0p25_V": "49.4916",
+        "peak_iL_A": "NaN",
+        "lamp_max_A": "1.0802",
+        "uv_tripped_after_blank": "0"
+      },
+      {
+        "case": "DC48_20ms_original",
+        "t_ramp_ms": "20",
+        "bus_peak_all_V": "33.5715",
+        "bus_peak_all_t_s": "0.01534",
+        "bus_peak_0p03s_V": "33.5715",
+        "startup_95pct_s": "0.0112",
+        "bus_mean_0p25_V": "24.0105",
+        "bus_min_0p25_V": "22.2840",
+        "bus_max_0p25_V": "25.5318",
+        "dc_link_min_0p25_V": "47.4831",
+        "dc_link_max_0p25_V": "47.9968",
+        "peak_iL_A": "22.8384",
+        "lamp_max_A": "1.0634",
+        "uv_tripped_after_blank": "0"
+      },
+      {
+        "case": "DC48_50ms_test",
+        "t_ramp_ms": "50",
+        "bus_peak_all_V": "29.7829",
+        "bus_peak_all_t_s": "0.03276",
+        "bus_peak_0p03s_V": "27.6092",
+        "startup_95pct_s": "0.0250",
+        "bus_mean_0p25_V": "24.0136",
+        "bus_min_0p25_V": "22.2857",
+        "bus_max_0p25_V": "25.6863",
+        "dc_link_min_0p25_V": "47.4832",
+        "dc_link_max_0p25_V": "47.9969",
+        "peak_iL_A": "9.1353",
+        "lamp_max_A": "1.0698",
+        "uv_tripped_after_blank": "0"
+      },
+      {
+        "case": "DC48_100ms_test",
+        "t_ramp_ms": "100",
+        "bus_peak_all_V": "28.1586",
+        "bus_peak_all_t_s": "0.06006",
+        "bus_peak_0p03s_V": "13.8046",
+        "startup_95pct_s": "0.0486",
+        "bus_mean_0p25_V": "24.0082",
+        "bus_min_0p25_V": "22.2799",
+        "bus_max_0p25_V": "25.3731",
+        "dc_link_min_0p25_V": "47.4711",
+        "dc_link_max_0p25_V": "47.9968",
+        "peak_iL_A": "7.3758",
+        "lamp_max_A": "1.0568",
+        "uv_tripped_after_blank": "0"
       }
     ],
     "dc48_2us_check": [

@@ -10,8 +10,11 @@ outData = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'data');
 outFigs = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'figures');
 outMdls = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'models');
 
-% 1. Build Power_Path_DC48.slx
-dcPath = build_Power_Path_DC48(outMdls);
+% 1. Use existing Power_Path_DC48.slx (preserve original 20 ms model on disk)
+dcPath = fullfile(outMdls, 'Power_Path_DC48.slx');
+if ~exist(dcPath, 'file')
+    dcPath = build_Power_Path_DC48(outMdls);
+end
 
 % 2. Prepare shared test parameters (same 0.7 s sequence as S5 default)
 S5 = S5_physical_params();
@@ -56,7 +59,7 @@ iCA = simAC.get('S5_iCh').signals.values;
 dA  = simAC.get('S5_duty').signals.values(:);
 close_system('SITRA_S5_Physical', 0);
 
-% 5. Summary stats (after t >= 0.25 s startup)
+% 5. Summary stats (post-startup t >= 0.25 s) plus full-run startup peaks
 wD = tD >= 0.25; wA = tA >= 0.25;
 onD = tD > 0.30 & tD < 0.345;
 onDrip = tD > 0.32 & tD < 0.3204; % 4 PWM cycles at 10 kHz
@@ -70,13 +73,19 @@ startupD = tD(find(vBD >= 0.95 * 24, 1));
 startupA = tA(find(vBA >= 0.95 * 24, 1));
 if isempty(startupD), startupD = NaN; end
 if isempty(startupA), startupA = NaN; end
+[peakBA, iPkA] = max(vBA); peakTA = tA(iPkA);
+[peakBD, iPkD] = max(vBD); peakTD = tD(iPkD);
+peakBA_03 = max(vBA(tA <= 0.03));
+peakBD_03 = max(vBD(tD <= 0.03));
+uvTripA = double(any(vBA(tA > S5.par.t_blank) < S5.par.UV_frac * S5.par.V_bus_ref));
+uvTripD = double(any(kUV(tD > S5.par.t_blank) < 0.5));
 
 fid = fopen(fullfile(outData, 'power_path_dc_vs_ac.csv'), 'w');
-fprintf(fid, 'supply,bus_mean_V,bus_min_V,bus_max_V,dc_link_min_V,dc_link_max_V,dc_link_ripple_V,lamp_max_A,inductor_ripple_A,duty_mean_1lamp,startup_95pct_s,simultaneous_lamps_max\n');
-fprintf(fid, 'AC230_transformer_bridge,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,NaN,%.4f,%.4f,%d\n', ...
-    mean(vBA(wA)), min(vBA(wA)), max(vBA(wA)), min(vDA(wA)), max(vDA(wA)), ripVdcA, max(iCA(:)), mean(dA(tA>0.30 & tA<0.345)), startupA, max(sum(iCA > 0.1, 2)));
-fprintf(fid, 'DC48_softstart_0p1ohm,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d\n', ...
-    mean(vBD(wD)), min(vBD(wD)), max(vBD(wD)), min(vDD(wD)), max(vDD(wD)), ripVdcD, max(iCD(:)), ripI, dutyMeanD, startupD, max(sum(iCD > 0.1, 2)));
+fprintf(fid, 'supply,bus_mean_V,bus_min_V,bus_max_V,dc_link_min_V,dc_link_max_V,dc_link_ripple_V,lamp_max_A,inductor_ripple_A,duty_mean_1lamp,startup_95pct_s,simultaneous_lamps_max,bus_peak_all_V,bus_peak_all_t_s\n');
+fprintf(fid, 'AC230_transformer_bridge,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,NaN,%.4f,%.4f,%d,%.4f,%.5f\n', ...
+    mean(vBA(wA)), min(vBA(wA)), max(vBA(wA)), min(vDA(wA)), max(vDA(wA)), ripVdcA, max(iCA(:)), mean(dA(tA>0.30 & tA<0.345)), startupA, max(sum(iCA > 0.1, 2)), peakBA, peakTA);
+fprintf(fid, 'DC48_softstart_0p1ohm,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%.4f,%.5f\n', ...
+    mean(vBD(wD)), min(vBD(wD)), max(vBD(wD)), min(vDD(wD)), max(vDD(wD)), ripVdcD, max(iCD(:)), ripI, dutyMeanD, startupD, max(sum(iCD > 0.1, 2)), peakBD, peakTD);
 fclose(fid);
 type(fullfile(outData, 'power_path_dc_vs_ac.csv'));
 
@@ -205,9 +214,10 @@ ylabel('V_{DC} (V)'); legend('Location', 'southeast'); text(0.01, 0.88, '(a)', '
 nexttile; hold on; grid on;
 plot(tA, vBA, 'Color', [0.85 0.33 0.10], 'LineWidth', 1.0, 'DisplayName', 'AC230 front end');
 plot(tD, vBD, 'Color', [0.00 0.45 0.74], 'LineWidth', 1.0, 'DisplayName', 'DC48 front end');
-yline(24, '--k', '24 V ref', 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
-yline(18, ':r', '18 V UV trip', 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
-ylabel('V_{bus} (V)'); ylim([0 30]); legend('Location', 'southeast'); text(0.01, 0.88, '(b)', 'Units', 'normalized', 'FontWeight', 'bold');
+yline(24, '--k', '24 V ref', 'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+yline(18, ':r', '18 V UV trip', 'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+yTop8 = ceil((max([peakBA, peakBD, 30]) + 3) / 5) * 5;
+ylabel('V_{bus} (V)'); ylim([0 yTop8]); legend('Location', 'northeast'); text(0.01, 0.88, '(b)', 'Units', 'normalized', 'FontWeight', 'bold');
 
 nexttile; hold on; grid on;
 plot(tD, iCD(:,1), 'LineWidth', 1.0, 'DisplayName', 'B1 lamp (DC48)');
@@ -218,6 +228,79 @@ xlabel('Time (s)'); ylabel('Lamp current (A)'); ylim([-0.1 1.4]); legend('Locati
 exportgraphics(f, fullfile(outFigs, 'power_path_dc_vs_ac.png'), 'Resolution', 300, 'BackgroundColor', 'white');
 savefig(f, fullfile(outFigs, 'power_path_dc_vs_ac.fig'));
 close(f);
+
+% 10. Separate slower soft-start tests (50 ms and 100 ms) on DC48 (original 20 ms model unchanged)
+tRampList = [0.050, 0.100];
+caseNames = {'DC48_50ms_test', 'DC48_100ms_test'};
+ssTraces = struct('name', {}, 't', {}, 'vD', {}, 'vB', {});
+fidSS = fopen(fullfile(outData, 'power_path_softstart_sweep.csv'), 'w');
+fprintf(fidSS, 'case,t_ramp_ms,bus_peak_all_V,bus_peak_all_t_s,bus_peak_0p03s_V,startup_95pct_s,bus_mean_0p25_V,bus_min_0p25_V,bus_max_0p25_V,dc_link_min_0p25_V,dc_link_max_0p25_V,peak_iL_A,lamp_max_A,uv_tripped_after_blank\n');
+fprintf(fidSS, 'AC230_transformer_bridge,NaN,%.4f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,NaN,%.4f,%d\n', ...
+    peakBA, peakTA, peakBA_03, startupA, mean(vBA(wA)), min(vBA(wA)), max(vBA(wA)), min(vDA(wA)), max(vDA(wA)), max(iCA(:)), uvTripA);
+fprintf(fidSS, 'DC48_20ms_original,20,%.4f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d\n', ...
+    peakBD, peakTD, peakBD_03, startupD, mean(vBD(wD)), min(vBD(wD)), max(vBD(wD)), min(vDD(wD)), max(vDD(wD)), max(iLD), max(iCD(:)), uvTripD);
+
+load_system(dcPath);
+allPkSS = [peakBA, peakBD];
+for k = 1:numel(tRampList)
+    S5s = S5;
+    S5s.par.t_ramp = tRampList(k);
+    assignin('base', 'S5', S5s);
+    simS = sim('Power_Path_DC48', 'ReturnWorkspaceOutputs', 'on', 'StopTime', '0.7');
+    tS   = simS.get('DC_vBus').time;
+    vBS  = simS.get('DC_vBus').signals.values(:);
+    vDS  = simS.get('DC_vDC').signals.values(:);
+    iLS  = simS.get('DC_iL').signals.values(:);
+    iCS  = simS.get('DC_iCh').signals.values;
+    kUVs = simS.get('DC_kUV').signals.values(:);
+    wS   = tS >= 0.25;
+    [pkV, iPk] = max(vBS); pkT = tS(iPk);
+    pk03 = max(vBS(tS <= 0.03));
+    s95  = tS(find(vBS >= 0.95 * 24, 1));
+    if isempty(s95), s95 = NaN; end
+    uvTr = double(any(kUVs(tS > S5.par.t_blank) < 0.5));
+    fprintf(fidSS, '%s,%.0f,%.4f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d\n', ...
+        caseNames{k}, tRampList(k)*1000, pkV, pkT, pk03, s95, ...
+        mean(vBS(wS)), min(vBS(wS)), max(vBS(wS)), min(vDS(wS)), max(vDS(wS)), ...
+        max(iLS), max(iCS(:)), uvTr);
+    ssTraces(k).name = sprintf('DC48 %.0f ms (test)', tRampList(k)*1000);
+    ssTraces(k).t = tS;
+    ssTraces(k).vD = vDS;
+    ssTraces(k).vB = vBS;
+    allPkSS(end+1) = pkV; %#ok<AGROW>
+end
+fclose(fidSS);
+assignin('base', 'S5', S5);
+close_system('Power_Path_DC48', 0);
+type(fullfile(outData, 'power_path_softstart_sweep.csv'));
+
+% Plot startup zoom (0 to 0.20 s) comparing AC230, DC48 20 ms, 50 ms, 100 ms
+fSS = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 960 540]);
+try theme(fSS, 'light'); catch, end
+tiledlayout(2, 1, 'Padding', 'compact', 'TileSpacing', 'compact');
+
+nexttile; hold on; grid on;
+plot(tA, vDA, 'Color', [0.85 0.33 0.10], 'LineWidth', 1.1, 'DisplayName', 'AC230 + rect. DC link');
+plot(tD, vDD, 'Color', [0.00 0.45 0.74], 'LineWidth', 1.1, 'DisplayName', 'DC48 20 ms (original)');
+plot(ssTraces(1).t, ssTraces(1).vD, 'Color', [0.47 0.67 0.19], 'LineWidth', 1.2, 'DisplayName', ssTraces(1).name);
+plot(ssTraces(2).t, ssTraces(2).vD, 'Color', [0.49 0.18 0.56], 'LineWidth', 1.2, 'DisplayName', ssTraces(2).name);
+xlim([0 0.20]); ylabel('V_{DC} (V)'); legend('Location', 'southeast');
+text(0.01, 0.88, '(a)', 'Units', 'normalized', 'FontWeight', 'bold');
+
+nexttile; hold on; grid on;
+plot(tA, vBA, 'Color', [0.85 0.33 0.10], 'LineWidth', 1.1, 'DisplayName', 'AC230 front end');
+plot(tD, vBD, 'Color', [0.00 0.45 0.74], 'LineWidth', 1.1, 'DisplayName', 'DC48 20 ms (original)');
+plot(ssTraces(1).t, ssTraces(1).vB, 'Color', [0.47 0.67 0.19], 'LineWidth', 1.2, 'DisplayName', ssTraces(1).name);
+plot(ssTraces(2).t, ssTraces(2).vB, 'Color', [0.49 0.18 0.56], 'LineWidth', 1.2, 'DisplayName', ssTraces(2).name);
+yline(24, '--k', '24 V ref', 'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+yline(18, ':r', '18 V UV trip', 'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+yTopSS = ceil((max([allPkSS, 30]) + 3) / 5) * 5;
+xlim([0 0.20]); ylim([0 yTopSS]); xlabel('Time (s)'); ylabel('V_{bus} (V)'); legend('Location', 'northeast');
+text(0.01, 0.88, '(b)', 'Units', 'normalized', 'FontWeight', 'bold');
+
+exportgraphics(fSS, fullfile(outFigs, 'power_path_softstart_sweep.png'), 'Resolution', 300, 'BackgroundColor', 'white');
+savefig(fSS, fullfile(outFigs, 'power_path_softstart_sweep.fig'));
+close(fSS);
 fprintf('Power path comparison complete.\n');
 end
 

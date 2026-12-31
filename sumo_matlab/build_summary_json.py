@@ -121,6 +121,8 @@ def main():
         },
         "stage6_power_path": {
             "dc_vs_ac": read_csv("power_path_dc_vs_ac.csv"),
+            "dc_vs_ac_window_note": "bus_mean_V, bus_min_V, bus_max_V, and dc_link_min/max_V are computed for t >= 0.25 s only; bus_peak_all_V and bus_peak_all_t_s report the full-run peak including startup.",
+            "softstart_sweep": read_csv("power_path_softstart_sweep.csv"),
             "dc48_2us_check": read_csv("power_path_dc48_2us_check.csv"),
             "eq7_eq8": read_csv("eq7_eq8_verification.csv"),
             "eq7_duty_warn_explanation": {

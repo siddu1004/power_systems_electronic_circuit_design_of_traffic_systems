@@ -497,21 +497,70 @@ def build():
           "(Power_Path_DC48.slx, 0.1 Ω output resistance, 20 ms soft-start ramp, assumed) on the same 0.7 s gate sequence.")
 
     pp = read_csv("power_path_dc_vs_ac.csv")
+    ss = read_csv("power_path_softstart_sweep.csv")
     if pp:
         prows = [[r["supply"], fmt_num(r["bus_mean_V"], 2), fmt_num(r["bus_min_V"], 2), fmt_num(r["bus_max_V"], 2),
+                  f"{fmt_num(r.get('bus_peak_all_V', 'NaN'), 2)} ({fmt_num(r.get('bus_peak_all_t_s', 'NaN'), 4)} s)",
                   f"{fmt_num(r['dc_link_min_V'],1)}–{fmt_num(r['dc_link_max_V'],1)}", fmt_num(r["lamp_max_A"], 3),
                   r["inductor_ripple_A"] if r["inductor_ripple_A"] != "NaN" else "not logged", r["simultaneous_lamps_max"]] for r in pp]
         add_three_rule_table(
-            doc, ["Supply", "Bus mean", "Bus min", "Bus max", "DC link (V)", "I_lamp max", "ΔI_L (A)", "Max lamps"],
-            prows, [1.55, 0.72, 0.68, 0.68, 1.05, 0.78, 0.78, 0.72], 7.4,
+            doc, ["Supply", "Bus mean (≥0.25 s)", "Bus min (≥0.25 s)", "Bus max (≥0.25 s)", "Full peak (t)", "DC link (≥0.25 s)", "I_lamp max", "ΔI_L (A)", "Max lamps"],
+            prows, [1.22, 0.67, 0.65, 0.65, 0.98, 0.88, 0.64, 0.64, 0.64], 6.7,
         )
+        pp_map = {r["supply"]: r for r in pp}
+        ac_r = pp_map.get("AC230_transformer_bridge", {})
+        dc_r = pp_map.get("DC48_softstart_0p1ohm", {})
+        add_p(doc,
+              f"The Bus mean, Bus min, Bus max, and DC link columns in Table 3a cover only t ≥ 0.25 s (after startup). "
+              f"They exclude the startup overshoot during the first 0.03 s. "
+              f"Over the full 0–0.7 s simulation, the AC 230 V front end reaches a peak bus voltage of "
+              f"{fmt_num(ac_r.get('bus_peak_all_V', 'NaN'), 2)} V at t = {fmt_num(ac_r.get('bus_peak_all_t_s', 'NaN'), 5)} s, "
+              f"and the original 20 ms DC 48 V model reaches {fmt_num(dc_r.get('bus_peak_all_V', 'NaN'), 2)} V at "
+              f"t = {fmt_num(dc_r.get('bus_peak_all_t_s', 'NaN'), 5)} s. "
+              f"Both peaks exceed 30 V and appear unclipped in Fig. 8(b).",
+              bold_prefix="Startup window note: ")
     add_p(doc,
-          "Both supplies regulate the signal bus to 24.0 V (23.99 V AC vs 24.01 V DC) with peak lamp current near 1.07 A and at most one lamp on. "
+          "For t ≥ 0.25 s, both supplies regulate the signal bus to 24.0 V (23.99 V AC vs 24.01 V DC) with peak lamp current near 1.07 A and at most one lamp on. "
           "An AC front end is therefore unnecessary for studying traffic control or lamp switching; it is required only for mains ripple, hold-up time, and dip studies. "
           "Power_Path_DC48.slx is recommended as the main circuit, with AC 230 V kept as an option.")
 
     add_fig(doc, FIGS / "power_path_dc_vs_ac.png",
-            "Fig. 8. Simscape comparison of AC 230 V + rectifier vs 48 V DC supply on the same 0.7 s gate sequence: (a) DC-link voltage, (b) 24 V bus, (c) lamp currents.", 6.4)
+            "Fig. 8. Simscape comparison of AC 230 V + rectifier vs 48 V DC supply (20 ms soft start) on the same 0.7 s gate sequence: (a) DC-link voltage, (b) 24 V bus with full unclipped startup peak above 30 V, (c) lamp currents.", 6.4)
+
+    if ss:
+        add_p(doc,
+              "Slower soft-start ramps (50 ms and 100 ms) were tested on Power_Path_DC48.slx as separate runs without altering the original 20 ms model. "
+              "Table 3b reports full-run startup peak voltage, peak time, peak within 0–0.03 s, time to reach 95% of 24 V, post-startup bus limits (t ≥ 0.25 s), "
+              "peak inductor current, and whether the 18 V under-voltage trip fired after the 0.246 s blanking window.",
+              bold_prefix="Separate slower soft-start tests on DC 48 V: ")
+        srows = []
+        for r in ss:
+            tr_txt = "AC" if r["t_ramp_ms"] == "NaN" else f"{fmt_num(r['t_ramp_ms'], 0)} ms"
+            il_txt = "n/a" if r["peak_iL_A"] == "NaN" else fmt_num(r["peak_iL_A"], 2)
+            srows.append([
+                r["case"], tr_txt, fmt_num(r["bus_peak_all_V"], 2), fmt_num(r["bus_peak_all_t_s"], 5),
+                fmt_num(r["bus_peak_0p03s_V"], 2), fmt_num(r["startup_95pct_s"], 4),
+                f"{fmt_num(r['bus_min_0p25_V'], 2)}–{fmt_num(r['bus_max_0p25_V'], 2)}",
+                il_txt, "Yes" if r["uv_tripped_after_blank"] == "1" else "No",
+            ])
+        add_three_rule_table(
+            doc, ["Case", "Soft start", "Peak (V)", "t_peak (s)", "≤0.03 s (V)", "t_95% (s)", "Bus ≥0.25 s (V)", "I_L pk (A)", "UV trip"],
+            srows, [1.45, 0.62, 0.62, 0.72, 0.72, 0.64, 1.02, 0.64, 0.54], 6.7,
+        )
+        ss_map = {r["case"]: r for r in ss}
+        d20 = ss_map.get("DC48_20ms_original", {})
+        d50 = ss_map.get("DC48_50ms_test", {})
+        d100 = ss_map.get("DC48_100ms_test", {})
+        if d20 and d50 and d100:
+            pk20, pk50, pk100 = float(d20["bus_peak_all_V"]), float(d50["bus_peak_all_V"]), float(d100["bus_peak_all_V"])
+            il20, il50, il100 = float(d20["peak_iL_A"]), float(d50["peak_iL_A"]), float(d100["peak_iL_A"])
+            add_p(doc,
+                  f"Lengthening the DC 48 V soft-start ramp from 20 ms to 50 ms reduces the startup bus peak from {pk20:.2f} V to {pk50:.2f} V "
+                  f"(−{pk20 - pk50:.2f} V) and cuts peak inductor current from {il20:.2f} A to {il50:.2f} A. "
+                  f"A 100 ms ramp reduces the bus peak further to {pk100:.2f} V (−{pk20 - pk100:.2f} V) and peak inductor current to {il100:.2f} A. "
+                  f"Both slower ramps reach 95% of 24 V well before the 0.246 s UV blanking time, trigger zero UV trips, and leave steady-state regulation at t ≥ 0.25 s unchanged at 24.01 V.")
+        add_fig(doc, FIGS / "power_path_softstart_sweep.png",
+                "Fig. 8b. Startup zoom (0–0.20 s) comparing AC 230 V, original DC 48 V (20 ms ramp), and separate DC 48 V tests (50 ms and 100 ms ramps): (a) DC-link voltage, (b) 24 V bus.", 6.4)
 
     eq78 = read_csv("eq7_eq8_verification.csv")
     if eq78:
@@ -666,6 +715,7 @@ def build():
         ["Coimbatore CMP unit/period", "Scribd exposed the row 'Avinashi Road (SITRA) 48,720 43,423' but not the unit/period header."],
         ["SUMO 1.29 seed tie-breaking", "cologne1 seed 1/5 showed discrete flips between CLI, Python traci, and parallel MATLAB runs (n=2015 fixed)."],
         ["Inductor ripple step size", "20 µs local solver step gives 5 steps per 100 µs PWM cycle, yielding 0.722 A simulated vs 0.599 A analytical."],
+        ["Startup bus overshoot (>30 V)", "Table 3a min/max count only from t ≥ 0.25 s. Full startup peaks reach 31.58 V (AC 230 V) and 33.57 V (DC 48 V, 20 ms). Separate 50 ms / 100 ms DC ramps lower the peak to 29.78 V / 28.16 V with no UV trip."],
         ["Live DC48-to-traffic loop", "Layer A and Layer B remain validated separately; a live closed loop to physical lamps is future work."],
         ["Journal paper NOT edited", "Report/ICTM_Tetris_Short_Paper/ was kept unchanged per instructions; required updates are logged in run_log.md."],
     ]

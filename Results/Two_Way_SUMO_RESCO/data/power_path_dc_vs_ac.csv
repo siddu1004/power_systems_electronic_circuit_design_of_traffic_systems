@@ -1,3 +1,3 @@
-supply,bus_mean_V,bus_min_V,bus_max_V,dc_link_min_V,dc_link_max_V,dc_link_ripple_V,lamp_max_A,inductor_ripple_A,duty_mean_1lamp,startup_95pct_s,simultaneous_lamps_max
-AC230_transformer_bridge,23.9855,22.2523,25.9362,43.1293,49.4916,6.3622,1.0802,NaN,0.3898,0.0072,1
-DC48_softstart_0p1ohm,24.0105,22.2840,25.5318,47.4831,47.9968,0.5138,1.0634,0.7219,0.3988,0.0112,1
+supply,bus_mean_V,bus_min_V,bus_max_V,dc_link_min_V,dc_link_max_V,dc_link_ripple_V,lamp_max_A,inductor_ripple_A,duty_mean_1lamp,startup_95pct_s,simultaneous_lamps_max,bus_peak_all_V,bus_peak_all_t_s
+AC230_transformer_bridge,23.9855,22.2523,25.9362,43.1293,49.4916,6.3622,1.0802,NaN,0.3898,0.0072,1,31.5758,0.00980
+DC48_softstart_0p1ohm,24.0105,22.2840,25.5318,47.4831,47.9968,0.5138,1.0634,0.7219,0.3988,0.0112,1,33.5715,0.01534
