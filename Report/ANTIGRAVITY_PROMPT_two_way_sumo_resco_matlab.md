@@ -64,9 +64,31 @@ Start with `git fetch origin && git checkout ccr-27f50ecb-k5rs69 && git pull`.
 - `Results/Journal_Final/scripts/run_stage7_sumo_resco.m` only re-plots stored JSON. It simulates nothing.
 - `Report/ICTM_Tetris_Short_Paper/drawio/ictm_tetris_algorithm.drawio` lacks the 150 s starving rule, the platoon hold, the exit relay, the metering, the special mode and the police rule.
 
+**Code that already exists in `sumo_matlab/` (use it; do not write it again)**
+It was tested in Octave with SUMO 1.29. The direct MATLAB branch of `sumo_link.m` (`py.importlib`) has **not** been run yet; test it first.
+
+| File | Purpose |
+|---|---|
+| `sumo_bridge.py`, `sumo_link.m` | Connection between SUMO and MATLAB (Python module) or Octave (pipes) |
+| `sumo_run.m` | One run, signals decided every second |
+| `ictm_general.m` | ICTM-Tetris for any junction (police not included) |
+| `simple_controllers.m`, `webster_greens.m` | Webster, Actuated, MaxPressure |
+| `test_general_controller.m` | Acceptance test C. Passed with zero differences for seeds 201 to 203 |
+| `run_two_way_sitra.m`, `sitra_two_way_demand.csv`, `sitra_demand.m` | Two-way SITRA Junction, assumed demand |
+| `run_resco.m` | RESCO maps |
+| `summarise.py` | Tables and figures from the run files |
+
+Results of 800 runs are in `Results/Two_Way_SUMO_RESCO/octave/` (read its README first). Repeat them in MATLAB and compare. The random arrivals and SUMO are the same, so the delays must agree within 0.1 s.
+The draw.io files of Stage 8 exist in `Report/Clarity_and_Verification/drawio/`. Check them against the code and correct them if needed.
+Two points to settle:
+1. "Planned greens" (`ICTMcity`) beat the normal setting in most cases. Choose between them on seeds 101 to 105 only, then test the choice on new seeds 211 to 220.
+2. For RESCO report medians and every run, because single runs gridlock.
+
+Still to be built by Antigravity: the one-way test B, SOTL and sensor or lamp faults for the two-way model, the MATLAB queue model and Simscape model of the two-way junction, the corridor and city runs, Stage 6 and Stage 7.
+
 ## Output folder
 Put everything in `Results/Two_Way_SUMO_RESCO/` with `figures/` (300 dpi PNG and `.fig`), `data/` (one CSV per figure), `models/`, `results_summary.json` and `run_log.md`. The log gives script, start, end, versions and pass or fail for each stage.
-New MATLAB code goes in `sumo_matlab/`. Documents and draw.io files go in `Report/Clarity_and_Verification/`.
+New MATLAB code also goes in `sumo_matlab/`. Documents and draw.io files go in `Report/Clarity_and_Verification/`.
 
 ## Stage 0: check the present state
 1. Run `baselines/test_ictm_tetris` and `baselines/test_bl_integration`. Both must pass.
@@ -76,7 +98,7 @@ New MATLAB code goes in `sumo_matlab/`. Documents and draw.io files go in `Repor
 ## Stage 1: connect MATLAB to SUMO
 1. Use a Python version that this MATLAB release supports. Install `eclipse-sumo==1.29.0.1`, `traci==1.29.0`, `sumolib==1.29.0`. The checked runs used SUMO 1.29.
 2. Call SUMO through MATLAB's Python interface (`pyenv`, `py.traci`). Do not start with TraCI4Matlab: its GitHub page states support only up to TraCI version 15.
-3. Write `sumo_matlab/sumo_bridge.py` with `start`, `step` and `finish`. Exchange all lanes in **one call per second**; one call per vehicle is too slow. `step` receives the signal states and returns, per movement: queue, new arrivals, departures and exit-lane fill.
+3. Use `sumo_matlab/sumo_bridge.py` (`start`, `step`, `finish`). Keep the rule: exchange all lanes in **one call per second**; one call per vehicle is too slow. `step` receives the signal states and returns, per movement: queue, new arrivals, departures and exit-lane fill.
 4. The controllers must run in MATLAB code. Python only passes data.
 5. Queue counting must be consistent: new queue = old queue + arrivals - departures, every second. Test this.
 
@@ -85,7 +107,7 @@ New MATLAB code goes in `sumo_matlab/`. Documents and draw.io files go in `Repor
 **Acceptance test B, one-way SITRA:** rebuild the junction of `blocktetris/micro_live.py` and run all eight MATLAB controllers on tests 1 to 8 and 11 to 14, seeds 201 to 210. Expected means: ICTM-Tetris 28.4, SITRA-MPC 33.1, MaxPressure 33.5, Actuated 36.0, SOTL 36.4, Webster 39.7, CycleMP 40.5, CapBP 47.3 s. Report any difference above 0.5 s. Do not adjust anything to match.
 
 ## Stage 2: general ICTM-Tetris for any junction
-The final controller works only for three roads with one exit. Write `sumo_matlab/ictm_general.m` with the same rules for any number of movements, phases and exits.
+The final controller works only for three roads with one exit. `sumo_matlab/ictm_general.m` has the same rules for any number of movements, phases and exits.
 - Input: movements, a phase table (which movements are green in each phase), a conflict table, and the exit of each movement.
 - Same rules and same numbers: queue estimate, learned arrival and discharge rates, score, 10 s minimum, 50 s maximum, extension to 75 s, 120 s late rule, 150 s starving rule, exit relay, metering, emergency rotation, platoon hold.
 - Phase score = sum of the scores of its green movements. Use the exit fill of each movement's own exit.
@@ -94,7 +116,7 @@ The final controller works only for three roads with one exit. Write `sumo_matla
 
 **Acceptance test C:** with three roads, one exit and one road per phase, the general controller must give the same decision every second as `bl_ctrl_ictm_tetris.m` (police off in both), in all 14 tests, seed 201. Required: zero differences.
 
-Generalise Webster, Actuated, MaxPressure and SOTL in the same way. State in the log which other baselines cannot be generalised and why.
+Webster, Actuated and MaxPressure exist in `simple_controllers.m`. Add SOTL in the same way. State in the log which other baselines cannot be generalised and why.
 
 ## Stage 3: two-way SITRA Junction
 **Layout:** four arms (south-west, north-east, north, south). Each arm has traffic in and out, and left, straight and right movements: 12 movements and 4 exits. India drives on the left. Take lanes from OSM. The flyover carries traffic that does not reach the signal; leave it out and say so.
