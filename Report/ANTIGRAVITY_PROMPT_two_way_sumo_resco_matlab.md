@@ -78,8 +78,12 @@ It was tested in Octave with SUMO 1.29. The direct MATLAB branch of `sumo_link.m
 | `run_resco.m` | RESCO maps |
 | `summarise.py` | Tables and figures from the run files |
 
-Results of these runs, if present, are in `Results/Two_Way_SUMO_RESCO/octave/`. Repeat them in MATLAB and compare. The random arrivals and SUMO are the same, so the delays must agree within 0.1 s.
+Results of 800 runs are in `Results/Two_Way_SUMO_RESCO/octave/` (read its README first). Repeat them in MATLAB and compare. The random arrivals and SUMO are the same, so the delays must agree within 0.1 s.
 The draw.io files of Stage 8 exist in `Report/Clarity_and_Verification/drawio/`. Check them against the code and correct them if needed.
+Two points to settle:
+1. "Planned greens" (`ICTMcity`) beat the normal setting in most cases. Choose between them on seeds 101 to 105 only, then test the choice on new seeds 211 to 220.
+2. For RESCO report medians and every run, because single runs gridlock.
+
 Still to be built by Antigravity: the one-way test B, SOTL and sensor or lamp faults for the two-way model, the MATLAB queue model and Simscape model of the two-way junction, the corridor and city runs, Stage 6 and Stage 7.
 
 ## Output folder

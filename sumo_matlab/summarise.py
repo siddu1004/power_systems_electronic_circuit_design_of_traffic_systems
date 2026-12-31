@@ -25,6 +25,10 @@ if F:
     r = pd.concat(map(pd.read_csv, F)); r.to_csv(f"{O}/resco_runs.csv", index=False); C = ["Fixed", "SumoActuated", "MaxPressure", "ICTM", "ICTMcity"]; K = [m for m in ("cologne1", "cologne3", "cologne8", "ingolstadt1", "ingolstadt7", "ingolstadt21", "grid4x4", "arterial4x4") if m in set(r.map)] if False else [m for m in ("cologne1", "cologne3", "cologne8", "ingolstadt1", "ingolstadt7", "ingolstadt21", "grid4x4", "arterial4x4") if m in set(r["map"])]
     g = r.groupby(["map", "controller"]).delay_s; T, E = g.mean().unstack().loc[K, C], g.std().unstack().loc[K, C]; print("\nRESCO runs", len(r), "balance", r.queue_balance_error.max(), "conflicts", r.groupby("map").conflicts.max().to_dict(), "\n", T.round(1), "\nseeds\n", g.count().unstack().loc[K, C])
     old = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../Results/BlockTetris/resco/results.json")))["table"]; print("stored (Python, version 13)\n", pd.DataFrame({m: {c: old[m][c]["mean"] for c in ("SUMO-static", "Actuated", "MaxPressure", "ICTM-Tetris")} for m in K}).T.round(1))
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.4), width_ratios=[7, 1.3]); S = [k for k in K if k != "arterial4x4"]; bars(ax[0], T.loc[S], E.loc[S], C); ax[0].set_ylabel("Mean delay (s)"); ax[0].legend(frameon=False, fontsize=9.5, loc="upper left")
-    if "arterial4x4" in K: bars(ax[1], T.loc[["arterial4x4"]], E.loc[["arterial4x4"]], C)
-    ax[0].tick_params(axis="x", labelsize=9.5); fig.tight_layout(); fig.savefig(f"{O}/resco.png", dpi=200)
+    M = g.median().unstack().loc[K, C]; print("median\n", M.round(1)); B = M[C[:3]].min(axis=1)
+    for c in ("ICTM", "ICTMcity"): print(c, "median against the best of the three others (%):", ((M[c] / B - 1) * 100).round(0).astype(int).to_dict())
+    fig, ax = plt.subplots(figsize=(10.5, 4.8))                    # one dot per run, line = median: single gridlocked runs stay visible
+    for j, c in enumerate(C):
+        for i, m in enumerate(K):
+            x = i + (j - 2) * .16; v = r[(r["map"] == m) & (r.controller == c)].delay_s; ax.plot(np.linspace(x - .04, x + .04, len(v)), v, "o", ms=4.5, color=COL[c], mec="white", mew=.4, label=NM.get(c, c) if i == 0 else None); ax.plot([x - .07, x + .07], [v.median()] * 2, color=COL[c], lw=2.5)
+    ax.set_yscale("log"); ax.set_yticks([15, 30, 60, 100, 200, 500, 1000], ["15", "30", "60", "100", "200", "500", "1000"]); ax.minorticks_off(); ax.set_xticks(range(len(K)), K); ax.set_ylabel("Mean delay of a run (s), log scale"); ax.grid(axis="y", lw=.5, alpha=.4); ax.legend(frameon=False, fontsize=9.5, loc="upper left"); fig.tight_layout(); fig.savefig(f"{O}/resco.png", dpi=200)
