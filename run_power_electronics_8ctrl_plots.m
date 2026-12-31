@@ -21,11 +21,20 @@ scn = bl_scenarios(p);
 idxT6 = find(strcmp({scn.id}, 'T6'), 1);
 sT6 = scn(idxT6);
 
-ctrls = p.controllers;
+ctrls = {'SITRA','Webster','Actuated','MaxPressure','SOTL','CycleMP','CapBP','ICTMTetris'};
 ctrlsDisp = strrep(ctrls, 'ICTMTetris', 'ICTM-Tetris');
+ctrlsDisp = strrep(ctrlsDisp, 'MaxPressure', 'Max-Pressure');
 ctrlsDisp = strrep(ctrlsDisp, '_', '-');
 nC = numel(ctrls);
-col = [0.10 0.30 0.70; 0.85 0.40 0.10; 0.20 0.60 0.30; 0.55 0.25 0.65; 0.93 0.63 0.00];
+col = [ ...
+    0.000 0.447 0.741; ... % SITRA       #0072BD
+    0.851 0.325 0.098; ... % Webster     #D95319
+    0.200 0.600 0.302; ... % Actuated    #33994D
+    0.494 0.184 0.557; ... % MaxPressure #7E2F8E
+    0.761 0.231 0.353; ... % SOTL        #c23b5a
+    0.290 0.639 0.788; ... % CycleMP     #4aa3c9
+    0.420 0.420 0.420; ... % CapBP       #6b6b6b
+    0.910 0.631 0.000];    % ICTM-Tetris #e8a100
 
 % Electrical parameters (from S5_physical_params.m)
 C_eq = 1.0;        % 1 F per branch (1 V = 1 veh)
@@ -48,7 +57,7 @@ N = numel(t);
 saveLight = @(h, fp) localSaveLight(h, fp);
 
 % Compute electrical metrics per controller
-fid = fopen(fullfile(peDir, 'pe_5ctrl_summary.csv'), 'w');
+fid = fopen(fullfile(peDir, 'pe_8ctrl_summary.csv'), 'w');
 fprintf(fid, 'Controller,PeakSumVc_V,MeanSumVc_V,PeakStoredEnergy_J,MeanStoredEnergy_J,CumConductionLoss_J,MaxBusCurrent_A,MaxKCLResidual_A,GateSwitchEvents\n');
 
 sumVc    = zeros(N, nC);
@@ -149,11 +158,11 @@ end
 yline(1e-9, '--r', 'Tolerance 10^{-9} A', 'LineWidth', 1.2);
 hold off; grid on; set(gca, 'YScale', 'log'); ylim([1e-17 1e-8]);
 xlabel('Time [s]'); ylabel('Max |KCL Residual| [A] (log)');
-title('PE6: Kirchhoff Current Law (KCL) Conservation Residuals Across All 5 Controllers (T6)');
+title('PE6: Kirchhoff Current Law (KCL) Conservation Residuals Across All 8 Controllers (T6)');
 legend(ctrlsDisp, 'Location', 'east');
-saveLight(h, fullfile(peDir, 'PE6_kcl_residuals.png')); close(h);
+saveLight(h, fullfile(peDir, 'PE6_kcl_residuals_8ctrl.png')); close(h);
 
-% --- PE7: 5-Controller Electrical-Domain Comparison Dashboard (T6) ---
+% --- PE7: 8-Controller Electrical-Domain Comparison Dashboard (T6) ---
 h = figure('Visible','off','Position',[40 40 1200 780]);
 subplot(3,2,[1 2]); hold on;
 for c = 1:nC
@@ -162,8 +171,8 @@ for c = 1:nC
 end
 xline(200, ':r'); xline(400, ':r');
 hold off; grid on; xlabel('Time [s]'); ylabel('\Sigma v_{C,1..3} [V]');
-title('PE7: Total Network Capacitive Voltage Potential Across All 5 Controllers (T6 Demand Surge)');
-legend(ctrlsDisp, 'Location', 'northwest', 'Orientation', 'horizontal');
+title('PE7: Total Network Capacitive Voltage Potential Across All 8 Controllers (T6 Demand Surge)');
+legend(ctrlsDisp, 'Location', 'northwest', 'Orientation', 'horizontal', 'NumColumns', 4);
 
 subplot(3,2,3); hold on;
 for c = 1:nC
@@ -197,7 +206,7 @@ set(gca, 'XTick', 1:nC, 'XTickLabel', ctrlsDisp); xtickangle(18);
 grid on; ylabel('Energy [J]');
 title('Peak Stored Energy vs. Conduction Loss \times 50');
 legend('Peak Stored Energy [J]', 'Conduction Loss \times 50 [J]', 'Location', 'northwest');
-saveLight(h, fullfile(peDir, 'PE7_controller_electrical_comparison.png')); close(h);
+saveLight(h, fullfile(peDir, 'PE7_controller_electrical_comparison_8ctrl.png')); close(h);
 
 % --- S5 MOSFET Channels & Interlock + Physical Currents & Charge (ICTM-Tetris, Light Theme) ---
 h = figure('Visible','off','Position',[60 60 980 560]);
@@ -234,10 +243,10 @@ hold off; grid on; xlabel('Time [s]'); ylabel('Cumulative Charge Q [C = veh]');
 legend('Q_1 (B1)','Q_2 (B2)','Q_3 (B3)','Q_4 (Exit)','Location','northwest');
 saveLight(h, fullfile(s5Dir, 'fig_physical_currents_and_charge.png')); close(h);
 
-fprintf('Regenerated PE1..PE7, pe_5ctrl_summary.csv, and S5 channel/charge figures in light theme.\n');
+fprintf('Regenerated PE1..PE7, pe_8ctrl_summary.csv, and S5 channel/charge figures in light theme.\n');
 
 function localSaveLight(h, fp)
 try theme(h, 'light'); catch; end
 set(h, 'Color', 'w');
-exportgraphics(h, fp, 'Resolution', 180, 'BackgroundColor', 'white');
+exportgraphics(h, fp, 'Resolution', 300, 'BackgroundColor', 'white');
 end

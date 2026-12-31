@@ -1,0 +1,86 @@
+MATLAB Version: 26.1.0.3276743 (R2026a) Update 3
+Date: 2026-12-23 11:08:57
+
+========================================
+PART D: SIMULATING SITRA
+========================================
+Average queue: 8.0298 veh
+Peak total queue: 15.2100 veh
+Peak branch queue: 12.3000 veh
+Average B4 queue: 1.0718 veh
+Voltage error: 0.000e+00 V
+Current error: 7.216e-16 A
+Maximum simultaneous gates: 1
+Gate violations: 0
+S9 valid samples: 601 / 601
+Controller integrated result: 1
+
+========================================
+PART D: SIMULATING WEBSTER
+========================================
+Average queue: 10.9250 veh
+Peak total queue: 24.5400 veh
+Peak branch queue: 22.4500 veh
+Average B4 queue: 0.9507 veh
+Voltage error: 0.000e+00 V
+Current error: 1.416e-15 A
+Maximum simultaneous gates: 1
+Gate violations: 0
+S9 valid samples: 601 / 601
+Controller integrated result: 1
+
+========================================
+PART D: SIMULATING ACTUATED
+========================================
+Average queue: 6.0367 veh
+Peak total queue: 14.1600 veh
+Peak branch queue: 12.0000 veh
+Average B4 queue: 1.0984 veh
+Voltage error: 0.000e+00 V
+Current error: 7.216e-16 A
+Maximum simultaneous gates: 1
+Gate violations: 0
+S9 valid samples: 601 / 601
+Controller integrated result: 1
+
+========================================
+PART D: SIMULATING MAXPRESSURE
+========================================
+Average queue: 6.4188 veh
+Peak total queue: 11.6600 veh
+Peak branch queue: 7.7000 veh
+Average B4 queue: 0.6738 veh
+Voltage error: 0.000e+00 V
+Current error: 3.886e-16 A
+Maximum simultaneous gates: 1
+Gate violations: 0
+S9 valid samples: 601 / 601
+Controller integrated result: 1
+
+========================================
+PART D: SIMULATING ICTMTETRIS
+========================================
+Average queue: 4.8329 veh
+Peak total queue: 10.3500 veh
+Peak branch queue: 6.5500 veh
+Average B4 queue: 0.7184 veh
+Voltage error: 0.000e+00 V
+Current error: 3.886e-16 A
+Maximum simultaneous gates: 1
+Gate violations: 0
+S9 valid samples: 601 / 601
+Controller integrated result: 1
+     Controller      AverageQueue    PeakQueue    PeakBranchQueue    AverageB4    VoltageError    CurrentError    GateViolations    ValidSamples    IntegratedPASS
+    _____________    ____________    _________    _______________    _________    ____________    ____________    ______________    ____________    ______________
+
+    "SITRA"             8.0298         15.21            12.3           1.0718          0           7.2164e-16           0               601             true      
+    "Webster"           10.925         24.54           22.45          0.95072          0           1.4155e-15           0               601             true      
+    "Actuated"          6.0367         14.16              12           1.0984          0           7.2164e-16           0               601             true      
+    "MaxPressure"       6.4188         11.66             7.7          0.67376          0           3.8858e-16           0               601             true      
+    "ICTMTetris"        4.8329         10.35            6.55          0.71837          0           3.8858e-16           0               601             true      
+
+
+PART D RESULT: ALL 5 CONTROLLERS PASS
+
+Results saved to:
+Results\PartD_Integrated_Validation

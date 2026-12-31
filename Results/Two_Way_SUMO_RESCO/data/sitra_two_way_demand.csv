@@ -1,0 +1,13 @@
+arm,movement,veh_per_hour,source,label
+SW,SW_L,210,No site turning count; base medium demand = 1050 veh/h x 20% left,assumed
+SW,SW_T,630,No site turning count; base medium demand = 1050 veh/h x 60% straight,assumed
+SW,SW_R,210,No site turning count; base medium demand = 1050 veh/h x 20% right,assumed
+NE,NE_L,190,No site turning count; base medium demand = 950 veh/h x 20% left,assumed
+NE,NE_T,570,No site turning count; base medium demand = 950 veh/h x 60% straight,assumed
+NE,NE_R,190,No site turning count; base medium demand = 950 veh/h x 20% right,assumed
+N,N_L,110,No site turning count; base medium demand = 550 veh/h x 20% left,assumed
+N,N_T,330,No site turning count; base medium demand = 550 veh/h x 60% straight,assumed
+N,N_R,110,No site turning count; base medium demand = 550 veh/h x 20% right,assumed
+S,S_L,100,No site turning count; base medium demand = 500 veh/h x 20% left,assumed
+S,S_T,300,No site turning count; base medium demand = 500 veh/h x 60% straight,assumed
+S,S_R,100,No site turning count; base medium demand = 500 veh/h x 20% right,assumed

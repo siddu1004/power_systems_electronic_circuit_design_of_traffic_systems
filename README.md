@@ -154,11 +154,13 @@ $$q_b(k+1) = q_b(k) + \big(a_b(k) - d_b(k)\big)\Delta t \quad \Longleftrightarro
 
 | Controller | MATLAB T1–T14 Mean Delay | Scenario Wins | T6 Peak Energy $E_{\text{stored}}$ | Simulink Part D Avg Q | Stage S6 Comp. Error / $T_j$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **SITRA MPC** | 43.11 s | 0 / 14 | 77.28 J | 36.3326 veh | $8.88\times 10^{-13}$ mV / 40.90 °C |
+| **SITRA MPC** | 43.11 s | 0 / 14 | 77.28 J | 8.0298 veh ¹ | $8.88\times 10^{-13}$ mV / 40.90 °C |
 | **Webster (Fixed)** | 46.75 s | 0 / 14 | 253.10 J | 10.9250 veh | $8.88\times 10^{-13}$ mV / 40.90 °C |
 | **Actuated (NEMA)** | 32.31 s | 0 / 14 | 73.21 J | 6.0367 veh | $4.44\times 10^{-13}$ mV / 40.90 °C |
 | **Max-Pressure** | 43.96 s | 0 / 14 | 31.93 J | 6.4188 veh | $8.88\times 10^{-13}$ mV / 40.90 °C |
 | **`ICTMTetris` v14** | **27.66 s** | **14 / 14** | **24.62 J** | **4.8329 veh** | **$4.44\times 10^{-13}$ mV / 40.90 °C** |
+
+¹ Correction (23 December 2026): the SITRA MPC run given here earlier (average queue 36.3326 veh) was wrong. The controller block in the Simulink model was a placeholder that kept B1 green for all 601 samples. The model now replays the recorded SITRA MPC signals, as it does for the other four controllers. The repeated run gives 8.0298 veh, serves all three approaches and passes every check, including two new ones on the gate sequence and on service of every approach. The other controllers and the T1–T14 delays did not change.
 
 - **Python Core Parity (`test_ictm_tetris.m`):** `ICTMCore` matches `blocktetris/sitra_bench.py` with **0.0000%** worst relative error (`PASS`).
 - **Actuated Noise Collapse vs. ICTM-Tetris v14 (T13, $\sigma = 2\ \text{veh}$):** Actuated degrades to **27.01 s** delay (`424.3 s` clearance), whereas `ICTMTetris` v14 achieves **19.10 s** delay (`73.0 s` clearance) via innovation-variance Kalman gain adaptation and 8 s frozen-sensor isolation.

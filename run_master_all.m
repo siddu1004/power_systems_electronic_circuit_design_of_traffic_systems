@@ -44,6 +44,9 @@ fprintf('  [4] Run Track 3: Master Traffic Behavioral Simulation & Baselines (T1
 
 % Default to [1]
 mode = 1;
+setappdata(0, 'SITRA_MASTER_MODE', mode);
+setappdata(0, 'SITRA_MASTER_ROOT', rootDir);
+setappdata(0, 'SITRA_MASTER_TIC', tic);
 
 fprintf('\nExecuting Mode [%d]...\n', mode);
 tMasterStart = tic;
@@ -103,6 +106,11 @@ if ismember(mode, [1, 4])
     rootDir = fileparts(mfilename('fullpath')); if isempty(rootDir), rootDir = pwd; end
     cd(rootDir);
     
+    rootDir = getappdata(0, 'SITRA_MASTER_ROOT');
+    if isempty(rootDir), rootDir = fileparts(mfilename('fullpath')); end
+    cd(rootDir);
+    mode = getappdata(0, 'SITRA_MASTER_MODE');
+    if isempty(mode), mode = 1; end
     blCsv = fullfile(rootDir, 'Results', 'baselines', 'baseline_comparison.csv');
     if mode == 4 || ~isfile(blCsv)
         cd(fullfile(rootDir, 'baselines'));
@@ -113,7 +121,8 @@ if ismember(mode, [1, 4])
     end
 end
 
-if exist('tMasterStart', 'var')
+tMasterStart = getappdata(0, 'SITRA_MASTER_TIC');
+if ~isempty(tMasterStart)
     totalElapsed = toc(tMasterStart);
     fprintf('\n======================================================================\n');
     fprintf('  SITRA MASTER SUITE COMPLETED SUCCESSFULLY IN %.2f SECONDS\n', totalElapsed);

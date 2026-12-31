@@ -642,11 +642,13 @@ Table 10.4: Simulink Part D 5-controller integrated electrical validation (`SITR
 
 | Controller | Avg Q (veh) | Peak Q (veh) | Peak B1 (veh) | Avg B4 (veh) | Voltage Err | Current Err | Gate Viol. | Valid Samples | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SITRA MPC | 36.3326 | 72.20 | 42.00 | 0.1662 | 0.000e+00 | 1.499e-15 | 0 | 601/601 | PASS |
+| SITRA MPC | 8.0298 | 15.21 | 12.30 | 1.0718 | 0.000e+00 | 7.216e-16 | 0 | 601/601 | PASS |
 | Webster | 10.9250 | 24.54 | 22.45 | 0.9507 | 0.000e+00 | 1.416e-15 | 0 | 601/601 | PASS |
 | Actuated | 6.0367 | 14.16 | 12.00 | 1.0984 | 0.000e+00 | 7.216e-16 | 0 | 601/601 | PASS |
 | Max-Pressure | 6.4188 | 11.66 | 7.70 | 0.6738 | 0.000e+00 | 3.886e-16 | 0 | 601/601 | PASS |
 | **ICTM-Tetris** | 4.8329 | 10.35 | 6.55 | 0.7184 | 0.000e+00 | 3.886e-16 | 0 | 601/601 | PASS |
+
+Correction (23 December 2026): the SITRA MPC run printed here earlier (average queue 36.3326 veh) was wrong. The controller block in the Simulink model was a placeholder that kept B1 green for all 601 samples. The model now replays the recorded SITRA MPC signals, as it does for the other four controllers. The repeated run gives 8.0298 veh, serves all three approaches and passes every check, including two new ones on the gate sequence and on service of every approach. The other rows and the T1–T14 delays did not change.
 
 ---
 

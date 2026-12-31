@@ -1,0 +1,13 @@
+arm,movement,veh_per_hour,source,label
+SW,L,100,no count available,assumed
+SW,T,800,no count available,assumed
+SW,R,130,no count available,assumed
+NE,L,90,no count available,assumed
+NE,T,700,no count available,assumed
+NE,R,100,no count available,assumed
+N,L,90,no count available,assumed
+N,T,160,no count available,assumed
+N,R,100,no count available,assumed
+S,L,110,no count available,assumed
+S,T,150,no count available,assumed
+S,R,110,no count available,assumed

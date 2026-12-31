@@ -1,0 +1,2192 @@
+{
+  "generated": "2026-12-21T20:54:17",
+  "matlab_version": "\ufffd\ufffd2\u00006\u0000.\u00001\u0000.\u00000\u0000.\u00003\u00002\u00007\u00006\u00007\u00004\u00003\u0000 \u0000(\u0000R\u00002\u00000\u00002\u00006\u0000a\u0000)\u0000 \u0000U\u0000p\u0000d\u0000a\u0000t\u0000e\u0000 \u00003\u0000",
+  "git_commit": "1c9a75aa5c0826f58d7943847b0f20589a98a16c",
+  "settings": {
+    "ictm_gmax_s": 50,
+    "ictm_low_veh": 0.25,
+    "act_maxGreen_s": 50,
+    "sotl_theta": 1500,
+    "cyclemp_cycle_s": 60,
+    "capbp_slot_s": 15,
+    "seeds_tuning": [
+      101,
+      105
+    ],
+    "seeds_unseen": [
+      201,
+      210
+    ]
+  },
+  "benchmark": {
+    "tuning": {
+      "SITRA": {
+        "mean": 43.108,
+        "per_scenario": {
+          "T1": 17.335,
+          "T2": 25.592,
+          "T3": 60.713,
+          "T4": 136.975,
+          "T5": 42.482,
+          "T6": 24.281,
+          "T7": 28.825,
+          "T8": 73.887,
+          "T9": 30.798,
+          "T10": 34.001,
+          "T11": 51.664,
+          "T12": 25.814,
+          "T13": 21.546,
+          "T14": 29.597
+        }
+      },
+      "Webster": {
+        "mean": 46.745,
+        "per_scenario": {
+          "T1": 16.45,
+          "T2": 26.774,
+          "T3": 62.209,
+          "T4": 128.376,
+          "T5": 46.335,
+          "T6": 34.807,
+          "T7": 37.393,
+          "T8": 83.834,
+          "T9": 37.203,
+          "T10": 34.031,
+          "T11": 63.702,
+          "T12": 26.774,
+          "T13": 26.774,
+          "T14": 29.77
+        }
+      },
+      "Actuated": {
+        "mean": 32.267,
+        "per_scenario": {
+          "T1": 11.726,
+          "T2": 17.862,
+          "T3": 41.199,
+          "T4": 106.083,
+          "T5": 29.663,
+          "T6": 17.233,
+          "T7": 20.299,
+          "T8": 49.822,
+          "T9": 19.629,
+          "T10": 22.398,
+          "T11": 38.743,
+          "T12": 24.714,
+          "T13": 29.46,
+          "T14": 22.901
+        }
+      },
+      "MaxPressure": {
+        "mean": 43.965,
+        "per_scenario": {
+          "T1": 13.932,
+          "T2": 25.411,
+          "T3": 64.941,
+          "T4": 130.917,
+          "T5": 45.267,
+          "T6": 20.049,
+          "T7": 25.087,
+          "T8": 74.751,
+          "T9": 28.873,
+          "T10": 30.063,
+          "T11": 51.748,
+          "T12": 43.083,
+          "T13": 29.912,
+          "T14": 31.474
+        }
+      },
+      "SOTL": {
+        "mean": 31.988,
+        "per_scenario": {
+          "T1": 11.909,
+          "T2": 17.609,
+          "T3": 36.538,
+          "T4": 100.025,
+          "T5": 28.024,
+          "T6": 16.336,
+          "T7": 17.842,
+          "T8": 47.851,
+          "T9": 19.026,
+          "T10": 21.436,
+          "T11": 31.981,
+          "T12": 54.186,
+          "T13": 21.845,
+          "T14": 23.231
+        }
+      },
+      "CycleMP": {
+        "mean": 50.269,
+        "per_scenario": {
+          "T1": 21.515,
+          "T2": 35.905,
+          "T3": 69.491,
+          "T4": 125.766,
+          "T5": 54.156,
+          "T6": 21.781,
+          "T7": 30.408,
+          "T8": 85.61,
+          "T9": 37.409,
+          "T10": 38.711,
+          "T11": 77.148,
+          "T12": 31.875,
+          "T13": 34.234,
+          "T14": 39.756
+        }
+      },
+      "CapBP": {
+        "mean": 51.569,
+        "per_scenario": {
+          "T1": 16.93,
+          "T2": 29.785,
+          "T3": 68.021,
+          "T4": 126.034,
+          "T5": 49.847,
+          "T6": 46.19,
+          "T7": 42.927,
+          "T8": 77.495,
+          "T9": 33.988,
+          "T10": 54.635,
+          "T11": 53.665,
+          "T12": 43.82,
+          "T13": 40.253,
+          "T14": 38.374
+        }
+      },
+      "ICTMTetris": {
+        "mean": 26.824,
+        "per_scenario": {
+          "T1": 9.605,
+          "T2": 14.658,
+          "T3": 35.38,
+          "T4": 96.622,
+          "T5": 25.439,
+          "T6": 14.762,
+          "T7": 15.259,
+          "T8": 46.739,
+          "T9": 15.739,
+          "T10": 19.431,
+          "T11": 30.407,
+          "T12": 16.79,
+          "T13": 18.181,
+          "T14": 16.53
+        }
+      }
+    },
+    "unseen": {
+      "SITRA": {
+        "mean": 42.19,
+        "per_scenario": {
+          "T1": 16.585,
+          "T2": 26.496,
+          "T3": 55.421,
+          "T4": 143.534,
+          "T5": 33.475,
+          "T6": 24.281,
+          "T7": 28.534,
+          "T8": 72.382,
+          "T9": 30.784,
+          "T10": 32.405,
+          "T11": 48.83,
+          "T12": 27.12,
+          "T13": 21.085,
+          "T14": 29.726
+        }
+      },
+      "Webster": {
+        "mean": 45.473,
+        "per_scenario": {
+          "T1": 16.559,
+          "T2": 25.891,
+          "T3": 53.544,
+          "T4": 132.745,
+          "T5": 37.254,
+          "T6": 34.807,
+          "T7": 40.015,
+          "T8": 85.211,
+          "T9": 35.831,
+          "T10": 33.711,
+          "T11": 61.672,
+          "T12": 25.891,
+          "T13": 25.891,
+          "T14": 27.605
+        }
+      },
+      "Actuated": {
+        "mean": 30.926,
+        "per_scenario": {
+          "T1": 11.618,
+          "T2": 17.123,
+          "T3": 35.351,
+          "T4": 111.1,
+          "T5": 23.123,
+          "T6": 17.233,
+          "T7": 21.629,
+          "T8": 49.848,
+          "T9": 19.386,
+          "T10": 21.658,
+          "T11": 35.089,
+          "T12": 20.132,
+          "T13": 28.046,
+          "T14": 21.634
+        }
+      },
+      "MaxPressure": {
+        "mean": 40.973,
+        "per_scenario": {
+          "T1": 12.632,
+          "T2": 22.928,
+          "T3": 60.466,
+          "T4": 135.117,
+          "T5": 33.166,
+          "T6": 20.049,
+          "T7": 23.679,
+          "T8": 70.899,
+          "T9": 26.798,
+          "T10": 29.512,
+          "T11": 47.697,
+          "T12": 35.07,
+          "T13": 28.8,
+          "T14": 26.806
+        }
+      },
+      "SOTL": {
+        "mean": 31.6,
+        "per_scenario": {
+          "T1": 11.143,
+          "T2": 16.313,
+          "T3": 30.752,
+          "T4": 109.886,
+          "T5": 20.318,
+          "T6": 16.336,
+          "T7": 18.099,
+          "T8": 48.243,
+          "T9": 19.136,
+          "T10": 21.747,
+          "T11": 29.65,
+          "T12": 59.652,
+          "T13": 20.802,
+          "T14": 20.318
+        }
+      },
+      "CycleMP": {
+        "mean": 48.317,
+        "per_scenario": {
+          "T1": 22.294,
+          "T2": 33.719,
+          "T3": 63.665,
+          "T4": 129.753,
+          "T5": 41.721,
+          "T6": 21.781,
+          "T7": 31.547,
+          "T8": 78.939,
+          "T9": 35.746,
+          "T10": 39.714,
+          "T11": 74.93,
+          "T12": 32.99,
+          "T13": 32.801,
+          "T14": 36.837
+        }
+      },
+      "CapBP": {
+        "mean": 49.48,
+        "per_scenario": {
+          "T1": 17.748,
+          "T2": 28.87,
+          "T3": 64.245,
+          "T4": 129.139,
+          "T5": 39.958,
+          "T6": 46.19,
+          "T7": 44.398,
+          "T8": 75.012,
+          "T9": 30.477,
+          "T10": 51.463,
+          "T11": 49.007,
+          "T12": 48.349,
+          "T13": 35.935,
+          "T14": 31.932
+        }
+      },
+      "ICTMTetris": {
+        "mean": 26.207,
+        "per_scenario": {
+          "T1": 9.084,
+          "T2": 14.447,
+          "T3": 29.481,
+          "T4": 103.302,
+          "T5": 18.803,
+          "T6": 14.762,
+          "T7": 15.926,
+          "T8": 47.026,
+          "T9": 16.679,
+          "T10": 19.569,
+          "T11": 28.627,
+          "T12": 15.693,
+          "T13": 17.009,
+          "T14": 16.485
+        }
+      }
+    },
+    "wins_ictm_tuning": 14,
+    "wins_ictm_unseen": 14,
+    "closest_margin": {
+      "scenario": "T8",
+      "s_per_veh": 1.112
+    }
+  },
+  "ablation_matlab": {
+    "adaptR": {
+      "tuning_mean": 26.915,
+      "unseen_mean": 26.3818
+    },
+    "learnTime": {
+      "tuning_mean": 26.8717,
+      "unseen_mean": 26.2042
+    },
+    "clearExt": {
+      "tuning_mean": 26.8717,
+      "unseen_mean": 26.2042
+    },
+    "faultDetect": {
+      "tuning_mean": 26.7994,
+      "unseen_mean": 26.2074
+    },
+    "platoonHold": {
+      "tuning_mean": 26.8247,
+      "unseen_mean": 26.2054
+    },
+    "special": {
+      "tuning_mean": 26.8195,
+      "unseen_mean": 26.1952
+    },
+    "police": {
+      "tuning_mean": 26.8244,
+      "unseen_mean": 26.2002
+    },
+    "alert": {
+      "tuning_mean": 26.8244,
+      "unseen_mean": 26.2066
+    },
+    "adaptGmin": {
+      "tuning_mean": 28.3348,
+      "unseen_mean": 27.3965
+    },
+    "rateScore": {
+      "tuning_mean": 26.9651,
+      "unseen_mean": 26.4203
+    }
+  },
+  "circuit": {
+    "equivalence_error_veh": 0,
+    "kcl_residual_A": 1.4988010832439613e-15,
+    "deadtime_max_simultaneous_on": 1
+  },
+  "simscape": {
+    "runs": 64,
+    "tracking_error_uV": {
+      "min": 1.2999984146944144,
+      "max": 8.699965830416545,
+      "T6_ictm": 1.4999983456442934
+    },
+    "clearance_agree_all": true
+  },
+  "power_path": {
+    "dc_link_V": 47.073447687839376,
+    "bus_mean_V": 23.98971319620977,
+    "bus_min_V": 22.25227095933096,
+    "bus_max_V": 25.936179472599274,
+    "dual_conduction_samples": 0
+  },
+  "power_electronics_T6": {
+    "SITRA": {
+      "peak_sumVc_V": 14.79,
+      "mean_sumVc_V": 6.958,
+      "peak_energy_J": 77.282,
+      "switch_events": 91,
+      "conduction_loss_J": 0.81103,
+      "mean_queue_veh": 6.957986688851915,
+      "mean_queue_simulink_5ctrl_veh": 36.332612312812145,
+      "valid_samples": 601
+    },
+    "Webster": {
+      "peak_sumVc_V": 24.12,
+      "mean_sumVc_V": 9.974,
+      "peak_energy_J": 253.102,
+      "switch_events": 66,
+      "conduction_loss_J": 0.82034,
+      "mean_queue_veh": 9.974276206322822,
+      "mean_queue_simulink_5ctrl_veh": 10.924991680532472,
+      "valid_samples": 601
+    },
+    "Actuated": {
+      "peak_sumVc_V": 13.74,
+      "mean_sumVc_V": 4.938,
+      "peak_energy_J": 73.206,
+      "switch_events": 76,
+      "conduction_loss_J": 0.79168,
+      "mean_queue_veh": 4.938302828618973,
+      "mean_queue_simulink_5ctrl_veh": 6.036722129783694,
+      "valid_samples": 601
+    },
+    "MaxPressure": {
+      "peak_sumVc_V": 11.24,
+      "mean_sumVc_V": 5.745,
+      "peak_energy_J": 31.93,
+      "switch_events": 88,
+      "conduction_loss_J": 0.79775,
+      "mean_queue_veh": 5.7450249584026505,
+      "mean_queue_simulink_5ctrl_veh": 6.418785357737093,
+      "valid_samples": 601
+    },
+    "SOTL": {
+      "peak_sumVc_V": 11.69,
+      "mean_sumVc_V": 4.681,
+      "peak_energy_J": 49.97,
+      "switch_events": 82,
+      "conduction_loss_J": 0.81547,
+      "mean_queue_veh": 4.681214642262897,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "CycleMP": {
+      "peak_sumVc_V": 12.88,
+      "mean_sumVc_V": 6.241,
+      "peak_energy_J": 59.486,
+      "switch_events": 57,
+      "conduction_loss_J": 0.75729,
+      "mean_queue_veh": 6.241447587354397,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "CapBP": {
+      "peak_sumVc_V": 31.41,
+      "mean_sumVc_V": 13.236,
+      "peak_energy_J": 165.821,
+      "switch_events": 58,
+      "conduction_loss_J": 0.76998,
+      "mean_queue_veh": 13.235990016638983,
+      "mean_queue_simulink_5ctrl_veh": null,
+      "valid_samples": 601
+    },
+    "ICTMTetris": {
+      "peak_sumVc_V": 10.13,
+      "mean_sumVc_V": 4.23,
+      "peak_energy_J": 26.624,
+      "switch_events": 96,
+      "conduction_loss_J": 0.81117,
+      "mean_queue_veh": 4.23014975041597,
+      "mean_queue_simulink_5ctrl_veh": 4.952612312811977,
+      "valid_samples": 601
+    }
+  },
+  "s6_s7": {
+    "ICTMTetris": {
+      "esr_drop_mV": [
+        3.25,
+        6.5
+      ],
+      "comp_error_V": 4.441e-16,
+      "false_triggers": [
+        9,
+        0
+      ],
+      "loss_mW": 24.948,
+      "Esw_uJ": 0.66,
+      "Tj_peak_C": 40.9007,
+      "delay_ns": 175.0,
+      "margin_V": 16.0
+    },
+    "SOTL": {
+      "esr_drop_mV": [
+        3.25,
+        6.5
+      ],
+      "comp_error_V": 4.441e-16,
+      "false_triggers": [
+        9,
+        0
+      ],
+      "loss_mW": 24.948,
+      "Esw_uJ": 0.66,
+      "Tj_peak_C": 40.9007,
+      "delay_ns": 175.0,
+      "margin_V": 16.0
+    },
+    "sensitivity": [
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 30,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 30,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 30,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 40,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 40,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 40,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 50,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 50,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      },
+      {
+        "controller": "ICTMTetris",
+        "ambient_C": 50,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 30,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 30,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 30,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 30.9007,
+        "thermal_margin_C": 119.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 40,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 40,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 40,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 40.9007,
+        "thermal_margin_C": 109.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 50,
+        "esr_mOhm": 5.0,
+        "esr_drop_mV": 3.25,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 50,
+        "esr_mOhm": 10.0,
+        "esr_drop_mV": 6.5,
+        "comp_error_V": 2.22e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      },
+      {
+        "controller": "SOTL",
+        "ambient_C": 50,
+        "esr_mOhm": 20.0,
+        "esr_drop_mV": 13.0,
+        "comp_error_V": 4.441e-16,
+        "false_triggers_raw": 9,
+        "false_triggers_comp": 0,
+        "Tj_peak_C": 50.9007,
+        "thermal_margin_C": 99.0993
+      }
+    ]
+  },
+  "sumo": {
+    "source": "Report/ICTM_Tetris/stats.json",
+    "corridor": {
+      "0.07": {
+        "table": {
+          "Fixed-40": {
+            "events": {
+              "normal peak": 804.3807956633949,
+              "accident": 887.0725078933278,
+              "monsoon rain": 874.015013436874,
+              "festival surge": 1053.7321611115249,
+              "VIP closure": 839.5883407832462,
+              "signal power failure": 799.3129520724189,
+              "CCTV failure": 804.3807956633949
+            },
+            "mean": 866.0689380891688,
+            "n": 21,
+            "served": 0.5823150271174791,
+            "teleports": 41.76190476190476
+          },
+          "SITRA-MPC": {
+            "events": {
+              "normal peak": 537.2489881006326,
+              "accident": 664.4250530514333,
+              "monsoon rain": 664.122188058117,
+              "festival surge": 911.2733037899756,
+              "VIP closure": 664.2693564888567,
+              "signal power failure": 673.4252904936565,
+              "CCTV failure": 558.7311444954024
+            },
+            "mean": 667.6421892111533,
+            "n": 21,
+            "served": 0.6573255773971083,
+            "teleports": 38.333333333333336
+          },
+          "SCOOT-like": {
+            "events": {
+              "normal peak": 822.0646728275483,
+              "accident": 949.5229666706196,
+              "monsoon rain": 889.8827346046437,
+              "festival surge": 1145.7614123328337,
+              "VIP closure": 878.286670674826,
+              "signal power failure": 879.2303675656577,
+              "CCTV failure": 822.0646728275483
+            },
+            "mean": 912.4019282148108,
+            "n": 21,
+            "served": 0.5471041154696055,
+            "teleports": 47.76190476190476
+          },
+          "SCATS-like": {
+            "events": {
+              "normal peak": 554.0004548738178,
+              "accident": 652.4961775931176,
+              "monsoon rain": 623.6159096238576,
+              "festival surge": 865.657913267784,
+              "VIP closure": 622.7615739751662,
+              "signal power failure": 640.9874757530255,
+              "CCTV failure": 569.7861863169147
+            },
+            "mean": 647.0436702005262,
+            "n": 21,
+            "served": 0.6695015562801849,
+            "teleports": 41.80952380952381
+          },
+          "Actuated": {
+            "events": {
+              "normal peak": 385.83988371004415,
+              "accident": 515.2996704750733,
+              "monsoon rain": 525.6704331195879,
+              "festival surge": 651.9867618007919,
+              "VIP closure": 487.5355920609591,
+              "signal power failure": 560.5740310421135,
+              "CCTV failure": 385.83988371004415
+            },
+            "mean": 501.820893702659,
+            "n": 21,
+            "served": 0.7270230168475511,
+            "teleports": 15.857142857142858
+          },
+          "MaxPressure": {
+            "events": {
+              "normal peak": 389.01692905867185,
+              "accident": 499.56559260517224,
+              "monsoon rain": 457.7139077297996,
+              "festival surge": 646.7350450163904,
+              "VIP closure": 519.0773381599342,
+              "signal power failure": 506.9196879651736,
+              "CCTV failure": 389.01692905867185
+            },
+            "mean": 486.86363279911615,
+            "n": 21,
+            "served": 0.735538986678578,
+            "teleports": 33.38095238095238
+          },
+          "Block-Tetris v7-final": {
+            "events": {
+              "normal peak": 365.0322544184459,
+              "accident": 441.9427554761457,
+              "monsoon rain": 493.06456662675447,
+              "festival surge": 684.9031064617753,
+              "VIP closure": 426.4712633563363,
+              "signal power failure": 538.7937198678909,
+              "CCTV failure": 374.9892868870822
+            },
+            "mean": 475.0281361563473,
+            "n": 21,
+            "served": 0.7415036655741987,
+            "teleports": 19.0
+          },
+          "Block-Tetris v7-final + reroute": {
+            "events": {
+              "normal peak": 358.2772952325701,
+              "accident": 419.30346175383664,
+              "monsoon rain": 495.7347787039628,
+              "festival surge": 633.1431963531551,
+              "VIP closure": 399.87958360797705,
+              "signal power failure": 529.5020237172976,
+              "CCTV failure": 371.33942277162123
+            },
+            "mean": 458.1685374486316,
+            "n": 21,
+            "served": 0.7462049195772366,
+            "teleports": 17.523809523809526,
+            "police_alerts": 29.761904761904763,
+            "reroutes": 352.0
+          },
+          "Block-Tetris v12": {
+            "events": {
+              "normal peak": 366.0628709097222,
+              "accident": 436.91195512388236,
+              "monsoon rain": 469.0436704523443,
+              "festival surge": 674.258501154635,
+              "VIP closure": 422.0412363352525,
+              "signal power failure": 501.0475424966576,
+              "CCTV failure": 364.26927369158653
+            },
+            "mean": 461.9478643091544,
+            "n": 21,
+            "served": 0.7370343444915137,
+            "teleports": 16.857142857142858,
+            "est_rmse": 6.460597282363044,
+            "cam_rmse": 8.648082248833898,
+            "rejected": 5746.761904761905,
+            "police_alerts": 22.333333333333332,
+            "reroutes": 329.76190476190476
+          },
+          "Block-Tetris v13-final (no police)": {
+            "events": {
+              "normal peak": 360.3036857496192,
+              "accident": 431.64786286749785,
+              "monsoon rain": 433.2341009293917,
+              "festival surge": 667.3489953644292,
+              "VIP closure": 420.65967665272893,
+              "signal power failure": 510.9499002303867,
+              "CCTV failure": 337.2505298569128
+            },
+            "mean": 451.62782166442366,
+            "n": 21,
+            "served": 0.7386897545140118,
+            "teleports": 12.952380952380953,
+            "est_rmse": 6.907184839783151,
+            "cam_rmse": 8.63710752559032,
+            "rejected": 6448.380952380952,
+            "police_alerts": 3.6666666666666665,
+            "police_dispatches": 0.0,
+            "reroutes": 691.8095238095239
+          },
+          "Block-Tetris v13-final": {
+            "events": {
+              "normal peak": 359.8015714958353,
+              "accident": 445.31981078091735,
+              "monsoon rain": 433.98504915797207,
+              "festival surge": 664.3712125929643,
+              "VIP closure": 401.0866494592708,
+              "signal power failure": 319.89238714723103,
+              "CCTV failure": 337.64445129822326
+            },
+            "mean": 423.15730456177346,
+            "n": 21,
+            "served": 0.7494000603261423,
+            "teleports": 12.285714285714286,
+            "est_rmse": 6.168182172923634,
+            "cam_rmse": 7.654524391969916,
+            "rejected": 6718.047619047619,
+            "police_alerts": 2.6666666666666665,
+            "police_dispatches": 2.761904761904762,
+            "reroutes": 677.7142857142857
+          }
+        },
+        "paired": {
+          "Block-Tetris v13-final|Fixed-40": {
+            "n": 21,
+            "wins": 21,
+            "change": -51.140459384746336,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SITRA-MPC": {
+            "n": 21,
+            "wins": 21,
+            "change": -36.61914849003909,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SCOOT-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -53.62161220004046,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SCATS-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -34.60143046749346,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|Actuated": {
+            "n": 21,
+            "wins": 19,
+            "change": -15.675630514399375,
+            "p": 6.67572021484375e-05
+          },
+          "Block-Tetris v13-final|MaxPressure": {
+            "n": 21,
+            "wins": 19,
+            "change": -13.085045574481924,
+            "p": 0.00024127960205078125
+          },
+          "Block-Tetris v13-final|Block-Tetris v7-final": {
+            "n": 21,
+            "wins": 19,
+            "change": -10.919528265058675,
+            "p": 0.00016117095947265625
+          },
+          "Block-Tetris v13-final|Block-Tetris v12": {
+            "n": 21,
+            "wins": 18,
+            "change": -8.397172656137819,
+            "p": 0.00035381317138671875
+          },
+          "Block-Tetris v13-final (no police)|Fixed-40": {
+            "n": 21,
+            "wins": 21,
+            "change": -47.85313249302505,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SITRA-MPC": {
+            "n": 21,
+            "wins": 21,
+            "change": -32.354810860883354,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SCOOT-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -50.50122016422405,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SCATS-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -30.20133841592807,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|Actuated": {
+            "n": 21,
+            "wins": 19,
+            "change": -10.002188563311588,
+            "p": 0.00019741058349609375
+          },
+          "Block-Tetris v13-final (no police)|MaxPressure": {
+            "n": 21,
+            "wins": 18,
+            "change": -7.237306046482006,
+            "p": 0.0016002655029296875
+          },
+          "Block-Tetris v13-final (no police)|Block-Tetris v7-final": {
+            "n": 21,
+            "wins": 15,
+            "change": -4.926090206206569,
+            "p": 0.0032787322998046875
+          },
+          "Block-Tetris v13-final (no police)|Block-Tetris v12": {
+            "n": 21,
+            "wins": 14,
+            "change": -2.2340275693587874,
+            "p": 0.042079925537109375
+          }
+        },
+        "reroute_gain": {
+          "n": 21,
+          "wins": 18,
+          "change": -3.5491789695098586,
+          "p": 0.0008516311645507812
+        },
+        "seeds": [
+          11,
+          12,
+          13
+        ]
+      },
+      "0.1": {
+        "table": {
+          "Fixed-40": {
+            "events": {
+              "normal peak": 1070.1278672657534,
+              "accident": 1145.065772566362,
+              "monsoon rain": 1146.2375207909165,
+              "festival surge": 1460.0908087669334,
+              "VIP closure": 1110.9127269006458,
+              "signal power failure": 1149.3809578442851,
+              "CCTV failure": 1070.1278672657534
+            },
+            "mean": 1164.5633602000928,
+            "n": 21,
+            "served": 0.47196806683268666,
+            "teleports": 72.42857142857143
+          },
+          "SITRA-MPC": {
+            "events": {
+              "normal peak": 908.9308154908267,
+              "accident": 1019.0522849380205,
+              "monsoon rain": 987.5790912647935,
+              "festival surge": 1331.0033628743543,
+              "VIP closure": 974.2627050396268,
+              "signal power failure": 1054.028554996334,
+              "CCTV failure": 905.5611487367715
+            },
+            "mean": 1025.7739947629611,
+            "n": 21,
+            "served": 0.5163537564490367,
+            "teleports": 73.33333333333333
+          },
+          "SCOOT-like": {
+            "events": {
+              "normal peak": 1192.8011504572069,
+              "accident": 1252.5371046686562,
+              "monsoon rain": 1211.5993391582342,
+              "festival surge": 1580.910474915393,
+              "VIP closure": 1190.4581366313878,
+              "signal power failure": 1241.6807482500824,
+              "CCTV failure": 1192.8011504572069
+            },
+            "mean": 1266.1125863625953,
+            "n": 21,
+            "served": 0.4202196903837023,
+            "teleports": 95.19047619047619
+          },
+          "SCATS-like": {
+            "events": {
+              "normal peak": 857.341149160905,
+              "accident": 981.5319004748825,
+              "monsoon rain": 966.9978926991012,
+              "festival surge": 1287.191279652833,
+              "VIP closure": 959.7041981316376,
+              "signal power failure": 1013.4850854645744,
+              "CCTV failure": 920.3968741912798
+            },
+            "mean": 998.0926256821731,
+            "n": 21,
+            "served": 0.5337630823244365,
+            "teleports": 71.19047619047619
+          },
+          "Actuated": {
+            "events": {
+              "normal peak": 743.7730018714798,
+              "accident": 859.5729928106549,
+              "monsoon rain": 850.0621319655162,
+              "festival surge": 1170.7682336979094,
+              "VIP closure": 847.6981433972223,
+              "signal power failure": 926.9112788473008,
+              "CCTV failure": 743.7730018714798
+            },
+            "mean": 877.5083977802235,
+            "n": 21,
+            "served": 0.5741672672164899,
+            "teleports": 55.42857142857143
+          },
+          "MaxPressure": {
+            "events": {
+              "normal peak": 752.5173188294539,
+              "accident": 876.8606057026877,
+              "monsoon rain": 801.5375091130708,
+              "festival surge": 1169.1522247306639,
+              "VIP closure": 913.8949974488836,
+              "signal power failure": 893.9565582895381,
+              "CCTV failure": 752.5173188294539
+            },
+            "mean": 880.0623618491074,
+            "n": 21,
+            "served": 0.5715675016552008,
+            "teleports": 93.38095238095238
+          },
+          "Block-Tetris v7-final": {
+            "events": {
+              "normal peak": 709.2558493229684,
+              "accident": 813.2423373527416,
+              "monsoon rain": 780.3423775353585,
+              "festival surge": 1132.8505333270703,
+              "VIP closure": 832.9107406546204,
+              "signal power failure": 878.3055851517973,
+              "CCTV failure": 725.8487195485491
+            },
+            "mean": 838.9651632704436,
+            "n": 21,
+            "served": 0.5918585651889101,
+            "teleports": 60.476190476190474
+          },
+          "Block-Tetris v7-final + reroute": {
+            "events": {
+              "normal peak": 704.0554373496988,
+              "accident": 790.967272364022,
+              "monsoon rain": 774.4147673426538,
+              "festival surge": 1086.386305756024,
+              "VIP closure": 812.2995809941126,
+              "signal power failure": 868.4683675833426,
+              "CCTV failure": 723.4860674144388
+            },
+            "mean": 822.8682569720418,
+            "n": 21,
+            "served": 0.5977830931746185,
+            "teleports": 62.42857142857143,
+            "police_alerts": 109.80952380952381,
+            "reroutes": 1079.904761904762
+          },
+          "Block-Tetris v12": {
+            "events": {
+              "normal peak": 726.4428316296868,
+              "accident": 824.2341187459914,
+              "monsoon rain": 785.4748740059717,
+              "festival surge": 1121.7686327519493,
+              "VIP closure": 813.7675574040994,
+              "signal power failure": 866.64934484564,
+              "CCTV failure": 717.0281394279714
+            },
+            "mean": 836.480785544473,
+            "n": 21,
+            "served": 0.5879622372863903,
+            "teleports": 65.47619047619048,
+            "est_rmse": 6.656661891692662,
+            "cam_rmse": 13.071481876915506,
+            "rejected": 8446.47619047619,
+            "police_alerts": 110.52380952380952,
+            "reroutes": 906.6190476190476
+          },
+          "Block-Tetris v13-final (no police)": {
+            "events": {
+              "normal peak": 691.2100884322936,
+              "accident": 796.9243279301185,
+              "monsoon rain": 761.2292644305436,
+              "festival surge": 1084.293245175901,
+              "VIP closure": 800.8161218795682,
+              "signal power failure": 833.801331721098,
+              "CCTV failure": 680.1945417265825
+            },
+            "mean": 806.9241316137294,
+            "n": 21,
+            "served": 0.5957861401232508,
+            "teleports": 58.142857142857146,
+            "est_rmse": 6.870322532498459,
+            "cam_rmse": 12.703269600826383,
+            "rejected": 8534.809523809523,
+            "police_alerts": 14.285714285714286,
+            "police_dispatches": 0.0,
+            "reroutes": 2474.1428571428573
+          },
+          "Block-Tetris v13-final": {
+            "events": {
+              "normal peak": 690.2295073382728,
+              "accident": 804.001736662743,
+              "monsoon rain": 761.0420474187498,
+              "festival surge": 1077.451909764169,
+              "VIP closure": 799.7305362398997,
+              "signal power failure": 682.5287281868578,
+              "CCTV failure": 678.1104422711328
+            },
+            "mean": 784.727843983118,
+            "n": 21,
+            "served": 0.6040416581212218,
+            "teleports": 56.666666666666664,
+            "est_rmse": 7.377870577514194,
+            "cam_rmse": 12.458913798566808,
+            "rejected": 9007.761904761905,
+            "police_alerts": 7.666666666666667,
+            "police_dispatches": 3.0952380952380953,
+            "reroutes": 2412.5238095238096
+          }
+        },
+        "paired": {
+          "Block-Tetris v13-final|Fixed-40": {
+            "n": 21,
+            "wins": 21,
+            "change": -32.616131435881016,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SITRA-MPC": {
+            "n": 21,
+            "wins": 21,
+            "change": -23.498953181742987,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SCOOT-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -38.02069006852257,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|SCATS-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -21.37725259248614,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|Actuated": {
+            "n": 21,
+            "wins": 21,
+            "change": -10.573181297387734,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|MaxPressure": {
+            "n": 21,
+            "wins": 21,
+            "change": -10.832700272021768,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final|Block-Tetris v7-final": {
+            "n": 21,
+            "wins": 19,
+            "change": -6.464788010493616,
+            "p": 6.67572021484375e-06
+          },
+          "Block-Tetris v13-final|Block-Tetris v12": {
+            "n": 21,
+            "wins": 19,
+            "change": -6.186985099444742,
+            "p": 6.67572021484375e-06
+          },
+          "Block-Tetris v13-final (no police)|Fixed-40": {
+            "n": 21,
+            "wins": 21,
+            "change": -30.710156339189176,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SITRA-MPC": {
+            "n": 21,
+            "wins": 21,
+            "change": -21.335095670835756,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SCOOT-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -36.26758470730197,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|SCATS-like": {
+            "n": 21,
+            "wins": 21,
+            "change": -19.153382075915516,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|Actuated": {
+            "n": 21,
+            "wins": 21,
+            "change": -8.043714036816784,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|MaxPressure": {
+            "n": 21,
+            "wins": 21,
+            "change": -8.310573591819859,
+            "p": 9.5367431640625e-07
+          },
+          "Block-Tetris v13-final (no police)|Block-Tetris v7-final": {
+            "n": 21,
+            "wins": 19,
+            "change": -3.8191134816387917,
+            "p": 4.76837158203125e-06
+          },
+          "Block-Tetris v13-final (no police)|Block-Tetris v12": {
+            "n": 21,
+            "wins": 20,
+            "change": -3.5334528230083317,
+            "p": 3.147125244140625e-05
+          }
+        },
+        "reroute_gain": {
+          "n": 21,
+          "wins": 18,
+          "change": -1.9186620616824301,
+          "p": 0.0011758804321289062
+        },
+        "seeds": [
+          11,
+          12,
+          13
+        ]
+      }
+    },
+    "city": {
+      "table": {
+        "Fixed-40": {
+          "events": {
+            "normal peak": 614.6194121563904,
+            "accident": 638.5533689385218,
+            "monsoon rain": 632.3419816516869,
+            "festival surge": 682.3261810815666,
+            "VIP closure": 637.7109591437919,
+            "signal power failure": 614.7329676992637,
+            "CCTV failure": 614.6194121563904
+          },
+          "mean": 633.5577546896586,
+          "n": 14,
+          "served": 0.4484468965301871,
+          "teleports": 40.357142857142854,
+          "police_alerts": 0.0,
+          "police_dispatches": 0.0,
+          "reroutes": 0.0
+        },
+        "SITRA-MPC": {
+          "events": {
+            "normal peak": 428.13490318643574,
+            "accident": 464.320422659099,
+            "monsoon rain": 451.5775555230432,
+            "festival surge": 467.81282513663206,
+            "VIP closure": 476.8495751481497,
+            "signal power failure": 443.98539881232364,
+            "CCTV failure": 414.0852964994709
+          },
+          "mean": 449.5379967093078,
+          "n": 14,
+          "served": 0.508942650640854,
+          "teleports": 31.785714285714285,
+          "police_alerts": 0.0,
+          "police_dispatches": 0.0,
+          "reroutes": 0.0
+        },
+        "Actuated": {
+          "events": {
+            "normal peak": 403.7621683872944,
+            "accident": 415.5249952568489,
+            "monsoon rain": 436.26732889015057,
+            "festival surge": 438.19085822267346,
+            "VIP closure": 431.2871407724618,
+            "signal power failure": 392.1400742245785,
+            "CCTV failure": 403.7621683872944
+          },
+          "mean": 417.2763905916146,
+          "n": 14,
+          "served": 0.5177241031143376,
+          "teleports": 38.857142857142854,
+          "police_alerts": 0.0,
+          "police_dispatches": 0.0,
+          "reroutes": 0.0
+        },
+        "MaxPressure": {
+          "events": {
+            "normal peak": 553.4045930559531,
+            "accident": 544.25181545738,
+            "monsoon rain": 570.6896722197403,
+            "festival surge": 613.755233729308,
+            "VIP closure": 601.6738965628563,
+            "signal power failure": 534.4538504048334,
+            "CCTV failure": 553.4045930559531
+          },
+          "mean": 567.3762363551461,
+          "n": 14,
+          "served": 0.46975027060030466,
+          "teleports": 364.35714285714283,
+          "police_alerts": 0.0,
+          "police_dispatches": 0.0,
+          "reroutes": 0.0
+        },
+        "Block-Tetris v13-final": {
+          "events": {
+            "normal peak": 264.2325328053985,
+            "accident": 274.14788835606214,
+            "monsoon rain": 321.9807715214993,
+            "festival surge": 300.6296605370802,
+            "VIP closure": 284.69816150391796,
+            "signal power failure": 247.33673894432314,
+            "CCTV failure": 290.07735645399174
+          },
+          "mean": 283.3004443031819,
+          "n": 14,
+          "served": 0.5590125153714235,
+          "teleports": 34.57142857142857,
+          "est_rmse": 1.7285495762665222,
+          "cam_rmse": 2.1057450779751394,
+          "rejected": 2206.0,
+          "police_alerts": 6.214285714285714,
+          "police_dispatches": 3.7857142857142856,
+          "reroutes": 146.35714285714286
+        }
+      },
+      "paired": {
+        "Block-Tetris v13-final|Fixed-40": {
+          "n": 14,
+          "wins": 14,
+          "change": -55.28419592276109,
+          "p": 0.0001220703125
+        },
+        "Block-Tetris v13-final|SITRA-MPC": {
+          "n": 14,
+          "wins": 14,
+          "change": -36.97964435109207,
+          "p": 0.0001220703125
+        },
+        "Block-Tetris v13-final|Actuated": {
+          "n": 14,
+          "wins": 14,
+          "change": -32.10724337853902,
+          "p": 0.0001220703125
+        },
+        "Block-Tetris v13-final|MaxPressure": {
+          "n": 14,
+          "wins": 14,
+          "change": -50.068327478232376,
+          "p": 0.0001220703125
+        }
+      },
+      "seeds": [
+        11,
+        12
+      ]
+    }
+  },
+  "resco": {
+    "source": "Results/BlockTetris/resco/results.json",
+    "networks": {
+      "cologne1": {
+        "SUMO-static": {
+          "mean": 69.81050421836228,
+          "sd": 2.0507321515321033,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9822332506203473
+        },
+        "Actuated": {
+          "mean": 30.220942928039698,
+          "sd": 1.6138842556297164,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9923573200992555
+        },
+        "MaxPressure": {
+          "mean": 29.19321488833747,
+          "sd": 0.5451280466783341,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9900744416873449
+        },
+        "ICTM-Tetris": {
+          "mean": 32.29757121588089,
+          "sd": 1.2571142339749668,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9906699751861042
+        },
+        "ICTM-Tetris+police": {
+          "mean": 32.064126054590574,
+          "sd": 1.3013139805883143,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9905707196029777
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 32.347223821339945,
+          "sd": 1.2284424307591055,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9906699751861042
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 31.87502828784119,
+          "sd": 0.9264372638883688,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9908684863523571
+        }
+      },
+      "cologne3": {
+        "SUMO-static": {
+          "mean": 36.849869047619045,
+          "sd": 0.6767916181459136,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9823529411764704
+        },
+        "Actuated": {
+          "mean": 35.33418977591037,
+          "sd": 1.3509709553974727,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9864145658263306
+        },
+        "MaxPressure": {
+          "mean": 33.79307072829131,
+          "sd": 21.14215994979844,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9751400560224089
+        },
+        "ICTM-Tetris": {
+          "mean": 25.88379131652661,
+          "sd": 2.41093242830449,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9883753501400561
+        },
+        "ICTM-Tetris+police": {
+          "mean": 25.88379131652661,
+          "sd": 2.41093242830449,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9883753501400561
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 26.624300420168066,
+          "sd": 2.524846381769628,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9872549019607844
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 26.653259103641453,
+          "sd": 2.4458136754393105,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9869747899159664
+        }
+      },
+      "cologne8": {
+        "SUMO-static": {
+          "mean": 48.82904301075269,
+          "sd": 1.437954911081674,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9785923753665688
+        },
+        "Actuated": {
+          "mean": 42.54476246334311,
+          "sd": 2.9234914745196283,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9831867057673509
+        },
+        "MaxPressure": {
+          "mean": 25.77288954056696,
+          "sd": 0.7716607283108241,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9852394916911045
+        },
+        "ICTM-Tetris": {
+          "mean": 25.842659824046923,
+          "sd": 1.3954705920677164,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9856304985337243
+        },
+        "ICTM-Tetris+police": {
+          "mean": 25.842659824046923,
+          "sd": 1.3954705920677164,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9856304985337243
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 29.927068426197458,
+          "sd": 1.2239703122994479,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9854349951124146
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 29.927068426197458,
+          "sd": 1.2239703122994479,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9854349951124146
+        }
+      },
+      "ingolstadt1": {
+        "SUMO-static": {
+          "mean": 29.47717832167832,
+          "sd": 0.807230558831736,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9856643356643356
+        },
+        "Actuated": {
+          "mean": 18.730855477855478,
+          "sd": 0.718550273658511,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9890442890442891
+        },
+        "MaxPressure": {
+          "mean": 16.722812354312357,
+          "sd": 0.9390560074384123,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9906759906759905
+        },
+        "ICTM-Tetris": {
+          "mean": 15.238375291375291,
+          "sd": 0.6549672137611671,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9914918414918414
+        },
+        "ICTM-Tetris+police": {
+          "mean": 15.238375291375291,
+          "sd": 0.6549672137611671,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9914918414918414
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 15.53579020979021,
+          "sd": 0.7108799916998858,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9916083916083916
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 15.455547785547784,
+          "sd": 0.22600033189242383,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9911421911421912
+        }
+      },
+      "ingolstadt7": {
+        "SUMO-static": {
+          "mean": 82.85150973276147,
+          "sd": 2.426303642861309,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9625866050808314
+        },
+        "Actuated": {
+          "mean": 33.25416562190696,
+          "sd": 0.5435600745352647,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9749917518970637
+        },
+        "MaxPressure": {
+          "mean": 53.28733223358628,
+          "sd": 24.686627800557208,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9685912240184757
+        },
+        "ICTM-Tetris": {
+          "mean": 54.23953084790499,
+          "sd": 24.068519227873075,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9689871329594194
+        },
+        "ICTM-Tetris+police": {
+          "mean": 54.23953084790499,
+          "sd": 24.068519227873075,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9689871329594194
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 53.56654701418673,
+          "sd": 24.339384011411756,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9699109204882876
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 53.17893962388651,
+          "sd": 24.50375627956196,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9695150115473441
+        }
+      },
+      "ingolstadt21": {
+        "SUMO-static": {
+          "mean": 152.82103060032702,
+          "sd": 23.43362420871956,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9265592151366503
+        },
+        "Actuated": {
+          "mean": 95.92639476757768,
+          "sd": 26.263233665947606,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9338472319551506
+        },
+        "MaxPressure": {
+          "mean": 238.72048166316281,
+          "sd": 150.24441888762925,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8418593786498482
+        },
+        "ICTM-Tetris": {
+          "mean": 111.16230086428405,
+          "sd": 83.7428809377563,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9069376313945339
+        },
+        "ICTM-Tetris+police": {
+          "mean": 192.6606671338472,
+          "sd": 173.53192451993826,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8415323522541461
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 179.15281195982246,
+          "sd": 104.73749875802577,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8683017986451764
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 177.9472314879701,
+          "sd": 103.60721678142241,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8706844195281477
+        }
+      },
+      "grid4x4": {
+        "SUMO-static": {
+          "mean": 91.409815522765,
+          "sd": 0.9085489764268729,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9848527851683887
+        },
+        "Actuated": {
+          "mean": 69.03723284155978,
+          "sd": 0.9987775881534275,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.989244182738396
+        },
+        "MaxPressure": {
+          "mean": 57.12314753659257,
+          "sd": 0.526084229673585,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9908164764839207
+        },
+        "ICTM-Tetris": {
+          "mean": 24.838218286674223,
+          "sd": 1.8573039708197145,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.995746487409351
+        },
+        "ICTM-Tetris+police": {
+          "mean": 24.838218286674223,
+          "sd": 1.8573039708197145,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9957464874093512
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 49.951130812355004,
+          "sd": 0.8462192135872705,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9922979741357727
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 49.951130812355004,
+          "sd": 0.8462192135872705,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.9922979741357727
+        }
+      },
+      "arterial4x4": {
+        "SUMO-static": {
+          "mean": 1470.633342995169,
+          "sd": 4.081455349227042,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.4571658615136876
+        },
+        "Actuated": {
+          "mean": 780.369847020934,
+          "sd": 27.051980563426593,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8203703703703704
+        },
+        "MaxPressure": {
+          "mean": 882.1364798711754,
+          "sd": 7.149425858591675,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.7756038647342995
+        },
+        "ICTM-Tetris": {
+          "mean": 706.9041706924315,
+          "sd": 13.904634421459088,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8831723027375201
+        },
+        "ICTM-Tetris+police": {
+          "mean": 697.750768115942,
+          "sd": 14.701052509985919,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8845410628019323
+        },
+        "ICTM-Tetris (no signal-off)": {
+          "mean": 710.245540257649,
+          "sd": 10.618620560302523,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.885426731078905
+        },
+        "ICTM-Tetris (no signal-off + no special)": {
+          "mean": 708.3221151368759,
+          "sd": 8.681701861762983,
+          "n": 5,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "served": 0.8843800322061192
+        }
+      }
+    }
+  },
+  "failures": []
+}

@@ -36,16 +36,13 @@ def arr(ax, x1, y1, x2, y2, color="#2c3e50", lw=1.6, label="", ly=0.18):
 
 
 def extract_site_map():
-    doc = pymupdf.open("Report/SITRA_Research_Report.pdf")
-    page = doc[72]  # p. 73
-    imgs = page.get_images(full=True)
-    if imgs:
-        base = doc.extract_image(imgs[0][0])
-        ext = base["ext"]
-        out = os.path.join(OUT, f"fig_8_1_sitra_site_map.{ext}")
-        with open(out, "wb") as f:
-            f.write(base["image"])
-        print("Extracted site map:", out)
+    # the map in SITRA_Research_Report.pdf had its pin about 900 m from the junction; use the redrawn one
+    import glob
+    from PIL import Image
+    src = glob.glob("Report/ICTM_Tetris_Evolution_Journal/figures/stage_01*/map_of_sitra_junction*.png")[0]
+    out = os.path.join(OUT, "fig_8_1_sitra_site_map.jpeg")
+    Image.open(src).convert("RGB").save(out, quality=92, dpi=(250, 250))
+    print("Site map:", out)
 
 
 def draw_graphical_abstract():

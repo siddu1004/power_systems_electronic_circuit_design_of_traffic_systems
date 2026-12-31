@@ -28,6 +28,8 @@ Sref = load(fullfile(exportDir,'SITRA_T6.mat'));
 if isfield(Sref,'S'), Sref = Sref.S; end
 assignin('base','T6_arrivals',Sref.arrivals);
 assignin('base','activeTS',Sref.active);
+assignin('base','active_SITRA',Sref.active);
+assignin('base','gates_SITRA',Sref.gates);
 
 % Baseline exports
 cNames = {'Webster','Actuated','MaxPressure','ICTMTetris'};   % ICTMTetris_T6.mat: bl_export_for_simulink
@@ -130,6 +132,9 @@ for k = 1:numel(controllers)
     gateBinary = all((G(:)==0)|(G(:)==1));
     gateExclusive = maxSimultaneous<=1;
     gateViolations = sum(sum(G,2)>1);
+    expG = evalin('base',['gates_' name]);                         % recorded gates [t g1 g2 g3]
+    gateMatch = isequal(round(G(:,1:3)), round(expG(1:size(G,1),2:4)));
+    servedAll = all(sum(G(:,1:3),1) > 0);                          % every approach gets green
 
     %% S5 and S9 validation
     switchValid = all(swValid==1);
@@ -162,6 +167,8 @@ for k = 1:numel(controllers)
     Results.(name).gateViolations = gateViolations;
     Results.(name).gateBinary = gateBinary;
     Results.(name).gateExclusive = gateExclusive;
+    Results.(name).gateMatch = gateMatch;
+    Results.(name).servedAll = servedAll;
 
     Results.(name).switchValid = switchValid;
     Results.(name).validSamples = validSamples;
@@ -176,6 +183,8 @@ for k = 1:numel(controllers)
         gateBinary && ...
         gateExclusive && ...
         gateViolations==0 && ...
+        gateMatch && ...
+        servedAll && ...
         switchValid && ...
         S9Passed;
 
