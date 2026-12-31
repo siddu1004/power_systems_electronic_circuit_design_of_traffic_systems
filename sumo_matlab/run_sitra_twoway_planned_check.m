@@ -18,11 +18,7 @@ outFigs = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'figures');
 if ~exist(outData, 'dir'), mkdir(outData); end
 if ~exist(outFigs, 'dir'), mkdir(outFigs); end
 
-% Ensure OutOfProcess Python with SUMO 1.29 venv
-pe = pyenv;
-if strcmp(string(pe.Status), 'NotLoaded')
-    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
-end
+% TCP bridge uses pythonw.exe + libsumo 1.29 (zero console popups, fast)
 
 % --- Part 1: Verify MATLAB sumo_link matches Octave within 0.1 s ---
 octPath = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'octave', 'two_way_sitra_runs.csv');
@@ -38,14 +34,9 @@ for ci = 1:numel(vCtrls)
     cfg = struct('map', 'sitra2', 'plan', 'B', 'seed', 201, 'horizon', 1800, ...
         'demand', demMed, 'green', grnMedB);
     M = sumo_run(cfg, ck);
-    row = octT(strcmp(octT.x_case, 'medium') & strcmp(octT.plan, 'B') & ...
+    vn = octT.Properties.VariableNames{1};
+    row = octT(strcmp(octT.(vn), 'medium') & strcmp(octT.plan, 'B') & ...
         strcmp(octT.controller, ck) & octT.seed == 201, :);
-    if isempty(row)
-        % Try column name 'case' (MATLAB normalizes reserved keyword)
-        vn = octT.Properties.VariableNames{1};
-        row = octT(strcmp(octT.(vn), 'medium') & strcmp(octT.plan, 'B') & ...
-            strcmp(octT.controller, ck) & octT.seed == 201, :);
-    end
     ov = row.delay_s(1);
     dv = M.delay - ov;
     ok = abs(dv) <= 0.1;
@@ -88,7 +79,7 @@ confs  = NaN(nJobs, 1);
 walls  = NaN(nJobs, 1);
 
 if isempty(gcp('nocreate'))
-    parpool('Processes', min(4, feature('numcores')));
+    parpool('Processes', min(6, feature('numcores')));
 end
 fprintf('Running %d two-way SITRA planned-green jobs (101:105 tune, 211:220 confirm)...\n', nJobs);
 tAll = tic;
@@ -162,10 +153,6 @@ end
 
 function [dl, lw, bal, conf, wall] = run_one_sitra_claude(venvPy, root, cScale, pl, ck, sd)
 addpath(root); addpath(fullfile(root, 'sumo_matlab'));
-pe = pyenv;
-if strcmp(string(pe.Status), 'NotLoaded')
-    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
-end
 dem = sitra_demand(cScale, 0);
 grn = webster_greens(dem, pl);
 cfg = struct('map', 'sitra2', 'plan', pl, 'seed', sd, 'horizon', 1800, ...

@@ -5,19 +5,7 @@ persistent fi fo d oct bMod
 if isempty(oct), oct = exist('OCTAVE_VERSION', 'builtin') > 0; end
 here = fileparts(mfilename('fullpath'));
 if ~oct
-    if isempty(bMod)
-        if count(py.sys.path, here) == 0, insert(py.sys.path, int32(0), here); end
-        bMod = py.importlib.import_module('sumo_bridge');
-    end
-    switch action
-        case 'start',  out = jsondecode(char(bMod.start(varargin{1})));
-        case 'step'
-            cc = int32(varargin{1}(:).');
-            if isscalar(cc), out = sscanf(char(bMod.step(py.list({cc}))), '%f').';
-            else,            out = sscanf(char(bMod.step(cc)), '%f').';
-            end
-        case 'finish', out = jsondecode(char(bMod.finish()));
-    end
+    out = sumo_tcp_link('claude', action, varargin{:});
     return
 end
 switch action

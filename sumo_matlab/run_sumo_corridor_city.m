@@ -87,15 +87,6 @@ end
 
 function [delay, srv, tel, wall, nTls] = run_one_coimbatore(venvPy, root, d, rf, ctrl, sd)
 addpath(root); addpath(fullfile(root, 'sumo_matlab'));
-pe = pyenv;
-if strcmp(string(pe.Status), 'NotLoaded')
-    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
-end
-if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
-    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
-end
-sbf = py.importlib.import_module('sumo_bridge_fast');
-
 if strcmp(ctrl, 'Actuated')
     nf = fullfile(d, 'net_act.net.xml');
 else
@@ -104,20 +95,23 @@ end
 addF = fullfile(d, 'vtypes.add.xml');
 
 tic;
-meta = sbf.start_flat(nf, rf, 1.0, int32(sd), int32(0), int32(5400), ...
-    addF, '300', false, false, true, false, false, 60.0);
-nTls = double(meta{'n_tls'});
+cfg = struct('net_file', nf, 'route_file', rf, 'step_length', 1.0, ...
+    'seed', sd, 'begin', 0, 'end', 5400, 'additional_files', addF, ...
+    'time_to_teleport', '300', 'extrapolate_departpos', false, 'eager_insert', false, ...
+    'write_unfinished', true, 'write_undeparted', false, 'use_ext_view', false, 'ext_view_m', 60.0);
+meta = sumo_tcp_link('fast', 'start', jsonencode(cfg));
+nTls = double(meta.n_tls);
 
 if strcmp(ctrl, 'Fixed') || strcmp(ctrl, 'Actuated')
     while true
-        buf = typecast(uint8(sbf.step_fast('')), 'double');
+        buf = sumo_tcp_link('fast', 'step', '');
         if buf(1) >= 0.5, break; end
     end
 else
-    totalL = double(meta{'total_links'});
-    offsI = double(typecast(uint8(meta{'offs_flat'}), 'int32'));
-    nLinksI = double(typecast(uint8(meta{'n_links_flat'}), 'int32'));
-    gLines = strsplit(char(meta{'greens_blob'}), newline, 'CollapseDelimiters', false);
+    totalL = double(meta.total_links);
+    offsI = double(meta.offs(:)).';
+    nLinksI = double(meta.n_links(:)).';
+    gLines = strsplit(char(meta.greens_blob), newline, 'CollapseDelimiters', false);
     offs = reshape(offsI, 2, nTls).';
     offs(:, 1) = offs(:, 1) + 1;
     cfgs = cell(1, nTls); sts = cell(1, nTls); greens = cell(1, nTls);
@@ -136,7 +130,7 @@ else
             'dt', 1.0, 'police', false, 'slot', 10, 'satFlow', ones(1, nL));
         sts{i} = [];
     end
-    buf = typecast(uint8(sbf.step_fast('')), 'double'); tStep = 0;
+    buf = sumo_tcp_link('fast', 'step', ''); tStep = 0;
     stParts = cell(1, nTls);
     while buf(1) < 0.5
         tStep = tStep + 1;
@@ -158,10 +152,10 @@ else
             end
             stParts{i} = stStr;
         end
-        buf = typecast(uint8(sbf.step_fast(strjoin(stParts, ','))), 'double');
+        buf = sumo_tcp_link('fast', 'step', strjoin(stParts, ','));
     end
 end
-fin = typecast(uint8(sbf.finish_flat()), 'double');
+fin = sumo_tcp_link('fast', 'finish');
 wall = toc;
 delay = fin(1);
 srv   = fin(2);

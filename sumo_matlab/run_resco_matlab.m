@@ -81,7 +81,7 @@ served = NaN(nJobs, 1);
 walls  = NaN(nJobs, 1);
 
 if isempty(gcp('nocreate'))
-    parpool('Processes', min(4, feature('numcores')));
+    parpool('Processes', min(6, feature('numcores')));
 end
 fprintf('Running %d RESCO jobs live from MATLAB...\n', nJobs);
 tAll = tic;
@@ -162,15 +162,6 @@ end
 
 function [delay, srv, wall] = run_one_resco(venvPy, root, rescoDir, workDir, m, ctrl, sd, tBeg, tEnd)
 addpath(root); addpath(fullfile(root, 'sumo_matlab'));
-pe = pyenv;
-if strcmp(string(pe.Status), 'NotLoaded')
-    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
-end
-if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
-    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
-end
-sbf = py.importlib.import_module('sumo_bridge_fast');
-
 env = fullfile(rescoDir, 'resco_benchmark', 'environments', m);
 if strcmp(ctrl, 'Actuated')
     netFile = fullfile(workDir, m, [m '_act.net.xml']);
@@ -184,20 +175,23 @@ else
 end
 
 tic;
-meta = sbf.start_flat(netFile, rouFile, 1.0, int32(sd), int32(tBeg), int32(tEnd), ...
-    '', '-1', true, true, true, true, true, 60.0);
+cfg = struct('net_file', netFile, 'route_file', rouFile, 'step_length', 1.0, ...
+    'seed', sd, 'begin', tBeg, 'end', tEnd, 'additional_files', '', ...
+    'time_to_teleport', '-1', 'extrapolate_departpos', true, 'eager_insert', true, ...
+    'write_unfinished', true, 'write_undeparted', true, 'use_ext_view', true, 'ext_view_m', 60.0);
+meta = sumo_tcp_link('fast', 'start', jsonencode(cfg));
 
 if strcmp(ctrl, 'Fixed') || strcmp(ctrl, 'Actuated')
     while true
-        buf = typecast(uint8(sbf.step_fast('')), 'double');
+        buf = sumo_tcp_link('fast', 'step', '');
         if buf(1) >= 0.5, break; end
     end
 else
-    nT = double(meta{'n_tls'});
-    totalL = double(meta{'total_links'});
-    offsI = double(typecast(uint8(meta{'offs_flat'}), 'int32'));
-    nLinksI = double(typecast(uint8(meta{'n_links_flat'}), 'int32'));
-    gLines = strsplit(char(meta{'greens_blob'}), newline, 'CollapseDelimiters', false);
+    nT = double(meta.n_tls);
+    totalL = double(meta.total_links);
+    offsI = double(meta.offs(:)).';
+    nLinksI = double(meta.n_links(:)).';
+    gLines = strsplit(char(meta.greens_blob), newline, 'CollapseDelimiters', false);
     offs = reshape(offsI, 2, nT).';
     offs(:, 1) = offs(:, 1) + 1;
 
@@ -220,7 +214,7 @@ else
         sts{i} = [];
     end
 
-    buf = typecast(uint8(sbf.step_fast('')), 'double');
+    buf = sumo_tcp_link('fast', 'step', '');
     tStep = 0;
     stParts = cell(1, nT);
     while buf(1) < 0.5
@@ -245,10 +239,10 @@ else
             end
             stParts{i} = stStr;
         end
-        buf = typecast(uint8(sbf.step_fast(strjoin(stParts, ','))), 'double');
+        buf = sumo_tcp_link('fast', 'step', strjoin(stParts, ','));
     end
 end
-fin = typecast(uint8(sbf.finish_flat()), 'double');
+fin = sumo_tcp_link('fast', 'finish');
 wall = toc;
 delay = fin(1);
 srv   = fin(2);

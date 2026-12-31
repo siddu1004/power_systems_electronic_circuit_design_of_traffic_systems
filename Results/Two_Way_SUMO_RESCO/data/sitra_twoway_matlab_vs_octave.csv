@@ -1,0 +1,6 @@
+case,plan,controller,seed,matlab_delay_s,octave_delay_s,diff_s,queue_balance_err,conflicts,match_0p1s
+medium,B,Webster,201,32.301,32.301,-0.000,0,0,1
+medium,B,Actuated,201,40.498,40.498,-0.000,0,0,1
+medium,B,MaxPressure,201,27.171,27.171,0.000,0,0,1
+medium,B,ICTM,201,28.766,28.766,0.000,0,0,1
+medium,B,ICTMcity,201,25.869,25.869,0.000,0,0,1

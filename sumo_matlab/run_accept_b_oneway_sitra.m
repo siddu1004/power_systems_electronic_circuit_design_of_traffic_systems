@@ -60,7 +60,7 @@ delays = NaN(nJobs, 1);
 maxCons = zeros(nJobs, 1);
 
 if isempty(gcp('nocreate'))
-    parpool('Processes', min(4, feature('numcores')));
+    parpool('Processes', min(6, feature('numcores')));
 end
 fprintf('Running %d live 1-way SITRA SUMO jobs from MATLAB...\n', nJobs);
 tic;
@@ -124,6 +124,11 @@ end
 
 function tau = calibrate_taus(sbInit, netFile, workDir)
 % Calibrate Kraus tau per approach so saturated discharge matches [0.65 0.35 0.25] veh/s
+cacheF = fullfile(workDir, 'tau_cache.txt');
+if exist(cacheF, 'file')
+    tau = str2num(strtrim(fileread(cacheF))); %#ok<ST2NM>
+    if numel(tau) == 3, return; end
+end
 calPy = fullfile(workDir, 'cal_tau.py');
 fid = fopen(calPy, 'w');
 fprintf(fid, 'import os, subprocess, tempfile, numpy as np, sumo\n');
@@ -143,17 +148,18 @@ fprintf(fid, '    for tau in np.arange(1.0, 4.01, 0.1):\n');
 fprintf(fid, '        with tempfile.TemporaryDirectory() as d:\n');
 fprintf(fid, '            rf = os.path.join(d, "r.rou.xml")\n');
 fprintf(fid, '            rows = [2.0 * k / lanes[i] for k in range(60)]\n');
-fprintf(fid, '            s = "<routes><vType id=\\"v\\" tau=\\"%.2f\\"/><route id=\\"r\\" edges=\\"a%d d%d\\"/>" %% (tau, i, i)\n');
-fprintf(fid, '            s += "".join("<vehicle id=\\"%d\\" type=\\"v\\" route=\\"r\\" depart=\\"%.2f\\" departLane=\\"best\\" departSpeed=\\"max\\"/>" %% (j, x) for j, x in enumerate(rows))\n');
+fprintf(fid, '            s = f"<routes><vType id=\\"v\\" tau=\\"{tau:.2f}\\"/><route id=\\"r\\" edges=\\"a{i} d{i}\\"/>"\n');
+fprintf(fid, '            s += "".join(f"<vehicle id=\\"{j}\\" type=\\"v\\" route=\\"r\\" depart=\\"{x:.2f}\\" departLane=\\"best\\" departSpeed=\\"max\\"/>" for j, x in enumerate(rows))\n');
 fprintf(fid, '            open(rf, "w").write(s + "</routes>")\n');
 fprintf(fid, '            traci.start([os.path.join(b, "sumo.exe"), "-n", net, "-r", rf, "--step-length", "0.5", "--seed", "1", "--no-step-log", "--no-warnings", "--time-to-teleport", "-1", "--collision.action", "none"])\n');
 fprintf(fid, '            links = [int(l[0][0][1]) for l in traci.trafficlight.getControlledLinks("J")]\n');
-fprintf(fid, '            traci.trafficlight.setRedYellowGreenState("J", "".join("G" if k == i else "r" for k in links))\n');
+fprintf(fid, '            all_red = "r" * len(links); green_st = "".join("G" if k == i else "r" for k in links)\n');
 fprintf(fid, '            gone = set(); qs = []\n');
-fprintf(fid, '            for step in range(200):\n');
+fprintf(fid, '            for step in range(120 + 150):\n');
+fprintf(fid, '                traci.trafficlight.setRedYellowGreenState("J", green_st if step >= 120 else all_red)\n');
 fprintf(fid, '                if step >= 120: qs.append(60 - len(gone))\n');
 fprintf(fid, '                traci.simulationStep(); traci.simulationStep()\n');
-fprintf(fid, '                gone.update(traci.edge.getLastStepVehicleIDs("d%d" %% i))\n');
+fprintf(fid, '                gone.update(traci.edge.getLastStepVehicleIDs(f"d{i}"))\n');
 fprintf(fid, '            traci.close()\n');
 fprintf(fid, '            sat = (qs[20] - qs[60]) / 40.0; e = abs(sat - caps[i])\n');
 fprintf(fid, '            if best is None or e < best[0]: best = (e, float(tau), float(sat))\n');
@@ -163,19 +169,11 @@ fclose(fid);
 out = char(sbInit.run_python_silent(calPy));
 tk = regexp(out, 'TAUS:\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)', 'tokens', 'once');
 tau = [str2double(tk{1}), str2double(tk{2}), str2double(tk{3})];
+fc = fopen(cacheF, 'w'); fprintf(fc, '%.2f %.2f %.2f\n', tau); fclose(fc);
 end
 
 function [delay, maxCons] = run_one_job(venvPy, root, netFile, cname, ti, sd, tau, p0, s)
 addpath(root); addpath(fullfile(root, 'baselines')); addpath(fullfile(root, 'sumo_matlab'));
-pe = pyenv;
-if strcmp(string(pe.Status), 'NotLoaded')
-    pyenv('Version', venvPy, 'ExecutionMode', 'InProcess');
-end
-if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
-    insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
-end
-sb = py.importlib.import_module('sumo_bridge_ml');
-
 p = p0; p.q0 = s.q0; p.events = s.events;
 net = createNetwork();
 A = bl_make_arrivals(s, p, sd * s.stochastic);
@@ -216,29 +214,28 @@ for j = 1:size(rows, 1)
 end
 fprintf(fid, '</routes>'); fclose(fid);
 
-movs = py.list({ ...
-    py.dict(pyargs('id','B1','in_lanes',py.list({'a0_0','a0_1'}),'out_lanes',py.list({'d0_0','d0_1'}))), ...
-    py.dict(pyargs('id','B2','in_lanes',py.list({'a1_0'}),'out_lanes',py.list({'d1_0'}))), ...
-    py.dict(pyargs('id','B3','in_lanes',py.list({'a2_0'}),'out_lanes',py.list({'d2_0'}))) ...
-});
-cfg = py.dict(pyargs( ...
+movs = { ...
+    struct('id','B1','in_lanes',{{'a0_0','a0_1'}},'out_lanes',{{'d0_0','d0_1'}}), ...
+    struct('id','B2','in_lanes',{{'a1_0'}},'out_lanes',{{'d1_0'}}), ...
+    struct('id','B3','in_lanes',{{'a2_0'}},'out_lanes',{{'d2_0'}}) ...
+};
+cfg = struct( ...
     'net_file', netFile, 'route_file', rouFile, 'step_length', 0.5, ...
-    'seed', int32(sd + 1), 'time_to_teleport', '-1', 'collision_action', 'none', ...
-    'movements', movs, 'use_ext_view', false, 'write_unfinished', false, 'write_undeparted', false ...
-));
-topo = sb.start(cfg);
-jInfo = topo{'tls_info'}{'J'};
-inL = cell(jInfo{'in_lanes'});
+    'seed', sd + 1, 'time_to_teleport', '-1', 'collision_action', 'none', ...
+    'movements', {movs}, 'use_ext_view', false, 'write_unfinished', false, 'write_undeparted', false ...
+);
+topo = sumo_tcp_link('ml', 'start', jsonencode(cfg));
+inL = topo.tls_info.J.in_lanes;
 links = zeros(1, numel(inL));
 for k = 1:numel(inL)
     sIn = char(inL{k});
-    links(k) = str2double(sIn(2)) + 1; % 'a0_0' -> 1, 'a1_0' -> 2, 'a2_0' -> 3
+    links(k) = str2double(sIn(2)) + 1;
 end
 
 % Warmup 120 s (all red)
-allRed = repmat('r', 1, numel(links));
+allRedJson = jsonencode(struct('J', repmat('r', 1, numel(links))));
 for w = 1:W
-    sb.step(py.dict(pyargs('J', allRed)));
+    sumo_tcp_link('ml', 'step', allRedJson);
 end
 
 % Run live MATLAB controller for N seconds
@@ -258,8 +255,8 @@ for x = 1:N
         case 'Actuated',    [g, st] = bl_ctrl_actuated(t, z, info, st, p, net);
         case 'MaxPressure', [g, st] = bl_ctrl_maxpressure(t, z, info, st, p, net);
         case 'SOTL',        [g, st] = bl_ctrl_sotl(t, z, info, st, p, net);
-        case 'CycleMP',     [g, st] = bl_ctrl_cycle_mp(t, z, info, st, p, net);
-        case 'CapBP',       [g, st] = bl_ctrl_cap_bp(t, z, info, st, p, net);
+        case 'CycleMP',     [g, st] = bl_ctrl_cyclemp(t, z, info, st, p, net);
+        case 'CapBP',       [g, st] = bl_ctrl_capbp(t, z, info, st, p, net);
         case 'ICTMTetris',  [g, st] = bl_ctrl_ictm_tetris(t, z, info, st, p, net);
     end
     if ~isempty(p.events), g = bl_inject('apply_active', g, t, p.events); end
@@ -270,13 +267,13 @@ for x = 1:N
         elseif g == 0 && links(k) == last, stChars(k) = 'y';
         end
     end
-    obs = sb.step(py.dict(pyargs('J', stChars)));
-    dep = cellfun(@double, cell(obs{'departures'}));
+    obs = sumo_tcp_link('ml', 'step', jsonencode(struct('J', stChars)));
+    dep = double(obs.departures(:)).';
     gone = gone + dep;
     q4 = max(0, q4 + sum(dep) - min(0.45, q4));
-    maxCons = max(maxCons, double(obs{'max_cons_err'}));
+    maxCons = max(maxCons, double(obs.max_cons_err));
 end
-sb.finish();
+sumo_tcp_link('ml', 'finish');
 rmdir(tmpDir, 's');
 delay = Hsum / max(sum(v(:)), 1);
 end

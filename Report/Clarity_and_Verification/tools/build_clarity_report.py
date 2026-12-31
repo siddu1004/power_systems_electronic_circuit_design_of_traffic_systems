@@ -54,6 +54,14 @@ def fmt_num(v, dec=2):
         return str(v)
 
 
+def to_float_safe(v):
+    try:
+        x = float(v)
+        return None if x != x else x
+    except Exception:
+        return None
+
+
 def add_three_rule_table(doc, headers, rows, widths, font_size=7.8, keep_hdr=True):
     tb = doc.add_table(1, len(headers))
     tb.autofit = False
@@ -304,7 +312,26 @@ def build():
             srows, [1.45, 0.88, 0.88, 0.88, 0.88, 0.92, 0.98], 7.2,
         )
         add_fig(doc, FIGS / "sitra_twoway_sumo_delay.png",
-                "Fig. 3. Two-way SITRA Junction driven live in SUMO 1.29.0 from MATLAB via sumo_bridge.py.", 6.2)
+                "Fig. 3. Two-way SITRA Junction driven live in SUMO 1.29.0 from MATLAB via sumo_bridge_ml.py.", 6.2)
+
+    # MATLAB vs Octave check & planned-greens selection (101:105 -> 211:220)
+    mvo = read_csv("sitra_twoway_matlab_vs_octave.csv")
+    if mvo:
+        mrows = [[r["controller"], fmt_num(r["matlab_delay_s"], 3), fmt_num(r["octave_delay_s"], 3),
+                  fmt_num(r["diff_s"], 3), r["queue_balance_err"], "PASS" if r["match_0p1s"] == "1" else "DIFF"] for r in mvo]
+        add_p(doc, "Cross-check of the MATLAB TCP bridge (sumo_link.m + libsumo 1.29.0) against stored Octave runs on medium demand, Plan B, seed 201:")
+        add_three_rule_table(doc, ["Controller", "MATLAB (s)", "Octave (s)", "Diff (s)", "Bal. err", "Check"],
+                             mrows, [1.35, 1.05, 1.05, 0.95, 0.95, 0.90], 7.4)
+
+    pgc = read_csv("sitra_twoway_planned_check.csv")
+    if pgc:
+        prows = [[r["split"], r["case"], r["plan"], r["controller"], r["n"],
+                  fmt_num(r["mean_delay_s"], 2), fmt_num(r["median_delay_s"], 2), fmt_num(r["mean_longest_wait_s"], 0)] for r in pgc]
+        add_p(doc, "Comparison of normal ICTM-Tetris (ICTM) vs planned-green ICTM-Tetris (ICTMcity) and MaxPressure. Selection uses tuning seeds 101–105 only; confirmation uses unseen seeds 211–220:")
+        add_three_rule_table(doc, ["Split", "Case", "Plan", "Controller", "n", "Mean (s)", "Median (s)", "Max wait (s)"],
+                             prows, [0.75, 0.72, 0.50, 1.15, 0.42, 0.95, 0.95, 0.98], 7.1)
+        add_fig(doc, FIGS / "sitra_twoway_planned_check.png",
+                "Fig. 3b. Two-way SITRA planned-green selection: (a) tuning seeds 101–105; (b) confirmation seeds 211–220.", 6.3)
 
     # Simscape two-way verification
     tw_sc = read_csv("sitra_twoway_simscape_check.csv")
@@ -324,9 +351,10 @@ def build():
     # =========================================================================
     doc.add_heading("2. SUMO and RESCO Driven Live from MATLAB", 1)
     add_p(doc,
-          "MATLAB R2026a drives Eclipse SUMO 1.29.0 through Python TraCI (sumo_matlab/sumo_bridge.py) inside an out-of-process "
-          "Python environment. All signal controllers execute in MATLAB. Python only steps SUMO by 1 s per call, packs lane/link "
-          "arrays into contiguous flat lists, and aggregates vehicle ID sets so queue conservation holds identically.")
+          "MATLAB R2026a drives Eclipse SUMO 1.29.0 (libsumo in-process) through a windowless localhost TCP bridge "
+          "(sumo_matlab/sumo_tcp_link.m and sumo_tcp_server.py launched with pythonw.exe). All signal controllers execute in MATLAB. "
+          "Python only steps SUMO by 1 s per call, packs lane/link arrays into flat float64 buffers, and aggregates vehicle ID sets "
+          "so queue conservation holds identically without opening console windows.")
 
     cons = read_csv("bridge_conservation_check.csv")
     if cons:
@@ -350,8 +378,9 @@ def build():
         tot_d = sum(int(r["decision_diffs"]) for r in acc_c)
         mx_x = max(float(r["max_estimator_diff"]) for r in acc_c)
         add_p(doc,
-              f"Acceptance Test C configures sumo_matlab/ictm_general.m for 3 approaches, 1 exit, all-red = 0, police = false. "
-              f"Across all {len(acc_c)} tests (seed 201), total decision differences = {tot_d} and max estimator difference = {mx_x:.3g} (PASS).",
+              f"Acceptance Test C configures sumo_matlab/ictm_general_ml.m (and the companion ictm_general.m) for 3 approaches, 1 exit, "
+              f"all-red = 0, police = false. Across all {len(acc_c)} tests (seed 201), total decision differences = {tot_d} "
+              f"and max estimator difference = {mx_x:.3g} (PASS). Both files matched baselines/bl_ctrl_ictm_tetris.m identically.",
               bold_prefix="Acceptance Test C (general vs original ICTM-Tetris): ")
 
     acc_b = read_csv("accept_b_oneway_sumo.csv")
@@ -386,14 +415,25 @@ def build():
             line = [m]
             for c in ("Fixed", "Actuated", "MaxPressure", "ICTMTetris"):
                 if c in sub:
-                    line.append(f"{fmt_num(sub[c]['matlab_mean_s'],1)} ({fmt_num(sub[c]['stored_python_s'],1)})")
+                    med = fmt_num(sub[c].get("matlab_median_s", sub[c].get("matlab_mean_s")), 1)
+                    ref = fmt_num(sub[c].get("stored_python_s"), 1)
+                    octm = fmt_num(sub[c].get("octave_median_s"), 1) if "octave_median_s" in sub[c] else "n/a"
+                    line.append(f"{med} [Oct {octm} | v13 {ref}]")
                 else:
                     line.append("n/a")
             rr.append(line)
-        add_three_rule_table(doc, ["RESCO map", "Fixed (ref)", "Actuated (ref)", "MaxPress. (ref)", "ICTM-Tetris (ref)"],
-                             rr, [1.25, 1.38, 1.38, 1.38, 1.48], 7.4)
+        add_p(doc, "Medians are shown alongside stored Octave medians and Python v13 means because single runs can gridlock. Stored v13 used camera noise and network-wide rules, so do not mix the two sets.")
+        add_three_rule_table(doc, ["RESCO map", "Fixed", "Actuated", "MaxPressure", "ICTM-Tetris"],
+                             rr, [1.05, 1.48, 1.48, 1.48, 1.48], 6.4)
         add_fig(doc, FIGS / "resco_matlab.png",
-                "Fig. 7. RESCO benchmark delay (timeLoss + departDelay, log axis) driven live from MATLAB.", 6.3)
+                "Fig. 7. RESCO benchmark median delay (timeLoss + departDelay, log axis) driven live from MATLAB.", 6.3)
+
+    rruns = read_csv("resco_matlab_runs.csv")
+    if rruns:
+        gridlocks = [r for r in rruns if to_float_safe(r["delay_s"]) is not None and to_float_safe(r["delay_s"]) > 300.0]
+        if gridlocks:
+            gtxt = "; ".join(f"{r['map']} {r['controller']} s{r['seed']}={fmt_num(r['delay_s'],0)} s" for r in gridlocks[:12])
+            add_p(doc, f"{len(gridlocks)} individual runs exceeded 300 s delay (gridlock cases): {gtxt}.", bold_prefix="Single-run gridlocks: ")
 
     # =========================================================================
     # SECTION 3: POWER ELECTRONICS, DC48, AND REFERENCES
@@ -476,8 +516,8 @@ def build():
         ("Eq. (14b)", "EWMA discharge rate s_i (0.05)", "bl_ctrl_ictm_tetris.m:158-165", "Eq14_discharge_rate"),
         ("Eq. (15)", "argmax S_i (normal choice only)", "bl_ctrl_ictm_tetris.m:214-225, 351", "Eq15_choice_of_road"),
         ("Eq. (16)", "Clearance extension Tc ≤ 75 − el", "bl_ctrl_ictm_tetris.m:301-310", "Eq16_extension"),
-        ("Two-way A", "g·C·gᵀ = 0 (12×12 conflict matrix)", "sumo_matlab/ictm_general.m:462", None),
-        ("Two-way B", "S(ph) = Σ_{m ∈ ph} score(m)", "sumo_matlab/ictm_general.m:279-286", None),
+        ("Two-way A", "g·C·gᵀ = 0 (12×12 conflict matrix)", "sumo_matlab/ictm_general_ml.m:462", None),
+        ("Two-way B", "S(ph) = Σ_{m ∈ ph} score(m)", "sumo_matlab/ictm_general_ml.m:279-286", None),
         ("Indo-HCM", "w<7: 630; 7–10.5: 1140−60w; >10.5: 500 PCU/h/m", "sumo_matlab/sitra_twoway_config.m:43-54", None),
     ]
     frows = []
@@ -581,7 +621,7 @@ def build():
     pages = subprocess.check_output(["powershell", "-NoProfile", "-Command", ps], text=True).strip().splitlines()[-1]
     # Check for first-person pronouns in prose
     all_txt = " ".join(p.text for p in doc.paragraphs)
-    hits = re.findall(r"\b(we|our|us)\b", all_txt, flags=re.I)
+    hits = re.findall(r"\b(we|our|ours|us)\b", all_txt, flags=re.I)
     print(f"Exported {OUT_PDF} ({pages} pages); first-person hits: {len(hits)}")
 
 
