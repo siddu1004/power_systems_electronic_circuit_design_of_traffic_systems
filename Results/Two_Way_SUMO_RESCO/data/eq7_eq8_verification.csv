@@ -1,0 +1,12 @@
+check,analytical,simulated,abs_diff,status
+Eq7_duty_law_vs_logged_exact_1step_delay,0.308707,0.308707,0.000e+00,PASS
+Eq7_duty_law_vs_logged_undelayed,0.308707,0.308707,2.718e-03,INFO_1STEP_LAG
+Eq7_steady_duty_1lamp,0.5007,0.3988,0.1019,WARN
+Eq8_all_8_gate_combos,8,8,0,PASS
+Eq8_overcurrent_trip_2A,0.0000,0.0000,0.0000,PASS
+Eq8_undervoltage_trip_18V,0.0000,0.0000,0.0000,PASS
+DC_link_AC_calc_36sqrt2_minus_1p4,49.5117,47.0519,2.4598,INFO
+Inductor_ripple_1lamp_A,0.5992,0.7219,0.1227,INFO
+Filter_Z0_sqrt_L_over_C_vs_Rdamp_Ohm,0.7785,1.0000,0.2215,INFO
+DC_link_ripple_1A_AC_V,4.5455,6.3622,1.8168,INFO
+Cdamp_over_Cout_ratio_note_2to4x,3.0000,1.4242,1.5758,COMMENT_MISMATCH

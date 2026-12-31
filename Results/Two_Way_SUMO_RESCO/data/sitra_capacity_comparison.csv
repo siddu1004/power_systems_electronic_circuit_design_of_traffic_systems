@@ -1,0 +1,5 @@
+arm,lanes_in,width_m,indo_hcm_pcu_per_h,pcu_per_veh_assumed,calc_sat_veh_per_s,old_assumed_veh_per_s,label
+SW_Avinashi,3,10.5,5355.0,0.975,1.5256,0.6500,calculated_from_IndoHCM2017_with_assumed_width_and_PCU
+NE_Avinashi,3,10.5,5355.0,0.975,1.5256,0.4500,calculated_from_IndoHCM2017_with_assumed_width_and_PCU
+N_Kurumbapalayam,2,7.0,5040.0,0.975,1.4359,0.3500,calculated_from_IndoHCM2017_with_assumed_width_and_PCU
+S_Airport,2,7.0,5040.0,0.975,1.4359,0.2500,calculated_from_IndoHCM2017_with_assumed_width_and_PCU

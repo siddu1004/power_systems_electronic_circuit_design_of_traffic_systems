@@ -1,0 +1,359 @@
+[
+  {
+    "id": "IRC_SP_41_1994",
+    "topic": "Saturation flow, IRC SP 41 (1994)",
+    "url": "https://law.resource.org/pub/in/bis/irc/irc.gov.in.sp.041.1994.pdf",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": 148,
+    "hits": {
+      "525\\s*[*xX×wW]": [],
+      "525\\s*w": [],
+      "saturation\\s+flow": [
+        {
+          "page": 14,
+          "excerpt": " Cut-off 74 Figure 7.5 Typical Intersection Approach Road Showing 75 Pedestrain Crossing Figure 7.6 Saturation Flow and Lost Time 76 Figure 7.7 Signalised Intersection Layout and 79 Carriageway Markings Figure 7.8 Typical Layout of Traffic Signal Installa"
+        },
+        {
+          "page": 93,
+          "excerpt": "expression : Capacity = (g X s)/c vehicles per hr. Whereg = effective—green time in seconds s = the saturation flow (vehicle per hr.) c = cycle time in seconds. These parameters can be determined as follows : 7.6. 1 . Saturationflow :The saturation flow i"
+        },
+        {
+          "page": 94,
+          "excerpt": " speed but after a few seconds the queue discharges at a more or less constant rate which is called saturation flow. Thisconcept is explained in Fig. 7.6 wherein the effectivegreen time has beenexplainedthroughwhich theflow isassumed to takeplaceatsaturat"
+        }
+      ],
+      "5\\.5\\s*m|3\\.5\\s*m|18\\s*m|7\\.0\\s*m": [
+        {
+          "page": 39,
+          "excerpt": "/buses of 1 1/12m length, or semi-trailer combination of 16m length or truck-trailer combination of 18m length. On most rural highways semi- trailer combination would be used for design, whereas in non arterial urban areas a single unit truck "
+        },
+        {
+          "page": 41,
+          "excerpt": ".2 1.8 12.2 4. Large Semi-Trailer (WB-15m) 2.58 16.7 0.9 0.6 13.71 5. Large Semi-Truck Trailer(WB - 18 m) 2.58 19.7 0.6 0.9 18.2 4.6. Radii of Curves in Urban Situations In urban areas additional conditions like restriction on right ofway width"
+        },
+        {
+          "page": 61,
+          "excerpt": "bs. SmallerareasmaybedefinedbypavementmarkingAccordingly triangular islands should not be less than 3.5 m and preferably 4.5m on a side after rounding of curves. (b) It shouldbe offsetfromnormal vehicle path by 0.3m to0.6m.The layoutshouldbe tes"
+        }
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "NPTEL_SatFlow",
+    "topic": "Saturation flow lecture notes (narrow roads)",
+    "url": "https://archive.nptel.ac.in/content/storage2/courses/105104098/TransportationII/lecture8/text/node8.html",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": null,
+    "hits": {
+      "525": [],
+      "saturation": [
+        {
+          "page": null,
+          "excerpt": "ion. The capacity, , of lane, , to a signalized intersection, is defined as where, is the saturation flow on lane in vehicles per hour of green per lane, is the green time for the lane, and is the cycle length at the intersection. Thus, the"
+        },
+        {
+          "page": null,
+          "excerpt": " length at the intersection. Thus, the primary factor which needs to be determined is the saturation flow for the lane. Typically, saturation flow on a lane or lane group depends on a number of factors such as (i) the number of lanes in the"
+        },
+        {
+          "page": null,
+          "excerpt": "imary factor which needs to be determined is the saturation flow for the lane. Typically, saturation flow on a lane or lane group depends on a number of factors such as (i) the number of lanes in the lane group and width of lanes or alterna"
+        }
+      ],
+      "width": [
+        {
+          "page": null,
+          "excerpt": "roup depends on a number of factors such as (i) the number of lanes in the lane group and width of lanes or alternatively the width of the lane group, (ii) the gradient of the lane, (iii) percentage of turning traffic, (iv) vehicle mix"
+        },
+        {
+          "page": null,
+          "excerpt": "such as (i) the number of lanes in the lane group and width of lanes or alternatively the width of the lane group, (ii) the gradient of the lane, (iii) percentage of turning traffic, (iv) vehicle mix, (v) the number of parking maneuver"
+        },
+        {
+          "page": null,
+          "excerpt": "lained and never illustrated). However, the code makes clear suggestions on the effect of width and gradient on saturation flow. For example, the code states that the saturation flow from a lane group of width (for &nbsp;m) is passenge"
+        }
+      ],
+      "1890|1860|1950|2250|2700|2990": []
+    },
+    "note": ""
+  },
+  {
+    "id": "Indo_HCM_WCTR2019",
+    "topic": "Saturation flow, Indo-HCM 2017 (WCTR 2019)",
+    "url": "https://www.wctrs-society.com/wp-content/uploads/abstracts/mumbai/WCTR2019_Mumbai_263.pdf",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": 11,
+    "hits": {
+      "630": [
+        {
+          "page": 2,
+          "excerpt": " saturation flow rate values in the unit of PCU/hour per meter width on the roadway. The values are 630 PCU/hour/m for width less than 7.0 m, 1140-60w PCU/hour/m for width between 7.0 to 10.5 m, and 500 PCU/hour/m for width greater than 10.5m."
+        }
+      ],
+      "1140\\s*[-–]\\s*60\\s*w": [
+        {
+          "page": 2,
+          "excerpt": "f PCU/hour per meter width on the roadway. The values are 630 PCU/hour/m for width less than 7.0 m, 1140-60w PCU/hour/m for width between 7.0 to 10.5 m, and 500 PCU/hour/m for width greater than 10.5m. The unit base saturation flow for the width mo"
+        }
+      ],
+      "500\\s*PCU": [
+        {
+          "page": 2,
+          "excerpt": " 630 PCU/hour/m for width less than 7.0 m, 1140-60w PCU/hour/m for width between 7.0 to 10.5 m, and 500 PCU/hour/m for width greater than 10.5m. The unit base saturation flow for the width more than 10.5 m is found to be very less when the signifi"
+        }
+      ],
+      "Indo[-\\s]*HCM": [
+        {
+          "page": 2,
+          "excerpt": "to the base saturation flow rate. The recently developed Indian Highway Capacity manual referred to Indo- HCM (2017) has suggested the equations to estimate the saturation flow considering the width only the criteria. It provides unit base saturatio"
+        },
+        {
+          "page": 11,
+          "excerpt": "ns in rural and urban areas. IRC Special Publication 41, New Delhi. Indian Highway Capacity Manual (Indo HCM). 2017. CSIR-Central road research institute (CRRI), New Delhi. Kockelman, K. M., and Shabih R. A., 2000. Effect of light-duty vehicle on t"
+        }
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "IJERT_Ahmedabad",
+    "topic": "Criticism of 525 x width (Ahmedabad)",
+    "url": "https://www.ijert.org/saturation-flow-rate-measurement-on-a-four-arm-signalized-intersection-of-ahmedabad-city",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": null,
+    "hits": {
+      "525": [
+        {
+          "page": null,
+          "excerpt": "n Road Congress (IRC) in its Special Publication (SP-41, 1994) suggests empirical formula 525W to estimate SFR. Accurate measurement of saturation flow is possible by videography, in which continuous departures from stop line during "
+        },
+        {
+          "page": null,
+          "excerpt": " are given as follows: Road Research Laboratory (U.K.) Model-Widths from 5.5m to 18m: S = 525W .. (1) line Where, S = Saturation flow rate (pcu/hr) W = Width of approach road in m at stop HCM model: S = So*N*fw*fHV*fg*fp*fbb*fa*fRT*f"
+        },
+        {
+          "page": null,
+          "excerpt": "uggested by Justo and Tuladhar. In both the cases saturation flow rate is quite more than 525W suggested by RRL (UK). It seems that due to recent development of automobile technology, departures are quicker compare to previous condit"
+        }
+      ],
+      "saturation\\s+flow": [
+        {
+          "page": null,
+          "excerpt": " Saturation Flow Rate Measurement on a Four Arm Signalized Intersection of Ahmedabad City &#8211; IJERT Skip to content International Journal of Engineering"
+        },
+        {
+          "page": null,
+          "excerpt": "lobal Scientific Platform Serving Researchers Since 2012 Volume 05, Issue 03 (March 2016) Saturation Flow Rate Measurement on a Four Arm Signalized Intersection of Ahmedabad City DOI : 10.17577/IJERTV5IS030290 Download Full-Text PDF Cite this Pu"
+        },
+        {
+          "page": null,
+          "excerpt": "t PDF Cite this Publication A. J. Mavani, H. B. Patel, P. M. Shah, Dr. H. R. Varia, 2016, Saturation Flow Rate Measurement on a Four Arm Signalized Intersection of Ahmedabad City, INTERNATIONAL JOURNAL OF ENGINEERING RESEARCH &#038; TECHNOLOGY ("
+        }
+      ],
+      "PCU": [
+        {
+          "page": null,
+          "excerpt": "onversion is carried out by adopting Justo and Tuladhar (1984) and IRC (1994) recommended PCU values. It has been observed that maximum departure flow rate calculated for 3 second interval is higher than 6 second interval. The analys"
+        },
+        {
+          "page": null,
+          "excerpt": ". The analysis shows that maximum saturation flow rate (SFR) observed using IRC suggested PCU values varies between 933W to 1283W, whereas for the Justo and Tuladhar suggested PCU values the maximum saturation flow rate varies betwee"
+        },
+        {
+          "page": null,
+          "excerpt": "ted PCU values varies between 933W to 1283W, whereas for the Justo and Tuladhar suggested PCU values the maximum saturation flow rate varies between 636W and 821W, where W is width of approach in meter. Keywords Saturation Flow Rate;"
+        }
+      ],
+      "measured|observed": [
+        {
+          "page": null,
+          "excerpt": " productivity of the whole network significantly. The intersection performance is usually measured via delay and saturation flow rate particularly on signalized intersections. This research work determines the maximum departure flow rate "
+        },
+        {
+          "page": null,
+          "excerpt": " by adopting Justo and Tuladhar (1984) and IRC (1994) recommended PCU values. It has been observed that maximum departure flow rate calculated for 3 second interval is higher than 6 second interval. The analysis shows that maximum saturat"
+        },
+        {
+          "page": null,
+          "excerpt": "higher than 6 second interval. The analysis shows that maximum saturation flow rate (SFR) observed using IRC suggested PCU values varies between 933W to 1283W, whereas for the Justo and Tuladhar suggested PCU values the maximum saturation"
+        }
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "Coimbatore_CMP",
+    "topic": "Coimbatore Mobility Plan (Avinashi Rd SITRA 43,423)",
+    "url": "https://www.scribd.com/document/772087865/Coimbatore-CMP-Final-Report-R1",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": null,
+    "hits": {
+      "43,?423": [
+        {
+          "page": null,
+          "excerpt": "actual - as per w.r.t. Actual (Model) Primary Survey) Count* Avinashi Road (SITRA) 48,720 43,423 12.2 7.80 Villankurichi Road LC 20,630 24,084 -14.3 7.30 Ellaithottam LC 18,816 16,200 16.1 6.25 Satyamangalam Road (Textool 32,118 36,947 "
+        }
+      ],
+      "SITRA": [
+        {
+          "page": null,
+          "excerpt": "ar 1) Mettupalayam Road to Veerapandi 1) Avinashi Road 2) Athupalam - HUDCO Colony) Road (SITRA) Karumbukkadai 2) Avarampalayam 2) NGGO Colony to Idigarai Road 2) Vilankurichi Road 3) Nanjundapuram Road (Near 3) Thudiyalaur to Vellakin"
+        },
+        {
+          "page": null,
+          "excerpt": "1 25,513 4,190 13,956 2,153 322 1,166 1,199 636 517 146 50 1 5 8 6 339 2 2 50,211 47,498 (SITRA) Villankurichi Road 2 16,240 2,509 6,102 658 287 739 664 353 286 81 28 0 3 5 3 263 1 1 28,223 26,342 LC 3 Ellaithottam LC 10,260 1,747 4,60"
+        },
+        {
+          "page": null,
+          "excerpt": " Modes Modes (actual - as per w.r.t. Actual (Model) Primary Survey) Count* Avinashi Road (SITRA) 48,720 43,423 12.2 7.80 Villankurichi Road LC 20,630 24,084 -14.3 7.30 Ellaithottam LC 18,816 16,200 16.1 6.25 Satyamangalam Road (Textool"
+        }
+      ],
+      "Avinashi": [
+        {
+          "page": null,
+          "excerpt": "................ 159 Figure 5-19 : Hourly Variation for Parking Demand at PSG Technology (Avinashi Road) . 160 Figure 5-20 : Hourly Variation for Parking Demand at Raja Street ...................................... 160 Figure 5-21 : Hourl"
+        },
+        {
+          "page": null,
+          "excerpt": "rticularly on North, East and South. While early stages of development happened along the Avinashi Road driven by establishment of educational institutions and textile mills, the city has grown along other radial roads and rail routes tow"
+        },
+        {
+          "page": null,
+          "excerpt": " is carried by six major corridors that form the critical arteries of the LPA: i. NH 47 - Avinashi Road - towards Salem leading to Bangalore and Chennai ii. NH 47 - Palakkad Road - towards Trichur, Kochi and Thiruvanathapuram [Link] 67 - "
+        }
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "Peelamedu_Study",
+    "topic": "Count at Peelamedu (3419 PCU/h peak)",
+    "url": "https://environmentclearance.nic.in/writereaddata/Form-2FB/Infra/22102019Z54T8C8STRAFFICCONGESTIONSTUDY.pdf",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": 5,
+    "hits": {
+      "3,?419": [
+        {
+          "page": 4,
+          "excerpt": "mary of PCUs observed on Avinashi Road at Peelamedu Total PCUs per day 49795 Min. 298.5 PCU/hr Max. 3419 PCU/hr Average 2062 PCU/hr Traffic flow patterns The traffic study was conducted for Avinashi Road which is the main accesses from the proj"
+        },
+        {
+          "page": 5,
+          "excerpt": ".6 – 0.8 “D” Fair 0.8 -1.0 “E” Poor Avinashi Road (Peelamedu) The peak hour traffic was found to be 3419 PCU/hr. The capacity of road for 6 lane (two way) for arterial road is taken as 5400 PCU/hr as per IRC Standards. Hence the V/C Ratio for t"
+        }
+      ],
+      "PCU": [
+        {
+          "page": 3,
+          "excerpt": "ee Wheelers and Cycles/others. The results of vehicle count are converted into Passenger Car Units (PCU) as per the equivalent PCUs prescribed by IRC guidelines. Table 1 – Equivalency factors for various types of vehicles on urban roads Type o"
+        },
+        {
+          "page": 4,
+          "excerpt": "ned in the following Table. Location Number : T-1 [Avinashi Road at Peelamedu] Table 3 – Summary of PCUs observed on Avinashi Road at Peelamedu Total PCUs per day 49795 Min. 298.5 PCU/hr Max. 3419 PCU/hr Average 2062 PCU/hr Traffic flow patter"
+        },
+        {
+          "page": 5,
+          "excerpt": "0.8 “D” Fair 0.8 -1.0 “E” Poor Avinashi Road (Peelamedu) The peak hour traffic was found to be 3419 PCU/hr. The capacity of road for 6 lane (two way) for arterial road is taken as 5400 PCU/hr as per IRC Standards. Hence the V/C Ratio for the r"
+        }
+      ],
+      "Peelamedu|Avinashi": [
+        {
+          "page": 1,
+          "excerpt": "assessing the impact of increase in traffic due to this project. Since the project site is close to Avinashi Road, which has 6 lanes with dividend, this state highway is TRAFFIC CONGESTION STUDY REPORT connecting Coimbatore city with NH-47 which le"
+        },
+        {
+          "page": 3,
+          "excerpt": "ed in Table 1. Table 2 - Details of Traffic Monitoring Locations Location Code Location Details T-1 Avinashi Road (Near Project Site) "
+        },
+        {
+          "page": 4,
+          "excerpt": " PRESENTATION OF RESULTS The daily vehicular traffic densities for continuous normal day at Avinashi Road location observed during the study period and the same are presented in below mentioned in the following Table. Location Number : T-1 "
+        }
+      ],
+      "peak|morning|evening|direction": [
+        {
+          "page": 1,
+          "excerpt": "project. The variations of traffic densities depend upon the working days and time and also vary in morning time have fewer traffic flows and evening time had more traffic flows at Avinashi Road. The traffic study was conducted at Avinashi Road fo"
+        },
+        {
+          "page": 4,
+          "excerpt": ". The average traffic on Avinashi Road is observed as 2062 PCU/hr (Passenger Car Units / hour). The peak traffic during day time on Avinashi Road, the peak traffic during morning time is observed at 9:00 AM – 10:00 AM of 3419 PCU/hr (Passenger "
+        },
+        {
+          "page": 5,
+          "excerpt": "“B” Very Good 0.4 – 0.6 “C” Good 0.6 – 0.8 “D” Fair 0.8 -1.0 “E” Poor Avinashi Road (Peelamedu) The peak hour traffic was found to be 3419 PCU/hr. The capacity of road for 6 lane (two way) for arterial road is taken as 5400 PCU/hr as per IRC St"
+        }
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "IS_7537_Draft",
+    "topic": "Traffic signal standard, IS 7537 draft",
+    "url": "https://services.bis.gov.in/tmp/PDDETD37726044_16122024_0.pdf",
+    "status": "not verified",
+    "http_status": null,
+    "n_pages": null,
+    "hits": {},
+    "note": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+    "id": "RESCO_GitHub",
+    "topic": "RESCO benchmark repository (Ault & Sharon, NeurIPS 2021)",
+    "url": "https://github.com/Pi-Star-Lab/RESCO",
+    "status": "verified",
+    "http_status": 200,
+    "n_pages": null,
+    "hits": {
+      "Ault": [
+        {
+          "page": null,
+          "excerpt": "lowing paper: Reinforcement Learning Benchmarks for Traffic Signal Control @inproceedings{ault2021reinforcement, title={Reinforcement Learning Benchmarks for Traffic Signal Control}, author={James Ault and Guni Sharon}, booktitle={Pro"
+        },
+        {
+          "page": null,
+          "excerpt": "ment, title={Reinforcement Learning Benchmarks for Traffic Signal Control}, author={James Ault and Guni Sharon}, booktitle={Proceedings of the Thirty-fifth Conference on Neural Information Processing Systems (NeurIPS 2021) Datasets an"
+        }
+      ],
+      "Sharon": [
+        {
+          "page": null,
+          "excerpt": "einforcement Learning Benchmarks for Traffic Signal Control}, author={James Ault and Guni Sharon}, booktitle={Proceedings of the Thirty-fifth Conference on Neural Information Processing Systems (NeurIPS 2021) Datasets and Benchmarks Tra"
+        }
+      ],
+      "NeurIPS": [
+        {
+          "page": null,
+          "excerpt": "lation Please visit the installation docs . Versions Release v1.0 - RESCO benchmark as of NeurIPS 2021 Release v2.0 - Refactored codebase, more algorithms, saltlake scenarios Citing RESCO If you use RESCO in your research, please cite th"
+        },
+        {
+          "page": null,
+          "excerpt": "tle={Proceedings of the Thirty-fifth Conference on Neural Information Processing Systems (NeurIPS 2021) Datasets and Benchmarks Track}, month={December}, year={2021} } About Reinforcement Learning Benchmarks for Traffic Signal Control (R"
+        }
+      ],
+      "2021": [
+        {
+          "page": null,
+          "excerpt": "lease visit the installation docs . Versions Release v1.0 - RESCO benchmark as of NeurIPS 2021 Release v2.0 - Refactored codebase, more algorithms, saltlake scenarios Citing RESCO If you use RESCO in your research, please cite the fol"
+        },
+        {
+          "page": null,
+          "excerpt": "ng paper: Reinforcement Learning Benchmarks for Traffic Signal Control @inproceedings{ault2021reinforcement, title={Reinforcement Learning Benchmarks for Traffic Signal Control}, author={James Ault and Guni Sharon}, booktitle={Proceed"
+        },
+        {
+          "page": null,
+          "excerpt": "ceedings of the Thirty-fifth Conference on Neural Information Processing Systems (NeurIPS 2021) Datasets and Benchmarks Track}, month={December}, year={2021} } About Reinforcement Learning Benchmarks for Traffic Signal Control (RESCO)"
+        }
+      ]
+    },
+    "note": ""
+  }
+]
