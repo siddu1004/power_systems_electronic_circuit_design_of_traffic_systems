@@ -1,0 +1,11 @@
+network,controller,n_seeds,delay_mean_s,delay_sd_s,served_mean,tel_mean,wall_mean_s,stored_v13_s
+peelamedu,Fixed,3,818.191,35.336,0.5942,35.0,122.0,804.4
+peelamedu,SumoActuated,3,385.840,20.925,0.7621,12.3,93.6,385.8
+peelamedu,MaxPressure,3,384.187,43.918,0.7547,21.7,97.5,389.0
+peelamedu,ICTM,3,349.470,74.816,0.7758,14.3,113.8,360.3
+peelamedu,ICTMcity,3,270.656,18.405,0.8094,1.3,111.2,360.3
+city,Fixed,1,632.058,0.000,0.4582,27.0,570.0,614.6
+city,SumoActuated,1,408.927,0.000,0.5284,26.0,528.9,403.8
+city,MaxPressure,1,455.277,0.000,0.5083,235.0,574.6,553.4
+city,ICTM,1,329.988,0.000,0.5522,11.0,731.1,264.2
+city,ICTMcity,1,310.962,0.000,0.5566,17.0,729.8,264.2
