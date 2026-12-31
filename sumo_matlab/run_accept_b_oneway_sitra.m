@@ -168,7 +168,7 @@ end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
 end
-sb = py.importlib.import_module('sumo_bridge');
+sb = py.importlib.import_module('sumo_bridge_ml');
 
 p = p0; p.q0 = s.q0; p.events = s.events;
 net = createNetwork();

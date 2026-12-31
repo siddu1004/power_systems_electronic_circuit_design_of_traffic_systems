@@ -89,7 +89,7 @@ end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
 end
-sb = py.importlib.import_module('sumo_bridge');
+sbf = py.importlib.import_module('sumo_bridge_fast');
 
 if strcmp(ctrl, 'Actuated')
     nf = fullfile(d, 'net_act.net.xml');
@@ -99,36 +99,30 @@ end
 addF = fullfile(d, 'vtypes.add.xml');
 
 tic;
-cfgS = py.dict(pyargs( ...
-    'net_file', nf, 'route_file', rf, 'additional_files', addF, ...
-    'step_length', 1.0, 'seed', int32(sd), 'begin', int32(0), 'end', int32(5400), ...
-    'time_to_teleport', '300', 'extrapolate_departpos', false, 'eager_insert', false, ...
-    'write_unfinished', true, 'write_undeparted', false, 'use_ext_view', false ...
-));
-topo = sb.start(cfgS);
-tlsIdsPy = cell(topo{'tls_ids'});
-nTls = numel(tlsIdsPy);
+meta = sbf.start_flat(nf, rf, 1.0, int32(sd), int32(0), int32(5400), ...
+    addF, '300', false, false, true, false, false, 60.0);
+nTls = double(meta{'n_tls'});
 
 if strcmp(ctrl, 'Fixed') || strcmp(ctrl, 'Actuated')
     while true
-        obs = sb.step(py.dict());
-        if logical(obs{'done'}), break; end
+        buf = typecast(uint8(sbf.step_fast('')), 'double');
+        if buf(1) >= 0.5, break; end
     end
 else
-    offsPy = cell(topo{'tls_offsets'});
-    tlsIds = cell(1, nTls); offs = zeros(nTls, 2);
+    totalL = double(meta{'total_links'});
+    offsI = double(typecast(uint8(meta{'offs_flat'}), 'int32'));
+    nLinksI = double(typecast(uint8(meta{'n_links_flat'}), 'int32'));
+    gLines = strsplit(char(meta{'greens_blob'}), newline, 'CollapseDelimiters', false);
+    offs = reshape(offsI, 2, nTls).';
+    offs(:, 1) = offs(:, 1) + 1;
     cfgs = cell(1, nTls); sts = cell(1, nTls); greens = cell(1, nTls);
     lastPh = ones(1, nTls);
     for i = 1:nTls
-        tid = char(tlsIdsPy{i}); tlsIds{i} = tid;
-        op = cellfun(@double, cell(offsPy{i}));
-        offs(i, :) = [op(1) + 1, op(2)];
-        info = topo{'tls_info'}{tid};
-        gPy = cell(info{'greens'});
-        P = max(1, numel(gPy)); nL = double(info{'n_links'});
-        gStrs = cell(1, P); pm = false(P, nL);
+        gStrs = strsplit(gLines{i}, '|');
+        P = max(1, numel(gStrs)); nL = nLinksI(i);
+        pm = false(P, nL);
         for ph = 1:P
-            s = char(gPy{ph}); gStrs{ph} = s; pm(ph, :) = (s == 'G' | s == 'g');
+            s = gStrs{ph}; pm(ph, :) = (s == 'G' | s == 'g');
         end
         greens{i} = gStrs;
         cfgs{i} = struct('phaseMat', pm, 'conflictMat', false(nL, nL), 'exitOf', 1:nL, ...
@@ -137,37 +131,34 @@ else
             'dt', 1.0, 'police', false, 'slot', 10, 'satFlow', ones(1, nL));
         sts{i} = [];
     end
-    obs = sb.step(py.dict()); tStep = 0;
-    while ~logical(obs{'done'})
+    buf = typecast(uint8(sbf.step_fast('')), 'double'); tStep = 0;
+    stParts = cell(1, nTls);
+    while buf(1) < 0.5
         tStep = tStep + 1;
-        allQ   = cellfun(@double, cell(obs{'all_q'}));
-        allArr = cellfun(@double, cell(obs{'all_arr'}));
-        allOut = cellfun(@double, cell(obs{'all_out_n'}));
-        stDict = py.dict();
+        allQ   = buf(3 : 2 + totalL);
+        allArr = buf(3 + totalL : 2 + 2*totalL);
+        allOut = buf(3 + 2*totalL : 2 + 3*totalL);
         for i = 1:nTls
-            tid = tlsIds{i};
             i1 = offs(i, 1); i2 = offs(i, 2);
-            qL   = allQ(i1:i2);
-            arrL = allArr(i1:i2);
-            eL   = allOut(i1:i2);
+            qL = allQ(i1:i2); arrL = allArr(i1:i2); eL = allOut(i1:i2);
             if strcmp(ctrl, 'MaxPressure')
                 [phA, ~, sts{i}] = ctrl_maxpressure_gen(tStep, qL, eL, arrL, sts{i}, cfgs{i});
             else
-                [phA, ~, sts{i}] = ictm_general(tStep, qL, eL, arrL, sts{i}, cfgs{i});
+                [phA, ~, sts{i}] = ictm_general_ml(tStep, qL, eL, arrL, sts{i}, cfgs{i});
             end
             if phA > 0, lastPh(i) = phA; stStr = greens{i}{phA};
             elseif isfield(sts{i}, 'mode') && strcmp(sts{i}.mode, 'yellow')
                 oldG = greens{i}{lastPh(i)}; stStr = oldG; stStr(oldG == 'G' | oldG == 'g') = 'y';
             else, stStr = repmat('r', 1, numel(greens{i}{1}));
             end
-            stDict{tid} = stStr;
+            stParts{i} = stStr;
         end
-        obs = sb.step(stDict);
+        buf = typecast(uint8(sbf.step_fast(strjoin(stParts, ','))), 'double');
     end
 end
-res = sb.finish();
+fin = typecast(uint8(sbf.finish_flat()), 'double');
 wall = toc;
-delay = double(res{'delay'});
-srv   = double(res{'served'});
-tel   = double(res{'teleports'});
+delay = fin(1);
+srv   = fin(2);
+tel   = fin(4);
 end

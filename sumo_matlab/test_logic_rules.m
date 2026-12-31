@@ -32,7 +32,7 @@ res = {};
 cfg = base_cfg(); cfg.platoonHold = false; st = [];
 acts = zeros(1, 15);
 for t = 0:14
-    [acts(t+1), ~, st] = ictm_general(t, [0 20 0], 0, [0 0 0], st, cfg);
+    [acts(t+1), ~, st] = ictm_general_ml(t, [0 20 0], 0, [0 0 0], st, cfg);
 end
 sw = find(acts == 0, 1) - 1;
 record('R01_min_green', 'Minimum green 10 s', 'B1=0, B2=20', 'Switch at t=10', sprintf('Switched at t=%d', sw), sw == 10);
@@ -41,7 +41,7 @@ record('R01_min_green', 'Minimum green 10 s', 'B1=0, B2=20', 'Switch at t=10', s
 cfg = base_cfg(); cfg.clearExt = false; cfg.platoonHold = false; st = [];
 acts = zeros(1, 60);
 for t = 0:59
-    [acts(t+1), ~, st] = ictm_general(t, [100 100 0], 0, [0.1 0.1 0], st, cfg);
+    [acts(t+1), ~, st] = ictm_general_ml(t, [100 100 0], 0, [0.1 0.1 0], st, cfg);
 end
 sw = find(acts == 0, 1) - 1;
 record('R02_max_green', 'Maximum green 50 s', 'B1=100, B2=100, clearExt=off', 'Switch at t=50', sprintf('Switched at t=%d', sw), sw == 50);
@@ -52,7 +52,7 @@ acts = zeros(1, 80); q1 = 28;
 for t = 0:79
     if t > 0 && acts(t) == 1, q1 = max(0, q1 - 0.5); end
     q2 = (t >= 35) * 10; % B2 starts waiting at t=35 so wait<=90 at t=50..75
-    [acts(t+1), ~, st] = ictm_general(t, [q1 q2 0], 0, [0 0 0], st, cfg);
+    [acts(t+1), ~, st] = ictm_general_ml(t, [q1 q2 0], 0, [0 0 0], st, cfg);
 end
 sw = find(acts == 0, 1) - 1;
 ok3 = ~isempty(sw) && sw > 50 && sw <= 75;
@@ -62,7 +62,7 @@ record('R03_clearance_ext', 'Clearance ext 50-75 s', 'B1 clears in <=75 s, B2 wa
 cfg = base_cfg(); cfg.clearExt = false; cfg.platoonHold = false; cfg.faultDetect = false; st = [];
 picked3 = false; swT = -1;
 for t = 0:180
-    [a, ~, st] = ictm_general(t, [20 + 0.05*sin(t), 20 + 0.05*cos(t), 1.5 + 0.05*sin(t)], 0, [0 0 0], st, cfg);
+    [a, ~, st] = ictm_general_ml(t, [20 + 0.05*sin(t), 20 + 0.05*cos(t), 1.5 + 0.05*sin(t)], 0, [0 0 0], st, cfg);
     if t >= 120 && strcmp(st.mode, 'yellow') && st.next == 3
         picked3 = true; swT = t; break;
     end
@@ -74,7 +74,7 @@ cfg = base_cfg(); cfg.clearExt = false; cfg.platoonHold = false; st = [];
 picked3 = false; swT = -1;
 for t = 0:220
     % B1=20, B2=1, B3=0.2 veh (0.08 W: eligible for starving >150 s, NOT late >120 s)
-    [a, ~, st] = ictm_general(t, [20 0 0.2], 0, [0 0 0], st, cfg);
+    [a, ~, st] = ictm_general_ml(t, [20 0 0.2], 0, [0 0 0], st, cfg);
     if strcmp(st.mode, 'yellow') && st.next == 3 && t > 150
         picked3 = true; swT = t; break;
     end
@@ -83,9 +83,9 @@ record('R05_starving_150s', 'Starving rule >150 s', 'B3=0.2 veh (0.08 W), age>15
 
 % 6. Exit relay latch (0.80) and release (0.60) (live tiny jitter prevents frozen-camera trigger)
 cfg = base_cfg(); cfg.predRelay = false; st = [];
-for t = 0:20, [~, ~, st] = ictm_general(t, [5 5 5], 17.5 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.875
+for t = 0:20, [~, ~, st] = ictm_general_ml(t, [5 5 5], 17.5 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.875
 latchedHi = st.latched(1); pexHi = st.pex(1);
-for t = 21:60, [~, ~, st] = ictm_general(t, [5 5 5], 10.0 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.50
+for t = 21:60, [~, ~, st] = ictm_general_ml(t, [5 5 5], 10.0 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.50
 latchedLo = st.latched(1);
 ok6 = latchedHi && pexHi > 0.15 && ~latchedLo;
 record('R06_exit_relay', 'Exit relay 0.80/0.60', 'Exit ~17.5->10 / 20 veh (live)', 'Latch at 0.88, release at 0.50', sprintf('latchedHi=%d pex=%.2f latchedLo=%d', latchedHi, pexHi, latchedLo), ok6);
@@ -94,8 +94,8 @@ record('R06_exit_relay', 'Exit relay 0.80/0.60', 'Exit ~17.5->10 / 20 veh (live)
 cfg = base_cfg(); cfg.predRelay = false; cfg.area = false;
 st1 = []; st2 = [];
 for t = 0:15
-    [~, ~, st1] = ictm_general(t, [10 10 10], 2.0 + 0.05*sin(t), [0 0 0], st1, cfg); % ~0.10
-    [~, ~, st2] = ictm_general(t, [10 10 10], 8.0 + 0.05*sin(t), [0 0 0], st2, cfg); % ~0.40
+    [~, ~, st1] = ictm_general_ml(t, [10 10 10], 2.0 + 0.05*sin(t), [0 0 0], st1, cfg); % ~0.10
+    [~, ~, st2] = ictm_general_ml(t, [10 10 10], 8.0 + 0.05*sin(t), [0 0 0], st2, cfg); % ~0.40
 end
 f1 = st1.xe(1) / 20; f2 = st2.xe(1) / 20;
 meter1 = 1.0; if f1 > 0.30, meter1 = min(max(1 - (f1 - 0.30)/0.15, 0.05), 1.0); end
@@ -104,22 +104,22 @@ record('R07_metering', 'Perimeter metering >0.30', 'Exit fill ~0.10 vs ~0.40 (li
 
 % 8. Emergency rotation (>=0.45 on, <0.35 off)
 cfg = base_cfg(); cfg.predRelay = false; st = [];
-for t = 0:15, [~, ~, st] = ictm_general(t, [5 5 5], 10.5 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.525
+for t = 0:15, [~, ~, st] = ictm_general_ml(t, [5 5 5], 10.5 + 0.05*sin(t), [0 0 0], st, cfg); end % ~0.525
 emOn = st.em;
-for t = 16:40, [~, ~, st] = ictm_general(t, [5 5 5], 5.0 + 0.05*sin(t), [0 0 0], st, cfg); end  % ~0.25
+for t = 16:40, [~, ~, st] = ictm_general_ml(t, [5 5 5], 5.0 + 0.05*sin(t), [0 0 0], st, cfg); end  % ~0.25
 emOff = ~st.em;
 record('R08_emergency_rot', 'Emergency rotation 0.45/0.35', 'Exit ~10.5->5 / 20 veh (live)', 'em=true at 0.53, false at 0.25', sprintf('emOn=%d emOff=%d', emOn, emOff), emOn && emOff);
 
 % 9. Frozen camera (8 s identical reading while moving)
 cfg = base_cfg(); st = [];
-for t = 0:15, [~, ~, st] = ictm_general(t, [8 0 0], 0, [1 0 0], st, cfg); end
+for t = 0:15, [~, ~, st] = ictm_general_ml(t, [8 0 0], 0, [1 0 0], st, cfg); end
 record('R09_frozen_camera', 'Frozen camera >=8 s', 'z1=8 constant, arr1=1', 'deadM(1)=true', sprintf('deadM(1)=%d same=%d', st.deadM(1), st.sameM(1)), st.deadM(1));
 
 % 10. No-flow tap-current (green, queue does not drop for 3 s)
 cfg = base_cfg(); cfg.faultDetect = true; cfg.platoonHold = false; st = [];
 hitNoFlow = false;
 for t = 0:25
-    [a, ~, st] = ictm_general(t, [10 0 0], 0, [0 0 0], st, cfg);
+    [a, ~, st] = ictm_general_ml(t, [10 0 0], 0, [0 0 0], st, cfg);
     if st.noFlow(1) >= 3, hitNoFlow = true; break; end
 end
 record('R10_no_flow_tap', 'No-flow tap-current 3 s', 'B1 green, q1=10 stuck, arr=0', 'noFlow(1)>=3', sprintf('noFlow(1)=%d at t=%d', st.noFlow(1), t), hitNoFlow);
@@ -131,7 +131,7 @@ record('R11_lamp_fault_dark', 'Lamp fault dark flag', 'noFlow>=3, f<0.8', 'dark(
 % 12. Police alert & dispatch (exit >= 70% for 120 s, live exit reading)
 cfg2 = base_cfg(); cfg2.police = true; cfg2.policeJam = true; cfg2.predRelay = false; st2 = [];
 for t = 0:200
-    [~, ~, st2] = ictm_general(t, [10 10 10], 16.5 + 0.05*sin(t), [0 0 0], st2, cfg2); % ~0.825 >= 0.70
+    [~, ~, st2] = ictm_general_ml(t, [10 10 10], 16.5 + 0.05*sin(t), [0 0 0], st2, cfg2); % ~0.825 >= 0.70
     if st2.dispatches > 0, break; end
 end
 record('R12_police_dispatch', 'Police alert & dispatch', 'Exit>=70% for >=120 s (live)', 'dispatches>=1', sprintf('dispatches=%d at t=%d', st2.dispatches, t), st2.dispatches >= 1);
@@ -141,7 +141,7 @@ cfg = base_cfg();
 cfg.phaseMat = [true true false; false false true];
 cfg.conflictMat = [false true true; true false true; true true false]; % 1 & 2 conflict!
 st = [];
-[pa, mg, st] = ictm_general(0, [5 5 5], 0, [0 0 0], st, cfg);
+[pa, mg, st] = ictm_general_ml(0, [5 5 5], 0, [0 0 0], st, cfg);
 ok13 = (pa == 0) && (~any(mg)) && (st.conflictViolations >= 1);
 record('R13_conflict_interlock', 'Conflict interlock', 'Conflicting phase [1 1 0]', 'Forced all-red, violation logged', sprintf('pa=%d sum(mg)=%d viol=%d', pa, sum(mg), st.conflictViolations), ok13);
 

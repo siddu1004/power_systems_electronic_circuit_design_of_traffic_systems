@@ -17,7 +17,7 @@ end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
 end
-sb = py.importlib.import_module('sumo_bridge');
+sb = py.importlib.import_module('sumo_bridge_ml');
 
 envDir = fullfile(rescoDir, 'resco_benchmark', 'environments', 'cologne1');
 netFile = fullfile(envDir, 'cologne1.net.xml');
@@ -42,7 +42,7 @@ parfor k = 1:numel(seeds)
     if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
         insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
     end
-    sb = py.importlib.import_module('sumo_bridge');
+    sb = py.importlib.import_module('sumo_bridge_ml');
     tic;
     cfg = py.dict(pyargs( ...
         'net_file', netFile, ...

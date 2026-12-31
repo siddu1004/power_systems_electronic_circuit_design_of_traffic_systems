@@ -142,7 +142,7 @@ end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
 end
-sb = py.importlib.import_module('sumo_bridge');
+sbf = py.importlib.import_module('sumo_bridge_fast');
 
 env = fullfile(rescoDir, 'resco_benchmark', 'environments', m);
 if strcmp(ctrl, 'Actuated')
@@ -157,88 +157,72 @@ else
 end
 
 tic;
-cfgS = py.dict(pyargs( ...
-    'net_file', netFile, 'route_file', rouFile, 'step_length', 1.0, ...
-    'seed', int32(sd), 'begin', int32(tBeg), 'end', int32(tEnd), ...
-    'time_to_teleport', '-1', 'extrapolate_departpos', true, 'eager_insert', true, ...
-    'write_unfinished', true, 'write_undeparted', true, 'use_ext_view', true, 'ext_view_m', 60.0 ...
-));
-topo = sb.start(cfgS);
+meta = sbf.start_flat(netFile, rouFile, 1.0, int32(sd), int32(tBeg), int32(tEnd), ...
+    '', '-1', true, true, true, true, true, 60.0);
 
 if strcmp(ctrl, 'Fixed') || strcmp(ctrl, 'Actuated')
-    emptyD = py.dict();
     while true
-        obs = sb.step(emptyD);
-        if logical(obs{'done'}), break; end
+        buf = typecast(uint8(sbf.step_fast('')), 'double');
+        if buf(1) >= 0.5, break; end
     end
 else
-    % MATLAB-driven general controllers per TLS
-    tlsIdsPy = cell(topo{'tls_ids'});
-    offsPy   = cell(topo{'tls_offsets'});
-    nT = numel(tlsIdsPy);
-    tlsIds = cell(1, nT); offs = zeros(nT, 2);
+    nT = double(meta{'n_tls'});
+    totalL = double(meta{'total_links'});
+    offsI = double(typecast(uint8(meta{'offs_flat'}), 'int32'));
+    nLinksI = double(typecast(uint8(meta{'n_links_flat'}), 'int32'));
+    gLines = strsplit(char(meta{'greens_blob'}), newline, 'CollapseDelimiters', false);
+    offs = reshape(offsI, 2, nT).';
+    offs(:, 1) = offs(:, 1) + 1;
+
     cfgs = cell(1, nT); sts = cell(1, nT); greens = cell(1, nT);
     lastPh = ones(1, nT);
     for i = 1:nT
-        tid = char(tlsIdsPy{i});
-        tlsIds{i} = tid;
-        op = cellfun(@double, cell(offsPy{i}));
-        offs(i, :) = [op(1) + 1, op(2)];
-        info = topo{'tls_info'}{tid};
-        gPy = cell(info{'greens'});
-        P = max(1, numel(gPy));
-        nL = double(info{'n_links'});
-        gStrs = cell(1, P);
+        gStrs = strsplit(gLines{i}, '|');
+        P = max(1, numel(gStrs));
+        nL = nLinksI(i);
         pm = false(P, nL);
         for ph = 1:P
-            s = char(gPy{ph});
-            gStrs{ph} = s;
+            s = gStrs{ph};
             pm(ph, :) = (s == 'G' | s == 'g');
         end
         greens{i} = gStrs;
-        c = struct('phaseMat', pm, 'conflictMat', false(nL, nL), 'exitOf', 1:nL, ...
+        cfgs{i} = struct('phaseMat', pm, 'conflictMat', false(nL, nL), 'exitOf', 1:nL, ...
             'qExitCap', repmat(20, 1, nL), 'storage', repmat(60, 1, nL), ...
             'storageExit', repmat(60, 1, nL), 'yellow', 3, 'allRed', 2, ...
             'dt', 1.0, 'police', false, 'slot', 10, 'satFlow', ones(1, nL));
-        cfgs{i} = c; sts{i} = [];
+        sts{i} = [];
     end
 
-    obs = sb.step(py.dict());
+    buf = typecast(uint8(sbf.step_fast('')), 'double');
     tStep = 0;
-    while ~logical(obs{'done'})
+    stParts = cell(1, nT);
+    while buf(1) < 0.5
         tStep = tStep + 1;
-        allQ   = cellfun(@double, cell(obs{'all_q'}));
-        allArr = cellfun(@double, cell(obs{'all_arr'}));
-        allOut = cellfun(@double, cell(obs{'all_out_n'}));
-        stDict = py.dict();
+        allQ   = buf(3 : 2 + totalL);
+        allArr = buf(3 + totalL : 2 + 2*totalL);
+        allOut = buf(3 + 2*totalL : 2 + 3*totalL);
         for i = 1:nT
-            tid = tlsIds{i};
             i1 = offs(i, 1); i2 = offs(i, 2);
-            qL   = allQ(i1:i2);
-            arrL = allArr(i1:i2);
-            eL   = allOut(i1:i2);
+            qL = allQ(i1:i2); arrL = allArr(i1:i2); eL = allOut(i1:i2);
             if strcmp(ctrl, 'MaxPressure')
                 [phA, ~, sts{i}] = ctrl_maxpressure_gen(tStep, qL, eL, arrL, sts{i}, cfgs{i});
             else
-                [phA, ~, sts{i}] = ictm_general(tStep, qL, eL, arrL, sts{i}, cfgs{i});
+                [phA, ~, sts{i}] = ictm_general_ml(tStep, qL, eL, arrL, sts{i}, cfgs{i});
             end
             if phA > 0
-                lastPh(i) = phA;
-                stStr = greens{i}{phA};
+                lastPh(i) = phA; stStr = greens{i}{phA};
             elseif isfield(sts{i}, 'mode') && strcmp(sts{i}.mode, 'yellow')
-                oldG = greens{i}{lastPh(i)};
-                stStr = oldG;
-                stStr(oldG == 'G' | oldG == 'g') = 'y';
+                oldG = greens{i}{lastPh(i)}; stStr = oldG; stStr(oldG == 'G' | oldG == 'g') = 'y';
             else
                 stStr = repmat('r', 1, numel(greens{i}{1}));
             end
-            stDict{tid} = stStr;
+            stParts{i} = stStr;
         end
-        obs = sb.step(stDict);
+        buf = typecast(uint8(sbf.step_fast(strjoin(stParts, ','))), 'double');
     end
 end
-res = sb.finish();
+fin = typecast(uint8(sbf.finish_flat()), 'double');
 wall = toc;
-delay = double(res{'delay'});
-srv   = double(res{'served'});
+delay = fin(1);
+srv   = fin(2);
 end

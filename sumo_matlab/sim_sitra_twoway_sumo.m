@@ -133,7 +133,7 @@ end
 if count(py.sys.path, fullfile(root, 'sumo_matlab')) == 0
     insert(py.sys.path, int32(0), fullfile(root, 'sumo_matlab'));
 end
-sb = py.importlib.import_module('sumo_bridge');
+sb = py.importlib.import_module('sumo_bridge_ml');
 
 cfgTW = sitra_twoway_config(planName, dLev, 1.0);
 T = 900;
@@ -223,7 +223,7 @@ while ~logical(obs{'done'})
         case 'Actuated',    [phA, ~, st] = ctrl_actuated_gen(tStep, qMov, qExit, arrZ, st, cfgTW);
         case 'MaxPressure', [phA, ~, st] = ctrl_maxpressure_gen(tStep, qMov, qExit, arrZ, st, cfgTW);
         case 'SOTL',        [phA, ~, st] = ctrl_sotl_gen(tStep, qMov, qExit, arrZ, st, cfgTW);
-        case 'ICTMTetris',  [phA, ~, st] = ictm_general(tStep, qMov, qExit, arrZ, st, cfgTW);
+        case 'ICTMTetris',  [phA, ~, st] = ictm_general_ml(tStep, qMov, qExit, arrZ, st, cfgTW);
     end
     if phA > 0
         lastPh = phA; stStr = gStrs{phA};

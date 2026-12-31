@@ -170,7 +170,7 @@ for t = 1:T
         case 'Actuated',    [~, mvG, st] = ctrl_actuated_gen(ts, zM, zE, nk, st, cfg);
         case 'MaxPressure', [~, mvG, st] = ctrl_maxpressure_gen(ts, zM, zE, nk, st, cfg);
         case 'SOTL',        [~, mvG, st] = ctrl_sotl_gen(ts, zM, zE, nk, st, cfg);
-        case 'ICTMTetris',  [~, mvG, st] = ictm_general(ts, zM, zE, nk, st, cfg);
+        case 'ICTMTetris',  [~, mvG, st] = ictm_general_ml(ts, zM, zE, nk, st, cfg);
     end
 
     % Conflict check

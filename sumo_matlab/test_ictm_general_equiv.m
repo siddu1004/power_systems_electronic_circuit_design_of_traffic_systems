@@ -60,7 +60,7 @@ for i = 1:numel(scn)
             z1 = q1; z2 = q2;
         end
         [a1, st1] = bl_ctrl_ictm_tetris(t, z1, info, st1, p, net);
-        [a2, mv2, st2] = ictm_general(t, z2(1:3), z2(4), nk, st2, cfg);
+        [a2, mv2, st2] = ictm_general_ml(t, z2(1:3), z2(4), nk, st2, cfg);
         assert(sum(mv2) <= 1, 'Conflict detected in 1-way test');
         if a1 ~= a2
             nDiff = nDiff + 1;

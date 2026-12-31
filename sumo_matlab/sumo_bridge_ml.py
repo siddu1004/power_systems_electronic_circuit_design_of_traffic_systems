@@ -12,7 +12,27 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import tempfile
+
+# Prevent console / Windows Terminal popups when spawning sumo.exe or netconvert.exe
+if os.name == "nt":
+    _NO_WIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    _orig_popen = subprocess.Popen
+    class _HiddenPopen(_orig_popen):
+        def __init__(self, *args, **kwargs):
+            kwargs["creationflags"] = kwargs.get("creationflags", 0) | _NO_WIN
+            super().__init__(*args, **kwargs)
+    subprocess.Popen = _HiddenPopen
+
+
+def run_netconvert(args) -> int:
+    """Run netconvert.exe silently without opening a console window."""
+    cmd = [_sumo_bin("netconvert")] + [str(a) for a in args]
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if res.returncode != 0:
+        raise RuntimeError(f"netconvert failed ({res.returncode}): {res.stderr.decode(errors='replace')}")
+    return 0
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple

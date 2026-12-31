@@ -1,4 +1,4 @@
-function [phaseActive, movGreen, st] = ictm_general(t, qMov, qExit, arrMov, st, cfg)
+function [phaseActive, movGreen, st] = ictm_general_ml(t, qMov, qExit, arrMov, st, cfg)
 %ICTM_GENERAL  Generalised ICTM-Tetris controller for any number of movements,
 %   phases, and exits. Mirrors baselines/bl_ctrl_ictm_tetris.m rule for rule.
 %
@@ -26,7 +26,7 @@ function [phaseActive, movGreen, st] = ictm_general(t, qMov, qExit, arrMov, st, 
 %     st          - updated state struct
 
 if nargin < 6 || isempty(cfg)
-    error('ictm_general:missingCfg', 'Configuration struct cfg is required.');
+    error('ictm_general_ml:missingCfg', 'Configuration struct cfg is required.');
 end
 
 o = fill_defaults(cfg);
@@ -516,7 +516,7 @@ end
 function o = fill_defaults(cfg)
 o = cfg;
 if ~isfield(o, 'phaseMat')
-    error('ictm_general:noPhaseMat', 'cfg.phaseMat is required.');
+    error('ictm_general_ml:noPhaseMat', 'cfg.phaseMat is required.');
 end
 o.phaseMat = logical(o.phaseMat);
 [o.P, o.M] = size(o.phaseMat);
