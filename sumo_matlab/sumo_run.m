@@ -22,4 +22,5 @@ for t = 0:cfg.horizon-1
     M.balance = max(M.balance, max(abs(v(1:n) - (q0 + v(n+1:2*n) - v(2*n+1:3*n))))); q0 = v(1:n); M.sumq = M.sumq + q0;
 end
 r = sumo_link('finish'); M.delay = r.delay; M.vehicles = r.vehicles; M.finished = r.finished; M.longest_wait = r.longest_wait; M.conflicts = N.conflicts;
+if isfield(r, 'teleports'), M.teleports = r.teleports; else, M.teleports = 0; end
 end

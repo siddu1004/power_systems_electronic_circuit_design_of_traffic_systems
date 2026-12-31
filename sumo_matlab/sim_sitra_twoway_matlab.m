@@ -13,7 +13,7 @@ addpath(root); addpath(fullfile(root, 'baselines')); addpath(fullfile(root, 'sum
 outData = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'data');
 outFigs = fullfile(root, 'Results', 'Two_Way_SUMO_RESCO', 'figures');
 
-ctrls = {'Webster','Actuated','MaxPressure','SOTL','ICTMTetris'};
+ctrls = {'Webster','Actuated','MaxPressure','SOTL','ICTMTetris','ICTMcity'};
 seeds = 201:210;
 T = 900; % [s]
 
@@ -58,8 +58,8 @@ for ic = 1:nCases
     end
     m = mean(delayMat(ic, :, :), 3);
     [~, best] = min(m);
-    fprintf('%-20s | Web=%5.1f Act=%5.1f MP=%5.1f SOTL=%5.1f ICTM=%5.1f | best=%s\n', ...
-        tag, m(1), m(2), m(3), m(4), m(5), ctrls{best});
+    fprintf('%-20s | Web=%5.1f Act=%5.1f MP=%5.1f SOTL=%5.1f ICTM=%5.1f ICTMcity=%5.1f | best=%s\n', ...
+        tag, m(1), m(2), m(3), m(4), m(5), m(6), ctrls{best});
 end
 
 % Save summary CSV
@@ -74,7 +74,7 @@ for ic = 1:nCases
         fprintf(fid, '%s,%s,%s,%.2f,%s,%s,%.3f,%.3f,%.2f,%.2f,%.1f,%d,%d\n', ...
             tag, plan, dLev, tSc, ev, ctrls{ci}, mean(vals), std(vals), ...
             mean(waitMat(ic, ci, :)), mean(qPeakMat(ic, ci, :)), ...
-            mean(thruMat(ic, ci, :)), sum(violMat(ic, ci, :)), bestIdx == 5);
+            mean(thruMat(ic, ci, :)), sum(violMat(ic, ci, :)), double(bestIdx == 5 || bestIdx == 6));
     end
 end
 fclose(fid);
@@ -100,17 +100,19 @@ save(replayMat, 'cfgRep', 'arrRep', 'qHist', 'gHist', 'depHist');
 fprintf('Saved Simscape replay trajectory: %s\n', replayMat);
 
 % Figure 1: Plan A vs Plan B (medium demand)
-f1 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 840 420]);
+f1 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 900 420]);
+try theme(f1, 'light'); catch, end
 bar(1:nC, [mean(squeeze(delayMat(1,:,:)), 2), mean(squeeze(delayMat(2,:,:)), 2)]);
 xticks(1:nC); xticklabels(ctrls); ylabel('Mean delay (s/veh)');
 legend({'Plan A (one arm at a time)', 'Plan B (opposite pairs)'}, 'Location', 'northwest');
 grid on;
-exportgraphics(f1, fullfile(outFigs, 'sitra_twoway_plans_ab.png'), 'Resolution', 300);
+exportgraphics(f1, fullfile(outFigs, 'sitra_twoway_plans_ab.png'), 'Resolution', 300, 'BackgroundColor', 'white');
 savefig(f1, fullfile(outFigs, 'sitra_twoway_plans_ab.fig'));
 close(f1);
 
 % Figure 2: Plan B delay across all 12 scenarios/sensitivities
-f2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1120 480]);
+f2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1160 480]);
+try theme(f2, 'light'); catch, end
 idxB = 2:nCases;
 Mplot = mean(delayMat(idxB, :, :), 3);
 bar(1:numel(idxB), Mplot);
@@ -118,9 +120,9 @@ xticks(1:numel(idxB));
 xticklabels(strrep(cases(idxB, 1), '_PlanB', ''));
 xtickangle(25);
 ylabel('Mean delay (s/veh)');
-legend(ctrls, 'Location', 'northwest', 'NumColumns', 5);
+legend(ctrls, 'Location', 'northwest', 'NumColumns', 6);
 grid on;
-exportgraphics(f2, fullfile(outFigs, 'sitra_twoway_matlab_delay.png'), 'Resolution', 300);
+exportgraphics(f2, fullfile(outFigs, 'sitra_twoway_matlab_delay.png'), 'Resolution', 300, 'BackgroundColor', 'white');
 savefig(f2, fullfile(outFigs, 'sitra_twoway_matlab_delay.fig'));
 close(f2);
 end
@@ -171,6 +173,13 @@ for t = 1:T
         case 'MaxPressure', [~, mvG, st] = ctrl_maxpressure_gen(ts, zM, zE, nk, st, cfg);
         case 'SOTL',        [~, mvG, st] = ctrl_sotl_gen(ts, zM, zE, nk, st, cfg);
         case 'ICTMTetris',  [~, mvG, st] = ictm_general_ml(ts, zM, zE, nk, st, cfg);
+        case 'ICTMcity'
+            fEx = min(1, zE(cfg.exitOf) ./ cfg.qExitCap(cfg.exitOf));
+            oCity = struct('gmin', 10, 'gmax', 50, 'change', cfg.yellow + cfg.allRed, ...
+                'exitCap', mean(cfg.qExitCap), 'mMax', 4, 'planned', true, ...
+                'green', [], 'frozenQ', 0.5, 'exitDead', false);
+            [actC, st] = ictm_general(ts, zM, nk, fEx, double(cfg.phaseMat), st, oCity);
+            if actC > 0, mvG = cfg.phaseMat(actC, :); else, mvG = false(1, 12); end
     end
 
     % Conflict check

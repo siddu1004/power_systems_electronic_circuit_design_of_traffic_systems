@@ -12,6 +12,7 @@ import os
 import socket
 import struct
 import sys
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -48,6 +49,9 @@ def serve(mode: str, port_file: str):
                     out = sb.start(rest)
                 elif cmd == "step":
                     out = sb.step(rest.split())
+                    arr = np.fromstring(out, sep=" ", dtype=np.float64)
+                    conn.sendall(base64.b64encode(arr.tobytes()) + b"\n")
+                    continue
                 elif cmd == "finish":
                     out = sb.finish()
                     conn.sendall((out + "\n").encode("utf-8"))

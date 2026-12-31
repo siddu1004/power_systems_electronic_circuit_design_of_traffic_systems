@@ -55,7 +55,21 @@ def sitra_routes(d, cfg):
 
 def start(text):
     c = json.loads(text); X.clear(); X["tmp"] = tempfile.TemporaryDirectory(); d = X["tmp"].name; m = c["map"]
-    if m == "sitra2": net, rou, b = sitra_net(d), sitra_routes(d, c), 0
+    X["map"] = m; X["teleports"] = 0
+    if m == "sitra2":
+        net, rou, b = sitra_net(d), sitra_routes(d, c), 0
+        cmd = [f"{BIN}/sumo", "-n", net, "-r", rou, "--tripinfo-output", f"{d}/trip.xml", "--seed", str(c["seed"]), "--no-warnings", "true", "--no-step-log", "true", "--time-to-teleport", "-1", "--extrapolate-departpos", "true",
+               "--tripinfo-output.write-unfinished", "true", "--tripinfo-output.write-undeparted", "true", "--eager-insert", "true", "--begin", str(b), "--end", str(b + c["horizon"])]
+    elif m in ("peelamedu", "city"):
+        base_d = c.get("dir") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sumo", m)
+        scale = float(c.get("scale", 0.07 if m == "peelamedu" else 0.03))
+        net = os.path.join(base_d, "net_act.net.xml" if c.get("actuated") else "net.net.xml")
+        rou = os.path.join(base_d, f"routes_s{c['seed']}_x{scale:g}.rou.xml")
+        add = os.path.join(base_d, "vtypes.add.xml")
+        H = int(c.get("horizon", 5400))
+        X["rou"] = rou; X["horizon"] = H
+        cmd = [f"{BIN}/sumo", "-n", net, "-r", rou, "--additional-files", add, "--tripinfo-output", f"{d}/trip.xml", "--tripinfo-output.write-unfinished", "true",
+               "--time-to-teleport", "300", "--seed", str(c["seed"]), "--no-warnings", "true", "--no-step-log", "true", "--end", str(H)]
     else:
         env = f"{c['resco']}/resco_benchmark/environments/{m}"; net, b = f"{env}/{m}.net.xml", MAPS[m]; rou = f"{env}/{m}.rou.xml"
         if m in ("grid4x4", "arterial4x4"):
@@ -63,9 +77,10 @@ def start(text):
         if c.get("actuated"):
             from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1])); from blocktetris.resco_benchmark import actuated_net
             actuated_net(net, f"{d}/act.net.xml"); net = f"{d}/act.net.xml"
+        cmd = [f"{BIN}/sumo", "-n", net, "-r", rou, "--tripinfo-output", f"{d}/trip.xml", "--seed", str(c["seed"]), "--no-warnings", "true", "--no-step-log", "true", "--time-to-teleport", "-1", "--extrapolate-departpos", "true",
+               "--tripinfo-output.write-unfinished", "true", "--tripinfo-output.write-undeparted", "true", "--eager-insert", "true", "--begin", str(b), "--end", str(b + c["horizon"])]
     X["trip"] = f"{d}/trip.xml"; X["net"] = net
-    T.start([f"{BIN}/sumo", "-n", net, "-r", rou, "--tripinfo-output", X["trip"], "--seed", str(c["seed"]), "--no-warnings", "true", "--no-step-log", "true", "--time-to-teleport", "-1", "--extrapolate-departpos", "true",
-             "--tripinfo-output.write-unfinished", "true", "--tripinfo-output.write-undeparted", "true", "--eager-insert", "true", "--begin", str(b), "--end", str(b + c["horizon"])])
+    T.start(cmd)
     X.update(tls=[], mv={}, exits=[], member={}); out = []
     for tid in T.trafficlight.getIDList():
         L = T.trafficlight.getControlledLinks(tid); e = lambda l: l.rsplit("_", 1)[0]; mv = []; key = {}
@@ -76,6 +91,7 @@ def start(text):
             X["mv"][tid, i] = key[k]
         if m == "sitra2": G = ["".join("G" if any(l[0][0].startswith(a + "_in") and l[0][1].startswith(TURN[a][t] + "_out") for a, t in p) else "r" for l in L) for p in PLAN[c["plan"]]]
         else: G = list(dict.fromkeys(p.state for p in T.trafficlight.getAllProgramLogics(tid)[0].phases if "y" not in p.state.lower() and "g" in p.state.lower()))
+        if not mv or not G: continue
         P = [[int(any(s[i] in "Gg" and X["mv"].get((tid, i)) == g[0] for i in range(len(L)))) for g in mv] for s in G]
         X["tls"].append(dict(id=tid, G=G, last=G[0])); out.append(dict(id=tid, first=mv[0][0] + 1, n=len(mv), P=[x for p in P for x in p], nP=len(G), names=[f"{g[1]}>{g[2]}" for g in mv]))
     return json.dumps(dict(tls=out, n=len(X["exits"]), conflicts=conflicts()))
@@ -107,7 +123,9 @@ def step(codes):
         else:
             nx = t["G"][c % 100 - 1]; s = "".join(a if a in "Gg" and b in "Gg" else ("y" if c < 200 else "r") if a in "Gg" else "r" for a, b in zip(t["last"], nx))
         T.trafficlight.setRedYellowGreenState(t["id"], s)
-    T.simulationStep(); n = len(X["exits"]); q, a, d = np.zeros(n, int), np.zeros(n, int), np.zeros(n, int); old, new = X["member"], {}
+    T.simulationStep()
+    X["teleports"] = X.get("teleports", 0) + int(T.simulation.getStartingTeleportNumber())
+    n = len(X["exits"]); q, a, d = np.zeros(n, int), np.zeros(n, int), np.zeros(n, int); old, new = X["member"], {}
     for v in T.vehicle.getIDList():
         nx = T.vehicle.getNextTLS(v)
         if not nx: continue
@@ -123,8 +141,32 @@ def step(codes):
 
 
 def finish():
-    T.close(); z = [(float(e.get("timeLoss")) + float(e.get("departDelay")), float(e.get("arrival")) >= 0, float(e.get("waitingTime"))) for e in ET.parse(X["trip"]).getroot().iter("tripinfo")]; X["tmp"].cleanup()
-    return json.dumps(dict(delay=float(np.mean([a[0] for a in z])), vehicles=len(z), finished=int(sum(a[1] for a in z)), longest_wait=max(a[2] for a in z)))
+    T.close()
+    tel = int(X.get("teleports", 0))
+    if X.get("map") in ("peelamedu", "city"):
+        tl, waits, arrived, seen = [], [], 0, set()
+        H = X["horizon"]
+        for _, el in ET.iterparse(X["trip"]):
+            if el.tag != "tripinfo" or el.get("id", "").startswith("_"):
+                continue
+            seen.add(el.get("id"))
+            tl.append(float(el.get("timeLoss")) + float(el.get("departDelay")))
+            waits.append(float(el.get("waitingTime")))
+            if el.get("arrival", "-1") not in ("-1", "-1.00"):
+                arrived += 1
+            el.clear()
+        for _, el in ET.iterparse(X["rou"]):
+            if el.tag == "vehicle" and el.get("id") not in seen:
+                dep = float(el.get("depart"))
+                if dep < H:
+                    tl.append(H - dep)
+                    waits.append(H - dep)
+            if el.tag == "vehicle":
+                el.clear()
+        X["tmp"].cleanup()
+        return json.dumps(dict(delay=float(np.mean(tl)), vehicles=len(tl), finished=int(arrived), longest_wait=float(max(waits)) if waits else 0.0, teleports=tel))
+    z = [(float(e.get("timeLoss")) + float(e.get("departDelay")), float(e.get("arrival")) >= 0, float(e.get("waitingTime"))) for e in ET.parse(X["trip"]).getroot().iter("tripinfo")]; X["tmp"].cleanup()
+    return json.dumps(dict(delay=float(np.mean([a[0] for a in z])), vehicles=len(z), finished=int(sum(a[1] for a in z)), longest_wait=max(a[2] for a in z), teleports=tel))
 
 
 if __name__ == "__main__":

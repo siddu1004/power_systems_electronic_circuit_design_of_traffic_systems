@@ -22,7 +22,7 @@ if strcmp(action, 'start')
     delete(pf);
     sock = java.net.Socket('127.0.0.1', port);
     sock.setTcpNoDelay(true);
-    sock.setSoTimeout(120000);
+    sock.setSoTimeout(600000);
     br = java.io.BufferedReader(java.io.InputStreamReader(sock.getInputStream(), 'UTF-8'));
     din = java.io.DataInputStream(sock.getInputStream());
     pw = java.io.PrintWriter(java.io.OutputStreamWriter(sock.getOutputStream(), 'UTF-8'), true);
@@ -38,7 +38,10 @@ elseif strcmp(action, 'step')
     elseif strcmp(mode, 'claude')
         codes = varargin{1}(:).';
         pw.println(['step' sprintf(' %d', codes)]);
-        out = sscanf(char(br.readLine()), '%f').';
+        ln = br.readLine();
+        if isempty(ln), error('sumo_tcp_link: EOF from server during claude step'); end
+        raw = java.util.Base64.getDecoder().decode(ln);
+        out = typecast(typecast(int8(raw), 'uint8'), 'double').';
     else
         pw.println(['step ' varargin{1}]);
         out = jsondecode(char(br.readLine()));
