@@ -178,3 +178,7 @@ Report/ICTM_Tetris_Short_Paper/** -filter -diff -merge binary
 Report/ICTM_Tetris_Short_Paper/*.md -binary diff merge text
 Report/ICTM_Tetris_Short_Paper/tools/** -binary diff merge text
 Report/ICTM_Tetris_Short_Paper/drawio/** -binary diff merge text
+Report/Clarity_and_Verification/** -filter -diff -merge binary
+Report/Clarity_and_Verification/*.md -binary diff merge text
+Report/Clarity_and_Verification/tools/** -binary diff merge text
+Results/Two_Way_SUMO_RESCO/** -filter -diff -merge binary

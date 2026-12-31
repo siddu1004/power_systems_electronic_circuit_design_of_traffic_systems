@@ -1,0 +1,13 @@
+equation,comparisons,larger_than_1e-9,largest_difference
+Eq1_queue_B1_B3,72084,0,3.55e-15
+Eq2_exit_queue,24028,0,1.78e-15
+Eq3_one_green,24028,0,0
+Eq4_mean_delay,28,0,6.25e-13
+Eq5_energy,24028,0,0
+Eq9_green_sum_and_limits,36042,0,0
+Eq10_green_times,36042,0,0
+Eq11_12_13_queue_estimate,48056,0,0
+Eq14_arrival_rate,36042,0,0
+Eq14_discharge_rate,36042,0,0
+Eq15_choice_of_road,854,0,0
+Eq16_extension,9,0,0
