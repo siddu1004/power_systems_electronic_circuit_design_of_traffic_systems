@@ -47,7 +47,8 @@ def main():
                  "diff_s": float(r["diff_s"])}
                 for r in resco_comp if r["within_0p1s"] != "1"
             ],
-            "note": "175/175 runs on cologne3..arterial4x4 matched within 0.1 s. All 9 diffs > 0.1 s are strictly on cologne1 (Windows vs Linux SUMO 1.29 tie-breaking, verified directly in pure Python libsumo).",
+            "note": "175/175 runs on cologne3..arterial4x4 matched within 0.1 s. All 9 diffs > 0.1 s are strictly on cologne1. Six identical sumo.exe 1.29.0 CLI runs on Windows (Fixed seed 2, fixed tripinfo path) returned both 68.632 s and 72.547 s; internal cause not known.",
+            "cologne1_cli_repeatability": read_csv("cologne1_cli_repeatability.csv"),
         }
 
     tw_runs = read_csv("sitra_twoway_sumo_runs.csv")
@@ -96,6 +97,7 @@ def main():
         },
         "stage3_two_way_sitra": {
             "capacity_comparison": read_csv("sitra_capacity_comparison.csv"),
+            "demand_difference_note": "MATLAB queue model (sitra_twoway_config.m) uses 3050 veh/h (medium); live SUMO model (sitra_two_way_demand.csv) uses 2640 veh/h at level 1.0 (2112 veh/h medium, 1584 veh/h low).",
             "matlab_queue_13_cases_6_ctrls": read_csv("sitra_twoway_matlab.csv"),
             "live_sumo_runs_count": len(tw_runs) if tw_runs else None,
             "live_sumo_summary_seeds_211_220": read_csv("sitra_twoway_sumo.csv"),
@@ -110,6 +112,7 @@ def main():
             "runs_count": len(cor_runs) if cor_runs else None,
             "runs": cor_runs,
             "summary": read_csv("sumo_corridor_city_summary.csv"),
+            "city_conflicts_list": read_csv("city_conflicts_list.csv"),
         },
         "stage5_resco": {
             "runs_count": len(resco_comp) if resco_comp else None,
@@ -118,6 +121,7 @@ def main():
         },
         "stage6_power_path": {
             "dc_vs_ac": read_csv("power_path_dc_vs_ac.csv"),
+            "dc48_2us_check": read_csv("power_path_dc48_2us_check.csv"),
             "eq7_eq8": read_csv("eq7_eq8_verification.csv"),
             "eq7_duty_warn_explanation": {
                 "measured_1lamp_window_s": [0.30, 0.345],

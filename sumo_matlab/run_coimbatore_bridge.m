@@ -25,7 +25,7 @@ here = fileparts(mfilename('fullpath'));
 % Run peelamedu (15 jobs) first, then city (5 jobs) — flushing after each batch
 batches = {
     'peelamedu', 0.07, 11:13
-    'city',      0.03, 11
+    'city',      0.03, 11:13
 };
 allRows = {};
 for bi = 1:size(batches, 1)

@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-31T13:38:26+00:00",
-  "git_commit_before_final": "162ff45",
+  "generated": "2026-12-31T14:11:21+00:00",
+  "git_commit_before_final": "be6ae87",
   "unified_sumo_pipeline": "sumo_matlab/sumo_bridge.py + sumo_matlab/sumo_run.m + sumo_matlab/ictm_general.m + sumo_matlab/simple_controllers.m",
   "invalid_archive": "Results/Two_Way_SUMO_RESCO/invalid/ (superseded sumo_bridge_ml.py / ictm_general_ml.m outputs)",
   "versions": {
@@ -195,6 +195,7 @@
         "label": "calculated_from_IndoHCM2017_with_assumed_width_and_PCU"
       }
     ],
+    "demand_difference_note": "MATLAB queue model (sitra_twoway_config.m) uses 3050 veh/h (medium); live SUMO model (sitra_two_way_demand.csv) uses 2640 veh/h at level 1.0 (2112 veh/h medium, 1584 veh/h low).",
     "matlab_queue_13_cases_6_ctrls": [
       {
         "case": "medium_PlanA",
@@ -2519,7 +2520,7 @@
     }
   },
   "stage4_corridor_city": {
-    "runs_count": 20,
+    "runs_count": 30,
     "runs": [
       {
         "network": "peelamedu",
@@ -2800,6 +2801,146 @@
         "queue_balance_error": "0",
         "conflicts": "10",
         "wall_s": "729.8"
+      },
+      {
+        "network": "city",
+        "controller": "Fixed",
+        "seed": "12",
+        "delay_s": "629.097",
+        "longest_wait_s": "3016",
+        "vehicles": "6593",
+        "finished": "3002",
+        "served": "0.4553",
+        "teleports": "27",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "572.1"
+      },
+      {
+        "network": "city",
+        "controller": "SumoActuated",
+        "seed": "12",
+        "delay_s": "409.939",
+        "longest_wait_s": "2701",
+        "vehicles": "6593",
+        "finished": "3472",
+        "served": "0.5266",
+        "teleports": "26",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "547.6"
+      },
+      {
+        "network": "city",
+        "controller": "MaxPressure",
+        "seed": "12",
+        "delay_s": "408.496",
+        "longest_wait_s": "3543",
+        "vehicles": "6593",
+        "finished": "3451",
+        "served": "0.5234",
+        "teleports": "156",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "574.9"
+      },
+      {
+        "network": "city",
+        "controller": "ICTM",
+        "seed": "12",
+        "delay_s": "329.717",
+        "longest_wait_s": "2677",
+        "vehicles": "6593",
+        "finished": "3634",
+        "served": "0.5512",
+        "teleports": "12",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "671.2"
+      },
+      {
+        "network": "city",
+        "controller": "ICTMcity",
+        "seed": "12",
+        "delay_s": "314.662",
+        "longest_wait_s": "2375",
+        "vehicles": "6593",
+        "finished": "3692",
+        "served": "0.5600",
+        "teleports": "10",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "671.3"
+      },
+      {
+        "network": "city",
+        "controller": "Fixed",
+        "seed": "13",
+        "delay_s": "648.198",
+        "longest_wait_s": "2756",
+        "vehicles": "6531",
+        "finished": "3037",
+        "served": "0.4650",
+        "teleports": "29",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "603.0"
+      },
+      {
+        "network": "city",
+        "controller": "SumoActuated",
+        "seed": "13",
+        "delay_s": "412.115",
+        "longest_wait_s": "2543",
+        "vehicles": "6531",
+        "finished": "3546",
+        "served": "0.5429",
+        "teleports": "31",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "566.1"
+      },
+      {
+        "network": "city",
+        "controller": "MaxPressure",
+        "seed": "13",
+        "delay_s": "461.486",
+        "longest_wait_s": "4282",
+        "vehicles": "6531",
+        "finished": "3417",
+        "served": "0.5232",
+        "teleports": "202",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "609.3"
+      },
+      {
+        "network": "city",
+        "controller": "ICTM",
+        "seed": "13",
+        "delay_s": "313.991",
+        "longest_wait_s": "2104",
+        "vehicles": "6531",
+        "finished": "3743",
+        "served": "0.5731",
+        "teleports": "16",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "696.3"
+      },
+      {
+        "network": "city",
+        "controller": "ICTMcity",
+        "seed": "13",
+        "delay_s": "297.889",
+        "longest_wait_s": "2618",
+        "vehicles": "6531",
+        "finished": "3809",
+        "served": "0.5832",
+        "teleports": "8",
+        "queue_balance_error": "0",
+        "conflicts": "10",
+        "wall_s": "696.8"
       }
     ],
     "summary": [
@@ -2861,57 +3002,179 @@
       {
         "network": "city",
         "controller": "Fixed",
-        "n_seeds": "1",
-        "delay_mean_s": "632.058",
-        "delay_sd_s": "0.000",
-        "served_mean": "0.4582",
-        "tel_mean": "27.0",
-        "wall_mean_s": "570.0",
+        "n_seeds": "3",
+        "delay_mean_s": "636.451",
+        "delay_sd_s": "10.280",
+        "served_mean": "0.4595",
+        "tel_mean": "27.7",
+        "wall_mean_s": "581.7",
         "stored_v13_s": "614.6"
       },
       {
         "network": "city",
         "controller": "SumoActuated",
-        "n_seeds": "1",
-        "delay_mean_s": "408.927",
-        "delay_sd_s": "0.000",
-        "served_mean": "0.5284",
-        "tel_mean": "26.0",
-        "wall_mean_s": "528.9",
+        "n_seeds": "3",
+        "delay_mean_s": "410.327",
+        "delay_sd_s": "1.629",
+        "served_mean": "0.5326",
+        "tel_mean": "27.7",
+        "wall_mean_s": "547.5",
         "stored_v13_s": "403.8"
       },
       {
         "network": "city",
         "controller": "MaxPressure",
-        "n_seeds": "1",
-        "delay_mean_s": "455.277",
-        "delay_sd_s": "0.000",
-        "served_mean": "0.5083",
-        "tel_mean": "235.0",
-        "wall_mean_s": "574.6",
+        "n_seeds": "3",
+        "delay_mean_s": "441.753",
+        "delay_sd_s": "28.968",
+        "served_mean": "0.5183",
+        "tel_mean": "197.7",
+        "wall_mean_s": "586.3",
         "stored_v13_s": "553.4"
       },
       {
         "network": "city",
         "controller": "ICTM",
-        "n_seeds": "1",
-        "delay_mean_s": "329.988",
-        "delay_sd_s": "0.000",
-        "served_mean": "0.5522",
-        "tel_mean": "11.0",
-        "wall_mean_s": "731.1",
+        "n_seeds": "3",
+        "delay_mean_s": "324.565",
+        "delay_sd_s": "9.159",
+        "served_mean": "0.5588",
+        "tel_mean": "13.0",
+        "wall_mean_s": "699.5",
         "stored_v13_s": "264.2"
       },
       {
         "network": "city",
         "controller": "ICTMcity",
-        "n_seeds": "1",
-        "delay_mean_s": "310.962",
-        "delay_sd_s": "0.000",
-        "served_mean": "0.5566",
-        "tel_mean": "17.0",
-        "wall_mean_s": "729.8",
+        "n_seeds": "3",
+        "delay_mean_s": "307.838",
+        "delay_sd_s": "8.812",
+        "served_mean": "0.5666",
+        "tel_mean": "11.7",
+        "wall_mean_s": "699.3",
         "stored_v13_s": "264.2"
+      }
+    ],
+    "city_conflicts_list": [
+      {
+        "index": "1",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "3",
+        "link_a": "14",
+        "link_b": "17",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1395509965_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "2",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "3",
+        "link_a": "14",
+        "link_b": "18",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1395509976#0_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "3",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "3",
+        "link_a": "14",
+        "link_b": "19",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1411136693_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "4",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "4",
+        "link_a": "14",
+        "link_b": "17",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1395509965_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "5",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "4",
+        "link_a": "14",
+        "link_b": "18",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1395509976#0_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "6",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "4",
+        "link_a": "14",
+        "link_b": "19",
+        "from_a": "1396167951#1_0",
+        "to_a": "1396167951#2_0",
+        "from_b": "1396167951#1_1",
+        "to_b": "1411136693_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "7",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "5",
+        "link_a": "16",
+        "link_b": "25",
+        "from_a": "1396167951#1_1",
+        "to_a": "1395509973_1",
+        "from_b": "1338514005#0_1",
+        "to_b": "1395509965_1",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "8",
+        "tls_id": "joinedS_12917445872_247406500_5563381294_cluster_12917445804_12917445864_12917445865_13551452903_#2more",
+        "green_phase_idx": "5",
+        "link_a": "16",
+        "link_b": "26",
+        "from_a": "1396167951#1_1",
+        "to_a": "1395509973_1",
+        "from_b": "1338514005#0_1",
+        "to_b": "1395509976#0_1",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "9",
+        "tls_id": "joinedS_1481624802_cluster_1481624776_8935643622",
+        "green_phase_idx": "3",
+        "link_a": "9",
+        "link_b": "22",
+        "from_a": "-134821200#1_0",
+        "to_a": "1291311361#1_0",
+        "from_b": "-1291311361#1_0",
+        "to_b": "-134821200#0_0",
+        "source": "net.net.xml own OSM/netconvert program"
+      },
+      {
+        "index": "10",
+        "tls_id": "joinedS_4522402848_5563626110_5563729311_cluster_12917660768_12917660772_12917660776_12917660779",
+        "green_phase_idx": "2",
+        "link_a": "16",
+        "link_b": "18",
+        "from_a": "134779302#0_0",
+        "to_a": "134779302#2_0",
+        "from_b": "134779302#0_1",
+        "to_b": "1317836546#2_0",
+        "source": "net.net.xml own OSM/netconvert program"
       }
     ]
   },
@@ -2995,7 +3258,39 @@
           "diff_s": 0.192
         }
       ],
-      "note": "175/175 runs on cologne3..arterial4x4 matched within 0.1 s. All 9 diffs > 0.1 s are strictly on cologne1 (Windows vs Linux SUMO 1.29 tie-breaking, verified directly in pure Python libsumo)."
+      "note": "175/175 runs on cologne3..arterial4x4 matched within 0.1 s. All 9 diffs > 0.1 s are strictly on cologne1. Six identical sumo.exe 1.29.0 CLI runs on Windows (Fixed seed 2, fixed tripinfo path) returned both 68.632 s and 72.547 s; internal cause not known.",
+      "cologne1_cli_repeatability": [
+        {
+          "trial": "1",
+          "delay_s": "72.547017",
+          "vehicles": "2015"
+        },
+        {
+          "trial": "2",
+          "delay_s": "68.631593",
+          "vehicles": "2015"
+        },
+        {
+          "trial": "3",
+          "delay_s": "72.547017",
+          "vehicles": "2015"
+        },
+        {
+          "trial": "4",
+          "delay_s": "68.631593",
+          "vehicles": "2015"
+        },
+        {
+          "trial": "5",
+          "delay_s": "68.631593",
+          "vehicles": "2015"
+        },
+        {
+          "trial": "6",
+          "delay_s": "68.631593",
+          "vehicles": "2015"
+        }
+      ]
     },
     "summary": [
       {
@@ -3551,6 +3846,23 @@
         "simultaneous_lamps_max": "1"
       }
     ],
+    "dc48_2us_check": [
+      {
+        "Ts_local_s": "2.0e-06",
+        "mean_vb_V": "23.9957",
+        "mean_vd_V": "47.9401",
+        "ideal_duty": "0.5006",
+        "mean_d": "0.4953",
+        "min_d": "0.4697",
+        "max_d": "0.5224",
+        "mean_pi": "-0.0052",
+        "mean_iL_A": "1.0938",
+        "min_iL_A": "0.0240",
+        "frac_iL_zero": "0.0000",
+        "inductor_ripple_A": "0.6374",
+        "abs_diff": "0.0053"
+      }
+    ],
     "eq7_eq8": [
       {
         "check": "Eq7_duty_law_vs_logged_exact_1step_delay",
@@ -3572,6 +3884,13 @@
         "simulated": "0.3988",
         "abs_diff": "0.1019",
         "status": "WARN"
+      },
+      {
+        "check": "Eq7_steady_duty_1lamp_2us",
+        "analytical": "0.5006",
+        "simulated": "0.4953",
+        "abs_diff": "0.0053",
+        "status": "PASS"
       },
       {
         "check": "Eq8_all_8_gate_combos",

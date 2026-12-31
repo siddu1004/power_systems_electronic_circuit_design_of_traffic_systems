@@ -265,6 +265,12 @@ def build():
           "Plan A serves one arm per phase. Plan B pairs opposite arms (SW+NE straight/left, SW+NE right, N+S straight/left, N+S right). "
           "No site turning count is available, so demand is stored in Results/Two_Way_SUMO_RESCO/data/sitra_two_way_demand.csv (labelled assumed). "
           "A printable one-page count sheet is supplied at Report/Clarity_and_Verification/SITRA_Field_Count_Sheet.docx.")
+    add_p(doc,
+          "The MATLAB queue model (sitra_twoway_config.m) uses 3,050 veh/h for medium demand (1050 + 950 + 550 + 500; low 1,630, high 4,330, one-sided 2,750). "
+          "The live SUMO model (sumo_matlab/sitra_two_way_demand.csv and sitra_demand.m) uses 2,640 veh/h at base level 1.0 (high), "
+          "which gives 2,112 veh/h at medium (0.8) and 1,584 veh/h at low (0.6). "
+          "Absolute delays from the MATLAB queue model and the live SUMO model are therefore not directly comparable.",
+          bold_prefix="Demand difference (3,050 vs 2,640 veh/h): ")
 
     # MATLAB two-way results table (6 controllers including ICTMcity)
     tw_m = read_csv("sitra_twoway_matlab.csv")
@@ -408,17 +414,31 @@ def build():
     if cor_rows:
         rrows = [[r["network"], r["controller"], r["seed"], fmt_num(r["delay_s"], 1), fmt_num(r.get("served"), 3),
                   r.get("teleports", "0"), r.get("queue_balance_error", "0"), r.get("conflicts", "0"), fmt_num(r["wall_s"], 1)] for r in cor_rows]
-        add_p(doc, "Peelamedu corridor (scale 0.07, seeds 11–13) and Coimbatore city (scale 0.03, seed 11) run via sumo_bridge.py + sumo_run.m with no 300 s limit:")
+        add_p(doc, "Peelamedu corridor (scale 0.07, seeds 11–13) and Coimbatore city (scale 0.03, seeds 11–13) run via sumo_bridge.py + sumo_run.m with no 300 s limit:")
         add_three_rule_table(doc, ["Network", "Controller", "Seed", "Delay (s)", "Served", "Tel.", "Bal. err", "Conf.", "Wall (s)"],
                              rrows, [0.85, 1.05, 0.45, 0.78, 0.65, 0.50, 0.65, 0.50, 0.72], 7.0)
         cor_sum = read_csv("sumo_corridor_city_summary.csv")
         if cor_sum:
             srows = [[r["network"], r["controller"], r["n_seeds"], fmt_num(r["delay_mean_s"], 1),
                       fmt_num(r["served_mean"], 3), fmt_num(r["tel_mean"], 1), fmt_num(r["stored_v13_s"], 1)] for r in cor_sum]
+            add_p(doc, "Summary means (stored Python v13 used seeds 11–13 on Peelamedu and seeds 11–12 on Coimbatore city, with network-wide rules):")
             add_three_rule_table(doc, ["Network", "Controller", "n", "Mean (s)", "Served", "Tel.", "Stored v13 (s)"],
                                  srows, [1.05, 1.25, 0.45, 0.95, 0.85, 0.75, 1.05], 7.3)
         add_fig(doc, FIGS / "sumo_corridor_city.png",
-                "Fig. 6. Peelamedu corridor (seeds 11–13) and Coimbatore city (seed 11) driven live from MATLAB via sumo_bridge.py + sumo_run.m.", 6.1)
+                "Fig. 6. Peelamedu corridor (seeds 11–13) and Coimbatore city (seeds 11–13) driven live from MATLAB via sumo_bridge.py + sumo_run.m.", 6.1)
+
+    c_conf = read_csv("city_conflicts_list.csv")
+    if c_conf:
+        add_p(doc,
+              "All 10 conflicting priority-green ('G') pairs reported for Coimbatore city come directly from the map's own "
+              "netconvert-generated OSM signal programs in sumo/city/net.net.xml (identical for Fixed, SumoActuated, MaxPressure, ICTM, and ICTMcity), "
+              "not from any controller decision:",
+              bold_prefix="Coimbatore city map conflicts (10 pairs): ")
+        cf_rows = [[r["index"], r["tls_id"][:32] + ("..." if len(r["tls_id"]) > 32 else ""),
+                    r["green_phase_idx"], f"({r['link_a']},{r['link_b']})",
+                    f"{r['from_a']}->{r['to_a']} vs {r['from_b']}->{r['to_b']}"] for r in c_conf]
+        add_three_rule_table(doc, ["#", "TLS ID (prefix)", "Ph.", "Links", "Conflicting movements"],
+                             cf_rows, [0.30, 1.95, 0.35, 0.65, 3.72], 6.4)
 
     resco_sum = read_csv("resco_summary_matlab.csv")
     if resco_sum:
@@ -438,11 +458,20 @@ def build():
                 line.append(f"{fmt_num(s['median_s'],1)} [Oct {fmt_num(s['octave_median_s'],1)}]")
             line.append(best_c)
             rr.append(line)
+        c_rep = read_csv("cologne1_cli_repeatability.csv")
+        if c_rep:
+            rep_vals = [float(r["delay_s"]) for r in c_rep]
+            n68 = sum(1 for v in rep_vals if abs(v - 68.631593) < 0.01)
+            n72 = sum(1 for v in rep_vals if abs(v - 72.547017) < 0.01)
+            rep_txt = (f"Six bit-for-bit identical sumo.exe 1.29.0 CLI runs on Windows (cologne1 Fixed seed 2, fixed --tripinfo-output path) "
+                       f"returned 68.632 s ({n68} times) and 72.547 s ({n72} times); cause not known.")
+        else:
+            rep_txt = "Repeated identical sumo.exe runs on cologne1 Fixed seed 2 returned both 68.632 s and 72.547 s; cause not known."
         add_p(doc,
               "RESCO 8 maps (200 runs via run_resco.m, seeds 1–5, median delay in s with Octave median in brackets). "
               "Per-run check vs octave/resco_runs.csv: 191/200 runs matched within 0.1 s (175/175 across cologne3–arterial4x4). "
-              "All 9 differences > 0.1 s occurred strictly on cologne1 (max |diff| = 3.915 s on Fixed seed 2: 72.547 vs 68.632 s), "
-              "which pure Python libsumo 1.29 on Windows reproduces independently — confirming a Windows-vs-Linux SUMO 1.29 tie-breaking difference. "
+              "All 9 differences > 0.1 s occurred strictly on cologne1 (max |diff| = 3.915 s on Fixed seed 2: 72.547 vs 68.632 s). "
+              + rep_txt + " "
               "Maps where neither ICTM nor ICTMcity won: " + ("; ".join(losses_r) if losses_r else "none") + ".")
         add_three_rule_table(doc, ["RESCO map", "Fixed", "Actuated", "MaxPress.", "ICTM", "ICTMcity", "Best"],
                              rr, [0.95, 0.98, 0.98, 0.98, 0.98, 0.98, 0.85], 6.4)
@@ -489,16 +518,24 @@ def build():
         add_three_rule_table(doc, ["Power-path check", "Analytical", "Simulated", "Abs diff", "Status"],
                              [[r["check"], r["analytical"], r["simulated"], r["abs_diff"], r["status"]] for r in eq78],
                              [2.35, 0.95, 0.95, 0.95, 1.45], 7.3)
+        dc2u = read_csv("power_path_dc48_2us_check.csv")
+        extra_2u = ""
+        if dc2u:
+            r2 = dc2u[0]
+            extra_2u = (f" Rerun with Ts_local = 2 µs (50 samples per 100 µs PWM cycle, 0.02 quantization step): "
+                        f"mean_vb = {r2['mean_vb_V']} V, mean_vd = {r2['mean_vd_V']} V, ideal duty = {r2['ideal_duty']}, "
+                        f"simulated mean_d = {r2['mean_d']} (range {r2['min_d']}–{r2['max_d']}), "
+                        f"abs_diff = {r2['abs_diff']}, mean_pi = {r2['mean_pi']}, mean_iL = {r2['mean_iL_A']} A, "
+                        f"inductor ripple = {r2['inductor_ripple_A']} A, DCM fraction = {float(r2['frac_iL_zero'])*100:.2f}%.")
         add_p(doc,
-              "Eq7_steady_duty_1lamp reports analytical 0.5007 vs simulated 0.3988 (diff 0.1019, WARN). "
+              "Eq7_steady_duty_1lamp reports analytical 0.5007 vs simulated 0.3988 (diff 0.1019, WARN) at Ts_local = 20 µs. "
               "Measured waveforms in the 1-lamp window (0.30 < t < 0.345 s) show mean_vb = 24.0007 V, mean_vd = 47.9371 V, "
               "mean_d = 0.3988 (min 0.3944, max 0.4031), mean_pi = −0.1019, mean_iL = 1.1049 A, min_iL = 0.0003 A, and 9.42% zero-current (DCM) samples. "
-              "The ideal CCM duty ratio is 24.0007 / 47.9371 = 0.5007. However, the 10 kHz (100 µs) sawtooth carrier is sampled at Ts_local = 20 µs "
-              "(5 discrete samples per cycle: 0.0, 0.2, 0.4, 0.6, 0.8). Thus PWM_compare (duty > carrier) quantizes the effective duty to steps of 0.20 "
-              "(2/5 = 0.40 when duty ≤ 0.40; 3/5 = 0.60 when duty > 0.40). At duty = 0.5007 the switch conducts 60% of the cycle and pushes V_bus above 24 V; "
-              "the PI integrator pulls commanded duty down by −0.1019 to chatter around the 0.40 threshold, mixing 2/5 and 3/5 pulses with brief DCM intervals "
-              "to keep mean_vb = 24.0007 V regulated. Eq. (7) itself matches the logged duty signal to 0.000e+00.",
-              bold_prefix="Explanation of Eq. (7) duty WARN (0.3988 vs 0.5007): ")
+              "The ideal CCM duty ratio is 24.0007 / 47.9371 = 0.5007. However, the 10 kHz (100 µs) sawtooth carrier sampled at Ts_local = 20 µs "
+              "has only 5 discrete points per cycle (0.0, 0.2, 0.4, 0.6, 0.8). Thus PWM_compare quantizes effective duty to 0.40 / 0.60 steps, "
+              "forcing the PI integrator to pull commanded duty down to ~0.40 to regulate V_bus at 24.0007 V. "
+              "Eq. (7) itself matches the logged duty signal to 0.000e+00." + extra_2u,
+              bold_prefix="Explanation of Eq. (7) duty WARN (20 µs) and 2 µs verification: ")
 
     elems = read_csv("power_electronics_elements.csv")
     if elems:

@@ -141,11 +141,43 @@ kUV_trip = min(simUV.get('DC_kUV').signals.values(simUV.get('DC_kUV').time > 0.2
 uvPass = (kUV_trip == 0);
 close_system('Power_Path_DC48', 0);
 
+% 6b. Fine time-step check (Ts_local = 2 us -> 50 samples per 100 us PWM cycle)
+load_system(dcPath);
+S5_2us = S5;
+S5_2us.par.Ts_local = 2e-6;
+S5_2us.maxStep = 2e-6;
+S5_2us.stopTime = 0.40;
+assignin('base', 'S5', S5_2us);
+sim2u = sim('Power_Path_DC48', 'ReturnWorkspaceOutputs', 'on', 'StopTime', '0.40');
+t2u = sim2u.get('DC_vBus').time;
+vb2u = sim2u.get('DC_vBus').signals.values(:);
+vd2u = sim2u.get('DC_vDC').signals.values(:);
+il2u = sim2u.get('DC_iL').signals.values(:);
+d2u  = sim2u.get('DC_duty').signals.values(:);
+pi2u = sim2u.get('DC_pi').signals.values(:);
+close_system('Power_Path_DC48', 0);
+assignin('base', 'S5', S5);
+on2u = t2u > 0.30 & t2u < 0.345;
+on2urip = t2u > 0.32 & t2u < 0.3204;
+ripI2u = max(il2u(on2urip)) - min(il2u(on2urip));
+vbMean2u = mean(vb2u(on2u)); vdMean2u = mean(vd2u(on2u));
+dIdeal2u = P.V_bus_ref / vdMean2u;
+dMean2u = mean(d2u(on2u));
+dDiff2u = abs(dIdeal2u - dMean2u);
+fid2u = fopen(fullfile(outData, 'power_path_dc48_2us_check.csv'), 'w');
+fprintf(fid2u, 'Ts_local_s,mean_vb_V,mean_vd_V,ideal_duty,mean_d,min_d,max_d,mean_pi,mean_iL_A,min_iL_A,frac_iL_zero,inductor_ripple_A,abs_diff\n');
+fprintf(fid2u, '%.1e,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n', ...
+    2e-6, vbMean2u, vdMean2u, dIdeal2u, dMean2u, min(d2u(on2u)), max(d2u(on2u)), ...
+    mean(pi2u(on2u)), mean(il2u(on2u)), min(il2u(on2u)), mean(il2u(on2u) < 1e-3), ripI2u, dDiff2u);
+fclose(fid2u);
+type(fullfile(outData, 'power_path_dc48_2us_check.csv'));
+
 fid = fopen(fullfile(outData, 'eq7_eq8_verification.csv'), 'w');
 fprintf(fid, 'check,analytical,simulated,abs_diff,status\n');
 fprintf(fid, 'Eq7_duty_law_vs_logged_exact_1step_delay,%.6f,%.6f,%.3e,%s\n', mean(dCalcDel(wD)), mean(dD(wD)), errEq7Del, tern(errEq7Del < 1e-6, 'PASS', 'FAIL'));
 fprintf(fid, 'Eq7_duty_law_vs_logged_undelayed,%.6f,%.6f,%.3e,INFO_1STEP_LAG\n', mean(dCalc(wD)), mean(dD(wD)), errEq7);
 fprintf(fid, 'Eq7_steady_duty_1lamp,%.4f,%.4f,%.4f,%s\n', duty_calc_dc, dutyMeanD, abs(duty_calc_dc - dutyMeanD), tern(abs(duty_calc_dc - dutyMeanD) < 0.03, 'PASS', 'WARN'));
+fprintf(fid, 'Eq7_steady_duty_1lamp_2us,%.4f,%.4f,%.4f,%s\n', dIdeal2u, dMean2u, dDiff2u, tern(dDiff2u < 0.03, 'PASS', 'WARN'));
 fprintf(fid, 'Eq8_all_8_gate_combos,8,8,0,%s\n', tern(comboPass, 'PASS', 'FAIL'));
 fprintf(fid, 'Eq8_overcurrent_trip_2A,0.0000,%.4f,%.4f,%s\n', kOC_trip, abs(kOC_trip), tern(ocPass, 'PASS', 'FAIL'));
 fprintf(fid, 'Eq8_undervoltage_trip_18V,0.0000,%.4f,%.4f,%s\n', kUV_trip, abs(kUV_trip), tern(uvPass, 'PASS', 'FAIL'));
@@ -160,8 +192,9 @@ type(fullfile(outData, 'eq7_eq8_verification.csv'));
 % 8. Write 22-element power electronics table CSV
 write_elements_csv(fullfile(outData, 'power_electronics_elements.csv'), P, vdc_calc_ac, dVdc_calc_ac, duty_calc_dc, dIL_calc_dc, Z0_lc, c_ratio);
 
-% 9. Plot DC48 vs AC230 comparison (300 dpi PNG + .fig)
+% 9. Plot DC48 vs AC230 comparison (300 dpi PNG + .fig, light theme, clean legend)
 f = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 960 640]);
+try theme(f, 'light'); catch, end
 tiledlayout(3, 1, 'Padding', 'compact', 'TileSpacing', 'compact');
 
 nexttile; hold on; grid on;
@@ -172,8 +205,8 @@ ylabel('V_{DC} (V)'); legend('Location', 'southeast'); text(0.01, 0.88, '(a)', '
 nexttile; hold on; grid on;
 plot(tA, vBA, 'Color', [0.85 0.33 0.10], 'LineWidth', 1.0, 'DisplayName', 'AC230 front end');
 plot(tD, vBD, 'Color', [0.00 0.45 0.74], 'LineWidth', 1.0, 'DisplayName', 'DC48 front end');
-yline(24, '--k', '24 V ref', 'LabelHorizontalAlignment', 'left');
-yline(18, ':r', '18 V UV trip', 'LabelHorizontalAlignment', 'left');
+yline(24, '--k', '24 V ref', 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+yline(18, ':r', '18 V UV trip', 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
 ylabel('V_{bus} (V)'); ylim([0 30]); legend('Location', 'southeast'); text(0.01, 0.88, '(b)', 'Units', 'normalized', 'FontWeight', 'bold');
 
 nexttile; hold on; grid on;
@@ -182,7 +215,7 @@ plot(tD, iCD(:,2), 'LineWidth', 1.0, 'DisplayName', 'B2 lamp (DC48)');
 plot(tD, iCD(:,3), 'LineWidth', 1.0, 'DisplayName', 'B3 lamp (DC48)');
 xlabel('Time (s)'); ylabel('Lamp current (A)'); ylim([-0.1 1.4]); legend('Location', 'northeast'); text(0.01, 0.88, '(c)', 'Units', 'normalized', 'FontWeight', 'bold');
 
-exportgraphics(f, fullfile(outFigs, 'power_path_dc_vs_ac.png'), 'Resolution', 300);
+exportgraphics(f, fullfile(outFigs, 'power_path_dc_vs_ac.png'), 'Resolution', 300, 'BackgroundColor', 'white');
 savefig(f, fullfile(outFigs, 'power_path_dc_vs_ac.fig'));
 close(f);
 fprintf('Power path comparison complete.\n');
